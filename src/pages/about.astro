@@ -1,10 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CHANNEL_URL } from '../lib/videos';
+import { social } from '../data/site';
 ---
-<Base title="About | Go Wheel with Jon"><article>
+<Base title="About | Go Wheel with Jon" description="Jon Larson: over 30 years of building and wheeling, from Colfax, California.">
+<article>
 <h1>About Jon</h1>
-<p>I have been building and wheeling Jeep Cherokee XJs for 24 years and have owned over 30 XJs and MJs, plus a CJ5 and a couple of Scouts. My current XJ runs 40s and a cage. I also camp and wheel the Rubicon in a 2020 Wrangler JLUR, just added a 2024 Ford Ranger Raptor, and spent years restoring an FSJ Wagoneer.</p>
-<p>I log my gear for every trip and I care about what works for cheap. <a href={CHANNEL_URL}>Watch the channel on YouTube.</a></p>
-<h2>Contact</h2><p>Replace this line with your email or social links.</p>
-</article></Base>
+<p>I've been wheeling for over 30 years. I live in Colfax, California, and I started the Go Wheel with Jon channel a couple of years ago to share the builds, the fixes and the trips.</p>
+<h2>Wheeling history</h2>
+<ul>
+  <li>Former NAXJA board member, 12+ years</li>
+  <li>Rubicon Trail Foundation board member, 5+ years and current</li>
+  <li class="todo">Jon: add the rest. When you started, your first rig, your first Rubicon run, clubs, trail work.</li>
+</ul>
+<h2>Follow along</h2>
+<div class="row"><a class="btn" href={social.youtube}>YouTube</a><a class="btn ghost" href={social.instagram}>Instagram</a><a class="btn ghost" href={social.facebook}>Facebook</a>{social.tiktok && <a class="btn ghost" href={social.tiktok}>TikTok</a>}</div>
+<h2>Get in touch</h2>
+<p>Questions, collabs or a trail you think I should run? <a href="/contact">Send me a message.</a></p>
+</article>
+</Base>

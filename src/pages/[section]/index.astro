@@ -2,13 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { sections, type Section } from '../../data/sections';
-export function getStaticPaths() { return Object.keys(sections).map(section => ({ params: { section } })); }
+// Only sections without a custom page. The others have their own folder in src/pages.
+export function getStaticPaths() { return ['blog','build-a-rig'].map(section => ({ params: { section } })); }
 const section = Astro.params.section as Section;
 const info = sections[section];
 const posts = (await getCollection('posts')).filter(p => p.data.section === section).sort((a,b) => +b.data.date - +a.data.date);
 ---
 <Base title={`${info.title} | Go Wheel with Jon`} description={info.blurb}>
 <h2>{info.title}</h2><p class="lede">{info.blurb}</p>
-{posts.length === 0 ? <p class="meta">Nothing here yet. Add a Markdown file to src/content/posts with section: {section}.</p> :
+{posts.length === 0 ? <p class="meta">Nothing here yet.</p> :
 <div class="grid">{posts.map(p => <a class="card" href={`/${section}/${p.id}`}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div>}
 </Base>

@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Search | Go Wheel with Jon">
+<h2>Search</h2>
+<label class="sr" for="q">Search the site</label>
+<input id="q" type="search" placeholder="Search trails, posts, news..." autofocus>
+<ul id="results" style="list-style:none;padding:0;margin-top:1.5rem"></ul>
+<script is:inline>
+fetch('/search-index.json').then(r => r.json()).then(items => {
+  const q = document.getElementById('q'), out = document.getElementById('results');
+  const run = () => {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    out.innerHTML = '';
+    if (!words.length) return;
+    items.filter(i => words.every(w => (i.t + ' ' + i.d).toLowerCase().includes(w))).slice(0, 30).forEach(i => {
+      const li = document.createElement('li'); li.style.margin = '0 0 1rem';
+      const a = document.createElement('a'); a.href = i.u; a.textContent = i.t;
+      const p = document.createElement('div'); p.className = 'meta'; p.textContent = i.d;
+      li.append(a, p); out.append(li);
+    });
+    if (!out.children.length) out.textContent = 'No results.';
+  };
+  q.addEventListener('input', run);
+});
+</script>
+</Base>

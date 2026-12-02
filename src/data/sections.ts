@@ -1,10 +1,31 @@
+// Menu. "main" links show on the bar; the rest go under "More".
+export const mainNav = [
+  { href: '/', title: 'Home' },
+  { href: '/videos', title: 'Videos' },
+  { href: '/trails', title: 'Trail reviews' },
+  { href: '/rig-builds', title: 'Rig builds' },
+  { href: '/wrenching', title: 'Wrenching' },
+];
+export const moreNav = [
+  { href: '/build-a-rig', title: 'Build a rig' },
+  { href: '/camping-gear', title: 'Camping gear' },
+  { href: '/news', title: 'Weekly offroad news' },
+  { href: '/death-wobble', title: 'Death wobble' },
+  { href: '/blog', title: 'Blog' },
+  { href: '/resources', title: 'Resources' },
+  { href: '/events', title: 'Events' },
+  { href: '/about', title: 'About' },
+  { href: '/contact', title: 'Contact' },
+];
+
+// Sections that hold Markdown posts (src/content/posts, "section:" in front matter)
 export const sections = {
-  'rig-builds': { title: 'Rig builds', blurb: 'The XJs, the JLUR, the Ranger Raptor and the Wagoneer: what is on them and why.' },
-  'build-a-rig': { title: 'Build a rig', blurb: 'Where to start, what to buy first, and what to skip.' },
-  'wrenching': { title: 'Wrenching', blurb: 'Diagnosing and fixing the things that break on the trail and in the driveway.' },
-  'camping-gear': { title: 'Camping gear', blurb: 'Gear that works without the fancy price tag, logged trip by trip.' },
-  'trails': { title: 'Trail guides', blurb: 'Trails with the video, the conditions links, and what to bring.' },
-  'news': { title: 'Offroad news', blurb: 'The weekly roundup of what is happening in the offroad world.' },
-  'blog': { title: 'Blog', blurb: 'Trip reports and notes from the garage.' },
+  'rig-builds': { title: 'Rig builds', blurb: 'Build write-ups for the rigs.' },
+  'build-a-rig': { title: 'Build a rig', blurb: 'How to build a capable trail rig without wasting money.' },
+  wrenching: { title: 'Wrenching', blurb: 'Fixes, repairs and upgrades.' },
+  'camping-gear': { title: 'Camping gear', blurb: 'Trip gear logs and gear that works.' },
+  'death-wobble': { title: 'Death wobble', blurb: 'Diagnosing and fixing death wobble.' },
+  news: { title: 'Weekly offroad news', blurb: 'A weekly roundup of trail news, public land access and off-road YouTube.' },
+  blog: { title: 'Blog', blurb: 'Notes from the trail and the garage.' },
 } as const;
 export type Section = keyof typeof sections;

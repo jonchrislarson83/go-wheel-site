@@ -3,16 +3,32 @@ import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { getVideos, CHANNEL_URL } from '../lib/videos';
 const videos = (await getVideos()).slice(0, 6);
-const posts = (await getCollection('posts')).filter(p => p.data.section !== 'news').sort((a,b) => +b.data.date - +a.data.date).slice(0, 4);
+const all = await getCollection('posts');
+const news = all.filter(p => p.data.section === 'news').sort((a,b) => +b.data.date - +a.data.date)[0];
+const posts = all.filter(p => !['news'].includes(p.data.section)).sort((a,b) => +b.data.date - +a.data.date).slice(0, 4);
+const start = [
+  ['/trails','Trail reviews','Video reviews of the trails I run.'],
+  ['/rig-builds','Rig builds','The XJ, the Wagoneer, the JLUR and the Raptor.'],
+  ['/death-wobble','Death wobble','Find it, fix it, keep it fixed.'],
+  ['/camping-gear','Camping gear','Gear that works without costing a fortune.'],
+  ['/news','Weekly offroad news','Trail news and public land updates every week.'],
+];
 ---
 <Base>
 <section class="hero">
-  <h1>Go wheel with Jon</h1>
-  <p>Twenty-four years of building and wheeling Jeep Cherokees. Rig builds, fixes that last, and camping gear that works without costing a fortune.</p>
-  <a class="btn" href={CHANNEL_URL}>Watch on YouTube</a>
+  <div>
+    <h1>Go wheel with Jon</h1>
+    <p>Over 30 years of building and wheeling. Rig builds, fixes that last, and camping gear that works without costing a fortune.</p>
+    <div class="row"><a class="btn" href={CHANNEL_URL}>Watch on YouTube</a><a class="btn ghost" href="/trails/newbie-plan">New to wheeling? Start here</a></div>
+  </div>
+  <img class="art" src="/images/logo600.png" alt="Go Wheel with Jon logo">
 </section>
+<h2>Where to start</h2>
+<div class="grid">{start.map(([h,t,d]) => <a class="card" href={h}><div><h3>{t}</h3><p>{d}</p></div></a>)}</div>
+{news && <><h2>Latest weekly offroad news</h2>
+<a class="card" href={`/news/${news.id}`}><div><h3>{news.data.title}</h3><p class="meta">{news.data.date.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p><p>{news.data.summary}</p></div></a></>}
 {videos.length > 0 && <><h2>Latest videos</h2>
 <div class="grid">{videos.map(v => <a class="card" href={`https://www.youtube.com/watch?v=${v.id}`}><img loading="lazy" src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt=""><div><h3>{v.title}</h3></div></a>)}</div></>}
-<h2>From the garage</h2>
-<div class="grid">{posts.map(p => <a class="card" href={`/${p.data.section}/${p.id}`}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div>
+{posts.length > 0 && <><h2>From the garage</h2>
+<div class="grid">{posts.map(p => <a class="card" href={`/${p.data.section}/${p.id}`}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></>}
 </Base>

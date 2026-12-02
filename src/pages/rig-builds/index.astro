@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { jonsRigs, friendsRigs } from '../../data/rigs';
+const posts = (await getCollection('posts')).filter(p => p.data.section === 'rig-builds').sort((a,b) => +b.data.date - +a.data.date);
+---
+<Base title="Rig builds | Go Wheel with Jon" description="Jon's rigs and friends' rigs: XJ, Wagoneer, JLUR, Raptor, TJs and more.">
+<h2>Rig builds</h2><p class="lede">The rigs in the stable, and some friends' rigs too.</p>
+<h2>Jon's rigs</h2>
+<div class="grid">{jonsRigs.map(r => <div class="card"><div class="ph">Photo coming soon</div><div><h3>{r.name}</h3><p class="meta">{r.what}</p><p>{r.blurb}</p></div></div>)}</div>
+<h2>Friends' rigs</h2>
+<div class="grid">{friendsRigs.map(r => <div class="card"><div class="ph">Photo coming soon</div><div><h3>{r.name}</h3><p class="meta">{r.what}</p></div></div>)}</div>
+{posts.length > 0 && <><h2>Build write-ups</h2><div class="grid">{posts.map(p => <a class="card" href={`/rig-builds/${p.id}`}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></>}
+</Base>

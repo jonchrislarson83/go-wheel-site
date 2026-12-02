@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { WEB3FORMS_KEY, SITE_URL } from '../data/site';
+---
+<Base title="Contact | Go Wheel with Jon" description="Send Jon a message.">
+<article>
+<h1>Contact</h1>
+<p class="lede">Questions, collabs or trail suggestions? Send a message and I'll get back to you.</p>
+<form action="https://api.web3forms.com/submit" method="POST">
+  <input type="hidden" name="access_key" value={WEB3FORMS_KEY}>
+  <input type="hidden" name="subject" value="New message from the Go Wheel with Jon site">
+  <input type="hidden" name="from_name" value="Go Wheel with Jon site">
+  <input type="hidden" name="redirect" value={`${SITE_URL}/thanks`}>
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
+  <label for="name">Your name</label><input id="name" name="name" required>
+  <label for="email">Your email (so I can reply)</label><input id="email" type="email" name="email" required>
+  <label for="message">Message</label><textarea id="message" name="message" rows="7" required></textarea>
+  <p><button class="btn" type="submit">Send</button></p>
+</form>
+</article>
+</Base>

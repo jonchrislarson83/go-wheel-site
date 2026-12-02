@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('posts')).filter(p => p.data.section === 'death-wobble').sort((a,b) => +b.data.date - +a.data.date);
+---
+<Base title="Death wobble | Go Wheel with Jon" description="How to diagnose and fix death wobble on Jeep XJs, JLs and more.">
+<h2>Death wobble</h2>
+<p class="lede">Death wobble is a violent shake in the front end, usually after hitting a bump at speed. It is fixable. Work through it in order.</p>
+<div class="box"><h3>Start here</h3><p class="todo">Jon: this is the quick-answer box. Your 30-second version goes here.</p></div>
+<h2>Jon's write-up</h2><p class="todo">Coming soon.</p>
+<h2>Diagnosis checklist</h2><p class="todo">Coming soon: the step-by-step checklist, in the order to check things.</p>
+<h2>Videos</h2><p class="todo">Death wobble videos coming soon. Send me the links and I'll embed them.</p>
+<h2>Fixes by vehicle</h2>
+<div class="grid"><div class="card"><div><h3>Cherokee XJ</h3><p class="todo">Coming soon</p></div></div><div class="card"><div><h3>Wrangler JLUR</h3><p class="todo">Coming soon</p></div></div></div>
+<h2>Parts and fixes</h2><p class="todo">Coming soon.</p>
+{posts.length > 0 && <><h2>Posts</h2><div class="grid">{posts.map(p => <a class="card" href={`/death-wobble/${p.id}`}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></>}
+</Base>

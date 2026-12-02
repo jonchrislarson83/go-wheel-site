@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { forests, fireLinks, orgs, tools, CHECKED } from '../data/resources';
+---
+<Base title="Resources | Go Wheel with Jon" description="National forest websites, MVUM, fire restrictions, off-road organizations, weather and road conditions.">
+<h2>Resources</h2>
+<p class="lede">Check these before every trip. Closures, fire restrictions and road conditions change often.</p>
+<h2>National forests</h2>
+<p>Each forest website has its Motor Vehicle Use Map (MVUM), alerts and fire restrictions. Find "Maps" and "Alerts" on each site.</p>
+<div class="grid">{forests.map(f => <div class="card"><div><h3><a href={f.url}>{f.name}</a></h3>
+{f.offices ? <ul style="margin:.5rem 0 0;padding-left:1.1rem">{f.offices.map(o => <li>{o.name}: {o.phone}</li>)}</ul> : <p>{f.phone ? <>Phone: {f.phone}</> : <span class="todo">Phone: check the forest website</span>}</p>}</div></div>)}</div>
+{CHECKED && <p class="meta">Phone numbers last checked {CHECKED} for the forests that list them. The rest say to check the forest website.</p>}
+<h2>MVUM (Motor Vehicle Use Maps)</h2>
+<p>Every national forest publishes an MVUM showing which roads and trails are open to which vehicles. Start at the <a href="https://www.fs.usda.gov/">Forest Service website</a>, pick the forest, then look for its MVUM page. The official maps are free.</p>
+<h2>Fire restrictions and incidents</h2>
+<ul>{fireLinks.map(l => <li><a href={l.url}>{l.name}</a></li>)}<li>Your forest's own alerts page (linked above)</li></ul>
+<h2>Weather, roads and trail conditions</h2>
+<ul>{tools.map(l => <li><a href={l.url}>{l.name}</a></li>)}</ul>
+<h2>Off-road organizations</h2>
+<ul>{orgs.map(l => <li><a href={l.url}>{l.name}</a></li>)}</ul>
+</Base>

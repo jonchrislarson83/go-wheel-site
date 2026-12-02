@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { trails } from '../../data/trails';
+export function getStaticPaths() { return trails.map(t => ({ params: { slug: t.slug }, props: { t } })); }
+const { t } = Astro.props;
+const fill = (x: string | null) => x ?? null;
+---
+<Base title={`${t.name} | Trail reviews | Go Wheel with Jon`} description={`${t.name} trail review: ${t.where}.`}>
+<article class="wide" style="max-width:75ch">
+<p class="meta"><a href="/trails">Trail reviews</a></p>
+<h1>{t.name}</h1>
+<p class="meta">{t.where}</p>
+<p><span class="tag">{t.difficulty ?? 'Difficulty: rating coming'}</span><span class="tag warn">{t.status}</span></p>
+{t.note && <p>{t.note}</p>}
+{t.videos.length === 0 ? <div class="ph" style="border-radius:4px">Video coming soon</div> :
+  t.videos.map(v => <><p class="meta" style="margin-bottom:0">{v.label}</p><iframe class="video" style="margin-top:.3rem" loading="lazy" src={`https://www.youtube-nocookie.com/embed/${v.id}`} title={`${t.name}: ${v.label}`} allowfullscreen></iframe></>)}
+<h2>The trail</h2>
+<dl class="facts">
+  <dt>Difficulty (Jon's rating)</dt><dd>{t.difficulty ?? <span class="todo">Coming soon</span>}</dd>
+  <dt>Best season</dt><dd>{fill(t.bestSeason) ?? <span class="todo">Coming soon</span>}</dd>
+  <dt>Length and time</dt><dd>{fill(t.length) ?? <span class="todo">Coming soon</span>}</dd>
+  <dt>Vehicle fit</dt><dd>{fill(t.vehicleFit) ?? <span class="todo">Coming soon</span>}</dd>
+  <dt>Obstacles</dt><dd>{fill(t.obstacles) ?? <span class="todo">Coming soon</span>}</dd>
+  <dt>Camping nearby</dt><dd>{fill(t.camping) ?? <span class="todo">Coming soon</span>}</dd>
+  <dt>Last updated</dt><dd>{t.updated ?? <span class="todo">Not yet</span>}</dd>
+</dl>
+<div class="box"><h3>Before you go</h3>
+<ul>
+  <li>Land manager: {t.manager ? <a href={t.manager.url}>{t.manager.name}</a> : <span>check which forest or agency manages the route, then see <a href="/resources">Resources</a></span>}</li>
+  <li>Get the current MVUM for the area and confirm the route is open to your vehicle.</li>
+  <li>Check fire restrictions and closures: <a href="/resources">forest sites, CAL FIRE, InciWeb</a>.</li>
+  <li>Call or check the ranger district for current conditions. Phone numbers are on <a href="/resources">Resources</a>.</li>
+  <li>Off-roading is dangerous. Conditions change, so wheel at your own risk.</li>
+</ul></div>
+</article>
+</Base>
