@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { getVideos, CHANNEL_URL } from '../lib/videos';
+const videos = await getVideos();
+---
+<Base title="Videos | Go Wheel with Jon">
+<h2>Videos</h2>
+<p class="lede">The newest uploads, pulled from the channel each time the site builds. <a href={CHANNEL_URL}>See the full channel on YouTube.</a></p>
+<div class="grid">{videos.map(v => <a class="card" href={`https://www.youtube.com/watch?v=${v.id}`}><img loading="lazy" src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt=""><div><h3>{v.title}</h3><p>{v.date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}</p></div></a>)}</div>
+</Base>
