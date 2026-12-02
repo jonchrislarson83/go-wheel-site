@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
-import { gearBoxes, seasons } from '../../data/gear';
+import { gearBoxes, seasons, checklist } from '../../data/gear';
 import { trails } from '../../data/trails';
 const logs = (await getCollection('posts')).filter(p => p.data.section === 'camping-gear').sort((a,b) => +b.data.date - +a.data.date);
 const groups: { name: string; items: typeof logs }[] = [];
@@ -15,14 +15,15 @@ for (const l of logs) {
 <Base title="Camping gear | Go Wheel with Jon" description="Camping gear that works without costing a fortune: sleeping bags, tents, kitchen, heaters, power and trip gear logs.">
 <h2>Camping gear</h2>
 <p class="lede">Gear that works without costing a fortune. Some links may be affiliate links.</p>
+<p><a class="btn" href="#checklist">Camping gear checklist</a></p>
 <div class="pillars">
-  <section>
-    <h2>Gear by season</h2>
-    <div class="stack">{seasons.map(s => <a class="card" href={`#season-${s.id}`}><div><h3>{s.title}</h3><p>{logs.filter(l => l.data.season === s.id).length} trip logs</p></div></a>)}</div>
-  </section>
   <section>
     <h2>Gear by type</h2>
     <div class="stack">{gearBoxes.map(g => <a class="card" href={`#${g.id}`}><div><h3>{g.title}</h3><p>{g.blurb}</p></div></a>)}</div>
+  </section>
+  <section>
+    <h2>Gear by season</h2>
+    <div class="stack">{seasons.map(s => <a class="card" href={`#season-${s.id}`}><div><h3>{s.title}</h3><p>{logs.filter(l => l.data.season === s.id).length} trip logs</p></div></a>)}</div>
   </section>
   <section id="trip-logs">
     <h2>Trip gear logs</h2>
@@ -30,6 +31,42 @@ for (const l of logs) {
     {logs.length === 0 ? <p class="todo">No logs yet.</p> : groups.map(g => <><h3>{g.name}</h3><div class="stack">{g.items.map(p => <a class="card" href={`/camping-gear/${p.id}`}><div><h3>{p.data.date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}</h3><p class="meta">{p.data.title}{p.data.season && ` · ${p.data.season}`}</p><p>{p.data.summary}</p></div></a>)}</div></>)}
   </section>
 </div>
+
+<section id="checklist">
+<h2>Camping gear checklist</h2>
+<p class="lede">My camping gear list for an off-road trip. Tick items as you pack. Your ticks save on this device only.</p>
+<img src="/images/camping-gear-checklist.jpg" alt="Jon's camping gear checklist graphic: inside the tent, kitchen, camp gear, recovery and emergency, tools, air down and misc" style="max-width:100%;height:auto;border-radius:4px" loading="lazy" />
+<p><a class="btn" href="/downloads/camping-gear-checklist.pdf" download>Download the checklist (PDF)</a></p>
+<h3>Tick it off as you pack</h3>
+<p><button id="reset" class="btn ghost" type="button">Clear all</button> <button id="print" class="btn ghost" type="button">Print</button> <span id="count" class="meta"></span></p>
+<div class="grid">{checklist.map(g => <div class="box"><h3>{g.group}</h3><ul class="chk">{g.items.map(i => <li><label><input type="checkbox" data-k={`${g.group}|${i}`} /> {i}</label></li>)}</ul></div>)}</div>
+</section>
+<style>
+.chk{list-style:none;padding:0;margin:.5rem 0 0}
+.chk li{padding:.25rem 0}
+.chk label{cursor:pointer}
+.chk input:checked + * , .chk label:has(input:checked){opacity:.55;text-decoration:line-through}
+@media print{header,footer,#reset,#print{display:none}}
+</style>
+<script is:inline>
+(function () {
+  var KEY = 'gearChecklist', st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  var boxes = document.querySelectorAll('.chk input');
+  function count() {
+    var n = 0; boxes.forEach(function (b) { if (b.checked) n++; });
+    document.getElementById('count').textContent = n + ' of ' + boxes.length + ' packed';
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  boxes.forEach(function (b) {
+    b.checked = !!st[b.dataset.k];
+    b.addEventListener('change', function () { st[b.dataset.k] = b.checked; save(); count(); });
+  });
+  document.getElementById('reset').addEventListener('click', function () { st = {}; save(); boxes.forEach(function (b) { b.checked = false; }); count(); });
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+  count();
+})();
+</script>
 {seasons.map(s => <><h2 id={`season-${s.id}`}>{s.title} gear</h2>{logs.filter(l => l.data.season === s.id).length === 0 ? <p class="todo">What I bring in the {s.title.toLowerCase()}: coming soon.</p> : <ul>{logs.filter(l => l.data.season === s.id).map(l => <li><a href={`/camping-gear/${l.id}`}>{l.data.title}</a></li>)}</ul>}</>)}
 {gearBoxes.map(g => <div class="box" id={g.id}><h3>{g.title}</h3><p>{g.blurb}</p><p class="todo">Coming soon: what I use, what I'd skip, and where to buy it.</p></div>)}
 </Base>

@@ -13,6 +13,7 @@ import { forests, fireLinks, orgs, tools, CHECKED } from '../data/resources';
 <h2>MVUM (Motor Vehicle Use Maps)</h2>
 <p>Every national forest publishes an MVUM showing which roads and trails are open to which vehicles. Start at the <a href="https://www.fs.usda.gov/">Forest Service website</a>, pick the forest, then look for its MVUM page. The official maps are free.</p>
 <h2>Fire restrictions and incidents</h2>
+<p><strong>Call the national forest office for current fire restrictions before you go.</strong> Restrictions change fast and the website can lag. Contact info for each forest is listed above.</p>
 <ul>{fireLinks.map(l => <li><a href={l.url}>{l.name}</a></li>)}<li>Your forest's own alerts page (linked above)</li></ul>
 <h2>Weather, roads and trail conditions</h2>
 <ul>{tools.map(l => <li><a href={l.url}>{l.name}</a></li>)}</ul>

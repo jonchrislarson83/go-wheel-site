@@ -10,9 +10,10 @@ export type Trail = {
   manager: { name: string; url: string } | null;   // land manager if you know it
   updated: string | null;                          // 'YYYY-MM-DD'
   note?: string;
-  // Trail Newb University (optional, fill in as you go)
+  // Offroad University (optional, fill in as you go)
   level?: number;        // 0 (easiest) to 10 (hardest)
   unlockXp?: number;     // XP a driver needs before this class opens (skipping classes is fine if XP is earned elsewhere)
+  points?: number;       // seat-time points this trail is worth (for example 0.5, 2, 5, 10)
   seatHours?: number;    // seat hours (time driving) to log before moving on
   wrenchHours?: number;  // wrench hours (time in the garage) to log before moving on
   seatTime?: string;     // what driving it teaches you
@@ -52,11 +53,13 @@ export const trails: Trail[] = [
   { slug: 'pardoe-trail', name: 'Pardoe Trail (Hungalelti Ridge)', where: 'Off Highway 88, out of the Bear River Reservoir area, California',
     videos: [v('-REzrrjDFRU','Pardoe Trail video')],
     difficulty: null, status: 'Check conditions', bestSeason: null, length: null, vehicleFit: null, obstacles: null, camping: null, manager: null, updated: null },
+  { slug: 'el-dorado', name: 'El Dorado', where: 'Near Dayton, Nevada',
+    videos: [v('K2AjPVE_r6s','El Dorado video')],
+    difficulty: null, status: 'Check conditions', bestSeason: null, length: null, vehicleFit: null, obstacles: null, camping: null, manager: null, updated: null },
   // Video coming soon
   ...[
     ['fordyce','Fordyce','Indian Springs / Fordyce trailhead, off I-80, near Signal Peak, California'],
     ['deer-valley','Deer Valley','Starts out of Hermit Valley, off Highway 4, California'],
-    ['el-dorado','El Dorado','Near Dayton, Nevada'],
     ['niagara-rim','Niagara Rim','Off Highway 108, near Eagle Meadow, California'],
     ['barrett-lake','Barrett Lake','Off Wrights Lake Road, off Highway 50, near the Rubicon, California'],
   ].map(([slug,name,where]) => ({ slug, name, where, videos: [], difficulty: null, status: 'Check conditions' as const,
