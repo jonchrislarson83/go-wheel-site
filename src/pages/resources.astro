@@ -5,7 +5,7 @@ import { forests, fireLinks, orgs, tools, CHECKED } from '../data/resources';
 <Base title="Resources | Go Wheel with Jon" description="National forest websites, MVUM, fire restrictions, off-road organizations, weather and road conditions.">
 <h2>Resources</h2>
 <p class="lede">Check these before every trip. Closures, fire restrictions and road conditions change often.</p>
-<h2>National forests</h2>
+<h2 id="forests">National forests</h2>
 <p>Each forest website has its Motor Vehicle Use Map (MVUM), alerts and fire restrictions. Find "Maps" and "Alerts" on each site.</p>
 <div class="grid">{forests.map(f => <div class="card"><div><h3><a href={f.url}>{f.name}</a></h3>
 {f.offices ? <ul style="margin:.5rem 0 0;padding-left:1.1rem">{f.offices.map(o => <li>{o.name}: {o.phone}</li>)}</ul> : <p>{f.phone ? <>Phone: {f.phone}</> : <span class="todo">Phone: check the forest website</span>}</p>}</div></div>)}</div>

@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getVideos, CHANNEL_URL } from '../lib/videos';
+import { trails } from '../data/trails';
 const videos = await getVideos();
+const start = ['rubicon-trail','slickrock-trail','windrock','eagle-lakes','knucklebuster'].map(slug => trails.find(t => t.slug === slug)!);
 const topics = [['/trails','Trail reviews'],['/rig-builds','Rig builds'],['/wrenching','Wrenching'],['/camping-gear','Camping gear'],['/death-wobble','Death wobble']];
 ---
 <Base title="Videos | Go Wheel with Jon" description="Trail runs, rig builds, wrenching and camping gear from the Go Wheel with Jon YouTube channel.">
@@ -9,7 +11,8 @@ const topics = [['/trails','Trail reviews'],['/rig-builds','Rig builds'],['/wren
 <p class="lede">I've been wheeling for over 30 years, and I started this channel a couple of years ago to share it. You'll find trail runs, rig builds, wrenching, and camping gear that works without costing a fortune. New videos show up here as soon as I upload them.</p>
 <div class="row"><a class="btn" href={`${CHANNEL_URL}?sub_confirmation=1`}>Subscribe on YouTube</a>
 {topics.map(([h,t]) => <a class="btn ghost" href={h}>{t}</a>)}</div>
-<div class="box"><h3>Where to start</h3><p class="todo">Jon: pick 3 to 5 videos to pin here. Send me the video links and I'll add them.</p></div>
+<h2>Where to start</h2>
+<div class="grid">{start.map(t => <a class="card" href={`/trails/${t.slug}`}><img loading="lazy" src={`https://i.ytimg.com/vi/${t.videos[0].id}/hqdefault.jpg`} alt=""><div><h3>{t.name}</h3><p>Trail review</p></div></a>)}</div>
 <h2>Newest uploads</h2>
 <div class="grid">{videos.map(v => <a class="card" href={`https://www.youtube.com/watch?v=${v.id}`}><img loading="lazy" src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt=""><div><h3>{v.title}</h3><p>{v.date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}</p></div></a>)}</div>
 <p class="meta">The full library, including older videos and Shorts, is on <a href={CHANNEL_URL}>the channel</a>.</p>

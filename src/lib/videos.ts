@@ -1,6 +1,7 @@
 import { WRENCH_PLAYLIST_ID } from '../data/site';
 export const CHANNEL_URL = 'https://www.youtube.com/@GoWheelWithJon';
-const CHANNEL_FEED = 'https://www.youtube.com/feeds/videos.xml?channel_id=UC2f-7Ckh7piiooUUv_SN72Q';
+// UULF + channel id (minus "UC") is YouTube's built-in "long videos only" list, so Shorts are left out.
+const LONG_VIDEOS_FEED = 'https://www.youtube.com/feeds/videos.xml?playlist_id=UULF2f-7Ckh7piiooUUv_SN72Q';
 export type Video = { id: string; title: string; date: Date };
 
 async function isShort(id: string) {
@@ -22,6 +23,6 @@ async function readFeed(url: string, hideShorts: boolean): Promise<Video[]> {
     return all.filter((_, i) => !flags[i]);
   } catch { return []; }
 }
-export const getVideos = () => readFeed(CHANNEL_FEED, true);
+export const getVideos = () => readFeed(LONG_VIDEOS_FEED, false);
 export const getWrenchVideos = async () =>
   WRENCH_PLAYLIST_ID ? readFeed(`https://www.youtube.com/feeds/videos.xml?playlist_id=${WRENCH_PLAYLIST_ID}`, true) : [];
