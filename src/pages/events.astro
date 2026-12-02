@@ -1,12 +1,68 @@
 ---
 import Base from '../layouts/Base.astro';
 import { events } from '../data/events';
-const today = new Date().toISOString().slice(0,10);
-const list = events.filter(e => e.date >= today).sort((a,b) => a.date.localeCompare(b.date));
+const today = new Date().toISOString().slice(0, 10);
+const list = events.filter(e => (e.end ?? e.date) >= today).sort((a, b) => a.date.localeCompare(b.date)).map((e, i) => ({ ...e, id: `e-${i}` }));
+
+const monthName = (key: string) => new Date(key + '-01T12:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dayLabel = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+// Group by month for the list
+const months: { key: string; items: typeof list }[] = [];
+for (const e of list) {
+  const key = e.date.slice(0, 7);
+  let m = months.find(x => x.key === key);
+  if (!m) { m = { key, items: [] }; months.push(m); }
+  m.items.push(e);
+}
+
+// Which event lands on which day (multi-day events fill every day)
+const byDay: Record<string, typeof list> = {};
+for (const e of list) {
+  const start = new Date(e.date + 'T12:00:00Z');
+  const end = new Date((e.end ?? e.date) + 'T12:00:00Z');
+  for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
+    const k = d.toISOString().slice(0, 10);
+    (byDay[k] ||= []).push(e);
+  }
+}
+// Calendar grids, one per month that has an event
+const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map(key => {
+  const [y, m] = key.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const lead = first.getUTCDay();
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const cells: ({ n: number; ev: typeof list } | null)[] = [];
+  for (let i = 0; i < lead; i++) cells.push(null);
+  for (let n = 1; n <= days; n++) cells.push({ n, ev: byDay[`${key}-${String(n).padStart(2, '0')}`] ?? [] });
+  return { key, cells };
+});
 ---
-<Base title="Events | Go Wheel with Jon" description="Upcoming off-road events and public meetings.">
-<h2>Events</h2><p class="lede">Off-road events, club meetings and public meetings that matter to wheelers. Dates change, so check with the organizer before you travel.</p>
-<div class="grid">{list.map(e => <div class="card"><div><h3>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</h3><p class="meta">{new Date(e.date + 'T12:00:00').toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</p>{e.note && <p>{e.note}</p>}</div></div>)}</div>
+<Base title="Events | Go Wheel with Jon" description="Upcoming off-road events and public meetings, by month, with a calendar.">
+<h2>Events</h2>
+<p class="lede">Off-road events, club meetings and public meetings that matter to wheelers. Dates change, so check with the organizer before you travel.</p>
+
+<h2>Calendar</h2>
+<div class="cals">{cals.map(c => <div class="cal">
+  <h3>{monthName(c.key)}</h3>
+  <div class="cgrid" role="grid" aria-label={monthName(c.key)}>
+    {['S','M','T','W','T','F','S'].map(d => <div class="dow">{d}</div>)}
+    {c.cells.map(cell => cell === null ? <div class="day blank"></div> :
+      cell.ev.length > 0 ? <a class="day has" href={`#${cell.ev[0].id}`} title={cell.ev.map(e => e.title).join(', ')}>{cell.n}</a> : <div class="day">{cell.n}</div>)}
+  </div>
+</div>)}</div>
+
+<h2>Coming up</h2>
+{months.map(m => <>
+  <h3 class="mh">{monthName(m.key)}</h3>
+  <div class="grid">{m.items.map(e => <div class="card" id={e.id}><div>
+    <h3>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</h3>
+    <p class="meta">{e.end ? `${dayLabel(e.date)} to ${dayLabel(e.end)}` : dayLabel(e.date)}</p>
+    {e.note && <p>{e.note}</p>}
+  </div></div>)}</div>
+</>)}
+{list.length === 0 && <p class="meta">No upcoming events listed.</p>}
+
 <h2>Find more events</h2>
 <p class="lede">Each group posts its own calendar. Check them before you plan a trip.</p>
 <ul>
@@ -16,5 +72,16 @@ const list = events.filter(e => e.date >= today).sort((a,b) => a.date.localeComp
   <li><a href="https://jeepjamboreeusa.com/">Jeep Jamboree USA</a></li>
   <li><a href="https://www.blm.gov/">BLM</a> and your <a href="/resources#forests">national forest</a> for public meetings</li>
 </ul>
-{list.length === 0 && <p class="meta">No upcoming events listed.</p>}
 </Base>
+
+<style>
+  .cals{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem}
+  .cal{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.9rem 1rem 1rem}
+  .cal h3{margin:0 0 .6rem;font-size:1.4rem}
+  .cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+  .dow{color:var(--muted);font-size:.8rem;font-weight:600}
+  .day{padding:.35rem 0;border-radius:3px;font-size:.9rem;color:var(--muted)}
+  .day.has{background:var(--accent);color:#181c1b;font-weight:700;text-decoration:none}
+  .day.has:hover{background:#fff}
+  .mh{font-size:1.7rem;margin:2rem 0 .75rem;color:var(--accent)}
+</style>

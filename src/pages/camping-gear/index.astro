@@ -7,13 +7,21 @@ const logs = (await getCollection('posts')).filter(p => p.data.section === 'camp
 <Base title="Camping gear | Go Wheel with Jon" description="Camping gear that works without costing a fortune: sleeping bags, tents, kitchen, heaters, power and trip gear logs.">
 <h2>Camping gear</h2>
 <p class="lede">Gear that works without costing a fortune. Some links may be affiliate links.</p>
-<h2>Gear by season</h2>
-<div class="grid">{seasons.map(s => <div class="card"><div><h3><a href={`#season-${s.id}`}>{s.title}</a></h3><p>{logs.filter(l => l.data.season === s.id).length} trip log(s)</p></div></div>)}</div>
-<h2>Gear</h2>
-<div class="grid">{gearBoxes.map(g => <a class="card" href={`#${g.id}`}><div><h3>{g.title}</h3><p>{g.blurb}</p></div></a>)}</div>
-<h2 id="trip-logs">Trip gear logs</h2>
-<p class="lede">A dated list of everything I brought on a trip, tagged by season.</p>
-{logs.length === 0 ? <p class="meta">No logs yet.</p> : <div class="grid">{logs.map(p => <a class="card" href={`/camping-gear/${p.id}`}><div><h3>{p.data.title}</h3><p class="meta">{p.data.date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}{p.data.season && ` · ${p.data.season}`}</p><p>{p.data.summary}</p></div></a>)}</div>}
+<div class="pillars">
+  <section>
+    <h2>Gear by season</h2>
+    <div class="stack">{seasons.map(s => <a class="card" href={`#season-${s.id}`}><div><h3>{s.title}</h3><p>{logs.filter(l => l.data.season === s.id).length} trip logs</p></div></a>)}</div>
+  </section>
+  <section>
+    <h2>Gear</h2>
+    <div class="stack">{gearBoxes.map(g => <a class="card" href={`#${g.id}`}><div><h3>{g.title}</h3><p>{g.blurb}</p></div></a>)}</div>
+  </section>
+  <section id="trip-logs">
+    <h2>Trip gear logs</h2>
+    <p class="meta">A dated list of everything I brought on a trip, tagged by season.</p>
+    {logs.length === 0 ? <p class="todo">No logs yet.</p> : <div class="stack">{logs.map(p => <a class="card" href={`/camping-gear/${p.id}`}><div><h3>{p.data.title}</h3><p class="meta">{p.data.date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}{p.data.season && ` · ${p.data.season}`}</p><p>{p.data.summary}</p></div></a>)}</div>}
+  </section>
+</div>
 {seasons.map(s => <><h2 id={`season-${s.id}`}>{s.title} gear</h2>{logs.filter(l => l.data.season === s.id).length === 0 ? <p class="todo">What I bring in the {s.title.toLowerCase()}: coming soon.</p> : <ul>{logs.filter(l => l.data.season === s.id).map(l => <li><a href={`/camping-gear/${l.id}`}>{l.data.title}</a></li>)}</ul>}</>)}
 {gearBoxes.map(g => <div class="box" id={g.id}><h3>{g.title}</h3><p>{g.blurb}</p><p class="todo">Coming soon: what I use, what I'd skip, and where to buy it.</p></div>)}
 </Base>
