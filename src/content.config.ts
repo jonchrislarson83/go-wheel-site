@@ -10,6 +10,7 @@ const posts = defineCollection({
     summary: z.string(),
     video: z.string().optional(),                                  // YouTube ID
     season: z.enum(['winter','spring','summer','fall']).optional(), // trip gear logs
+    trail: z.string().optional(),                                   // trail slug from trails.ts (trip gear logs)
     vehicle: z.enum(['XJ','JLUR','Raptor','Wagoneer','Other']).optional(), // wrenching
     sample: z.boolean().optional(),                                 // hides "sample" posts when false later
   }),

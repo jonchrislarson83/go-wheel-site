@@ -14,5 +14,6 @@ export const pins: Record<string, [number, number]> = {
   'niagara-rim': [38.33, -119.95],
   'deer-valley': [38.55, -119.93],
   'pardoe-trail': [38.5, -120.38],
+  'windrock': [36.03, -84.33],
   'carson-river-hot-springs': [38.86, -119.67],
 };

@@ -13,11 +13,13 @@ const abs = (p: string) => p.startsWith('http') ? p : SITE_URL + p;
 <meta property="og:title" content={title}><meta property="og:description" content={description}>
 <meta property="og:image" content={abs(image)}><meta property="og:type" content="website"><meta property="og:site_name" content={SITE_NAME}>
 <meta name="twitter:card" content="summary">
+<!-- REMOVE THIS LINE AT LAUNCH: keeps Google from listing the site while it is being built -->
+<meta name="robots" content="noindex, nofollow">
 <link rel="sitemap" href="/sitemap.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 {CF_ANALYTICS_TOKEN && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })}></script>}
-</head><body>
+<slot name="head" /></head><body>
 <header>
   <a class="logo" href="/"><img src="/images/logo600.png" alt="" style="height:3rem;vertical-align:middle;margin-right:.7rem">Go Wheel with Jon</a>
   <nav aria-label="Main">

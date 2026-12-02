@@ -37,6 +37,7 @@ export const forests: Forest[] = [
   f('San Bernardino National Forest', 'sbnf'),
 ];
 export const fireLinks = [
+  { name: 'National forest alerts, closures and fire restrictions (California, all forests)', url: 'https://www.fs.usda.gov/r05/alerts' },
   { name: 'CAL FIRE', url: 'https://www.fire.ca.gov/' },
   { name: 'InciWeb (active incidents)', url: 'https://inciweb.wildfire.gov/' },
 ];

@@ -10,6 +10,14 @@ export type Trail = {
   manager: { name: string; url: string } | null;   // land manager if you know it
   updated: string | null;                          // 'YYYY-MM-DD'
   note?: string;
+  // Trail Newb University (optional, fill in as you go)
+  level?: number;        // 0 (easiest) to 10 (hardest)
+  unlockXp?: number;     // XP a driver needs before this class opens (skipping classes is fine if XP is earned elsewhere)
+  seatHours?: number;    // seat hours (time driving) to log before moving on
+  wrenchHours?: number;  // wrench hours (time in the garage) to log before moving on
+  seatTime?: string;     // what driving it teaches you
+  wrenchTime?: string;   // what to expect to fix or prep
+  extra?: string;        // anything else: gear to bring, who should go, etc.
 };
 const v = (id: string, label: string) => ({ id, label });
 export const trails: Trail[] = [

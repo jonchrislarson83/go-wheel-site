@@ -6,15 +6,15 @@ const marks = trails.filter(t => pins[t.slug]).map(t => ({ name: t.name, where: 
 const missing = trails.filter(t => !pins[t.slug]);
 ---
 <Base title="Trail review map | Go Wheel with Jon" description="A map of the California and Nevada trails reviewed on Go Wheel with Jon.">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link slot="head" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <h2>Trail review map</h2>
-<p class="lede">California and Nevada trails from the reviews. Pins show the general area of each trail, not the trailhead. Click a pin to open the review. Always check the <a href="/resources#forests">land manager and MVUM</a> before you go.</p>
-<div id="map" style="height:70vh;min-height:420px;border:1px solid var(--line);border-radius:4px" role="application" aria-label="Map of California and Nevada trail reviews"></div>
+<p class="lede">Trails from the reviews, zoom in to see each one. Pins show the general area of each trail, not the trailhead. Click a pin to open the review. Always check the <a href="/resources#forests">land manager and MVUM</a> before you go.</p>
+<div id="map" style="position:relative;left:50%;transform:translateX(-50%);width:min(1500px,96vw);height:82vh;min-height:560px;border:1px solid var(--line);border-radius:4px" role="application" aria-label="Map of California and Nevada trail reviews"></div>
 <script id="pins" type="application/json" set:html={JSON.stringify(marks)}></script>
 <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script is:inline>
   var marks = JSON.parse(document.getElementById('pins').textContent);
-  var map = L.map('map').setView([37.8, -119.0], 6);
+  var map = L.map('map').setView([38.5, -98.0], 4);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
   marks.forEach(function (m) {
     var el = document.createElement('div');
