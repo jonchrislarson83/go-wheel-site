@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { events } from '../data/events';
+import { events, tbdEvents, watchList } from '../data/events';
 const today = new Date().toISOString().slice(0, 10);
 const list = events.filter(e => (e.end ?? e.date) >= today).sort((a, b) => a.date.localeCompare(b.date)).map((e, i) => ({ ...e, id: `e-${i}` }));
 
@@ -62,6 +62,14 @@ const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map
   </div></div>)}</div>
 </>)}
 {list.length === 0 && <p class="meta">No upcoming events listed.</p>}
+
+<h2>Dates to be announced</h2>
+<p class="lede">Annual events that have not published their 2027 dates yet.</p>
+<div class="grid">{tbdEvents.map(e => <div class="card"><div><h3>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</h3><p class="meta">{e.when}</p><p>{e.note}</p></div></div>)}</div>
+
+<h2>Clubs and runs to watch</h2>
+<p class="lede">These groups hold regular runs and work parties. I have not verified their 2027 schedules, so check with each one.</p>
+<ul>{watchList.map(w => <li>{w.url ? <a href={w.url}>{w.title}</a> : w.title}: {w.note}</li>)}</ul>
 
 <h2>Find more events</h2>
 <p class="lede">Each group posts its own calendar. Check them before you plan a trip.</p>

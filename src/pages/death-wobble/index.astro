@@ -2,16 +2,91 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 const posts = (await getCollection('posts')).filter(p => p.data.section === 'death-wobble').sort((a,b) => +b.data.date - +a.data.date);
+const dwSteps = [
+  { title: '1. Tires and wheels', how: 'Easiest check, and a common cause.', checks: [
+    'Tire pressure is even and right for the load',
+    'No bulges, flat spots, cupping or uneven wear',
+    'Tires are balanced (road-force balance if you can)',
+    'All lug nuts are tight and the wheels are not bent',
+    'Wheel runout is not obvious when you spin each tire'] },
+  { title: '2. Track bar', how: 'Have a helper turn the steering wheel back and forth while you watch the track bar at both ends.', checks: [
+    'Track bar bolts are tight at the axle and the frame',
+    'Track bar bushings are not cracked, worn or egg-shaped',
+    'The axle-side and frame-side brackets are not cracked or bent',
+    'No movement at either end that should not be there'] },
+  { title: '3. Ball joints and knuckle', how: 'With the front end up on stands, grab the top and bottom of the tire and rock it.', checks: [
+    'No play in the upper or lower ball joints',
+    'Ball joint boots are not torn',
+    'Axle tube and knuckle are not cracked'] },
+  { title: '4. Tie rod, drag link and steering linkage', how: 'Watch every joint while a helper rocks the steering wheel with the engine off.', checks: [
+    'Tie rod ends have no play',
+    'Drag link ends have no play',
+    'Tie rod and drag link are straight, not bent or dented',
+    'Every nut is tight and has its cotter pin or locking hardware'] },
+  { title: '5. Steering box or gearbox', how: 'Look for movement at the pitman arm and the steering box mount.', checks: [
+    'Steering box mounting bolts are tight, and the frame is not cracked',
+    'The pitman arm nut is tight and the arm is not moving on the shaft',
+    'No excess play in the steering wheel before the wheels move'] },
+  { title: '6. Control arms and bushings', how: 'Look for cracks, torn rubber and loose bolts.', checks: [
+    'Control arm bolts are tight at both ends',
+    'Control arm bushings are not worn or split',
+    'Axle brackets and frame mounts are not cracked or elongated',
+    'Leaf spring or coil spring mounts are tight'] },
+  { title: '7. Wheel bearings and hubs', how: 'Rock the tire from side to side and listen for noise while spinning it.', checks: [
+    'No play in the wheel bearings or unit bearings',
+    'No grinding or rough spots when the wheel spins',
+    'Hub and spindle nuts are tight to spec'] },
+  { title: '8. Alignment, caster and toe', how: 'A shop can measure these. Lifts change caster, and a lift without correcting it is a common cause.', checks: [
+    'Toe is in spec',
+    'Caster is in spec for your lift',
+    'The front axle is centered and not shifted',
+    'Steering wheel is straight when the wheels point forward'] },
+  { title: '9. Steering stabilizer (last)', how: 'This is a bandage, not a cure.', checks: [
+    'Stabilizer is not leaking or worn out',
+    'Stabilizer mounts are tight',
+    'Everything above was checked before blaming or adding a stabilizer'] },
+];
 ---
 <Base title="Death wobble | Go Wheel with Jon" description="How to diagnose and fix death wobble on Jeep XJs, JLs and more.">
 <h2>Death wobble</h2>
 <p class="lede">Death wobble is a violent shake in the front end, usually after hitting a bump at speed. It is fixable. Work through it in order.</p>
 <div class="box"><h3>Start here</h3><p class="todo">Jon: this is the quick-answer box. Your 30-second version goes here.</p></div>
 <h2>Jon's write-up</h2><p class="todo">Coming soon.</p>
-<h2>Diagnosis checklist</h2><p class="todo">Coming soon: the step-by-step checklist, in the order to check things.</p>
+<h2 id="checklist">Diagnosis checklist</h2>
+<div class="box"><h3>Safety first</h3>
+<ul><li>Work on level ground with the engine off, the parking brake on and the wheels chocked.</li>
+<li>Use jack stands. Never get under a vehicle held only by a jack.</li>
+<li>If the wobble starts while you are driving, ease off the gas, brake gently and pull over. Do not swerve or stomp the brakes.</li>
+<li>Do not drive it at speed until the cause is found and fixed.</li></ul></div>
+<p class="meta">Check things in this order. The cheap, easy ones come first. Tick a step when it checks out. Your ticks are saved on this device only.</p>
+<p><button id="dwreset" class="btn ghost" type="button">Clear all</button> <span id="dwcount" class="meta"></span></p>
+<div class="dwlist">
+{dwSteps.map(g => <div class="box"><h3>{g.title}</h3><p class="meta">{g.how}</p><ul class="chk">{g.checks.map(c => <li><label><input type="checkbox" data-k={`${g.title}|${c}`} /> {c}</label></li>)}</ul></div>)}
+</div>
+<p class="meta">Steering stabilizers are last for a reason. A stabilizer can hide a worn part, but it does not fix one. If a stabilizer cures the wobble, find out what is loose.</p>
+<p class="todo">Jon: this checklist is a draft. Add, remove or reorder anything to match what you have seen on real rigs.</p>
 <h2>Videos</h2><p class="todo">Death wobble videos coming soon. Send me the links and I'll embed them.</p>
 <h2>Fixes by vehicle</h2>
 <div class="grid"><div class="card"><div><h3>Cherokee XJ</h3><p class="todo">Coming soon</p></div></div><div class="card"><div><h3>Wrangler JLUR</h3><p class="todo">Coming soon</p></div></div></div>
 <h2>Parts and fixes</h2><p class="todo">Coming soon.</p>
 {posts.length > 0 && <><h2>Posts</h2><div class="grid">{posts.map(p => <a class="card" href={`/death-wobble/${p.id}`}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></>}
+<style>
+.chk{list-style:none;padding:0;margin:.5rem 0 0}
+.chk li{padding:.25rem 0}
+.chk label{cursor:pointer}
+.chk label:has(input:checked){opacity:.55;text-decoration:line-through}
+.dwlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+</style>
+<script is:inline>
+(function () {
+  var KEY = 'dwChecklist', st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  var boxes = document.querySelectorAll('.dwlist input');
+  function count() { var n = 0; boxes.forEach(function (b) { if (b.checked) n++; }); document.getElementById('dwcount').textContent = n + ' of ' + boxes.length + ' checked'; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  boxes.forEach(function (b) { b.checked = !!st[b.dataset.k]; b.addEventListener('change', function () { st[b.dataset.k] = b.checked; save(); count(); }); });
+  document.getElementById('dwreset').addEventListener('click', function () { st = {}; save(); boxes.forEach(function (b) { b.checked = false; }); count(); });
+  count();
+})();
+</script>
 </Base>

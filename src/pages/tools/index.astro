@@ -1,0 +1,196 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Offroad calculators | Go Wheel with Jon" description="Free offroad calculators: gear ratio, highway RPM, tire size, speedometer correction, crawl ratio, wheel offset, camping power, solar, fuel cost and payload.">
+<h2>Offroad calculators</h2>
+<p class="lede">Free tools that run right in your browser. Nothing is sent anywhere. Check the math against your own parts specs before you buy.</p>
+<p class="meta">Jump to:
+<a href="#gear">Gear ratio</a> · <a href="#rpm">Highway RPM</a> · <a href="#tire">Tire size</a> · <a href="#speedo">Speedometer</a> · <a href="#crawl">Crawl ratio</a> · <a href="#offset">Wheel offset</a> · <a href="#power">Camping power</a> · <a href="#solar">Solar</a> · <a href="#heater">Diesel heater</a> · <a href="#water">Water</a> · <a href="#fuel">Trip fuel</a> · <a href="#payload">Payload</a></p>
+
+<div class="box calc" id="gear"><h3>Gear ratio for a new tire size</h3>
+<p class="meta">Keeps your gearing feeling the same after a tire change. Enter tire diameters in inches, or sizes like 35x12.5R17 or 285/70R17.</p>
+<div class="f"><label>Current tire<input id="g1" value="33x12.5R15"></label><label>New tire<input id="g2" value="37x12.5R17"></label><label>Current axle ratio<input id="g3" type="number" step="0.01" value="3.73"></label></div>
+<p class="out" id="gout"></p></div>
+
+<div class="box calc" id="rpm"><h3>Highway RPM</h3>
+<div class="f"><label>Speed (mph)<input id="r1" type="number" value="65"></label><label>Axle ratio<input id="r2" type="number" step="0.01" value="4.10"></label><label>Transmission gear ratio (top gear in use)<input id="r3" type="number" step="0.01" value="1.00"></label><label>Tire (inches or size)<input id="r4" value="35x12.5R17"></label></div>
+<p class="out" id="rout"></p></div>
+
+<div class="box calc" id="tire"><h3>Tire size comparison</h3>
+<div class="f"><label>Tire A<input id="t1" value="33x12.5R15"></label><label>Tire B<input id="t2" value="35x12.5R17"></label></div>
+<p class="out" id="tout"></p></div>
+
+<div class="box calc" id="speedo"><h3>Speedometer correction</h3>
+<p class="meta">Your speedometer reads for the tire size it was set up for. Enter that size, and the size you run now.</p>
+<div class="f"><label>Stock tire<input id="s1" value="31x10.5R15"></label><label>Tire now<input id="s2" value="35x12.5R17"></label><label>Speedometer says (mph)<input id="s3" type="number" value="60"></label></div>
+<p class="out" id="sout"></p></div>
+
+<div class="box calc" id="crawl"><h3>Crawl ratio</h3>
+<div class="f"><label>First gear<input id="c1" type="number" step="0.01" value="4.01"></label><label>Transfer case low range<input id="c2" type="number" step="0.01" value="2.72"></label><label>Axle ratio<input id="c3" type="number" step="0.01" value="4.10"></label></div>
+<p class="out" id="cout"></p></div>
+
+<div class="box calc" id="offset"><h3>Wheel backspacing and offset</h3>
+<p class="meta">Wheel width in inches. Enter either backspacing (inches) or offset (mm), and the other one is worked out. Compare against your current wheel to see how far it moves in or out.</p>
+<div class="f"><label>New wheel width (in)<input id="o1" type="number" step="0.1" value="9"></label><label>New backspacing (in)<input id="o2" type="number" step="0.01" value="4.5"></label><label>or New offset (mm)<input id="o3" type="number" step="1" placeholder="leave blank"></label></div>
+<div class="f"><label>Current wheel width (in)<input id="o4" type="number" step="0.1" value="8"></label><label>Current backspacing (in)<input id="o5" type="number" step="0.01" value="4.5"></label></div>
+<p class="out" id="oout"></p></div>
+
+<div class="box calc" id="power"><h3>Camping power runtime</h3>
+<p class="meta">Add each device: watts and hours per day. Use the watts on its label.</p>
+<div id="devs"></div>
+<p><button class="btn ghost" type="button" id="adddev">Add a device</button></p>
+<div class="f"><label>Battery size (Wh)<input id="p1" type="number" value="1000"></label><label>Days of camping<input id="p2" type="number" value="3"></label></div>
+<p class="meta">About 15 percent of a power station's stated capacity is lost to the inverter and conversion, so this uses 85 percent. Change it if you know better.</p>
+<div class="f"><label>Usable percent<input id="p3" type="number" value="85"></label></div>
+<p class="out" id="pout"></p></div>
+
+<div class="box calc" id="solar"><h3>Solar charging</h3>
+<p class="meta">Peak sun hours depend on where you are and the season. Use a number from a source you trust.</p>
+<div class="f"><label>Energy to replace per day (Wh)<input id="so1" type="number" value="500"></label><label>Panel watts (total)<input id="so2" type="number" value="200"></label><label>Peak sun hours per day<input id="so3" type="number" step="0.1" value="5"></label><label>System efficiency percent<input id="so4" type="number" value="75"></label></div>
+<p class="out" id="soout"></p></div>
+
+<div class="box calc" id="heater"><h3>Diesel heater fuel</h3>
+<p class="meta">Use the fuel use per hour from your heater's own specs. It changes with the heat setting.</p>
+<div class="f"><label>Fuel use (ml per hour)<input id="h1" type="number" value="150"></label><label>Hours per night<input id="h2" type="number" value="8"></label><label>Nights<input id="h3" type="number" value="3"></label></div>
+<p class="out" id="hout"></p></div>
+
+<div class="box calc" id="water"><h3>Camping water</h3>
+<p class="meta">Change the per-person number to what you actually use. It is a starting guess, not a rule.</p>
+<div class="f"><label>People<input id="w1" type="number" value="2"></label><label>Days<input id="w2" type="number" value="3"></label><label>Gallons per person per day<input id="w3" type="number" step="0.1" value="1"></label></div>
+<p class="out" id="wout"></p></div>
+
+<div class="box calc" id="fuel"><h3>Trip fuel cost</h3>
+<div class="f"><label>Round-trip miles<input id="f1" type="number" value="400"></label><label>Miles per gallon<input id="f2" type="number" step="0.1" value="14"></label><label>Price per gallon ($)<input id="f3" type="number" step="0.01" value="5.00"></label></div>
+<p class="out" id="fout"></p></div>
+
+<div class="box calc" id="payload"><h3>Payload</h3>
+<p class="meta">Get GVWR and payload from the sticker on your door jamb, and weigh your rig for the real curb weight.</p>
+<div class="f"><label>GVWR (lb)<input id="y1" type="number" value="5500"></label><label>Curb weight, as loaded with mods (lb)<input id="y2" type="number" value="4900"></label><label>People (lb total)<input id="y3" type="number" value="350"></label><label>Gear, water, fuel (lb)<input id="y4" type="number" value="300"></label></div>
+<p class="out" id="yout"></p></div>
+
+<style>
+.calc .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.4rem 1rem}
+.calc label{font-size:.9rem;margin:.6rem 0 0}
+.calc .out{font-size:1.15rem;font-weight:600;color:var(--accent);margin:1rem 0 0}
+.calc .out span{display:block}
+.calc .dev{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:.5rem;margin:.4rem 0;align-items:end}
+@media(max-width:600px){.calc .dev{grid-template-columns:1fr 1fr}}
+</style>
+
+<script is:inline>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var num = function (i) { var v = parseFloat($(i).value); return isFinite(v) ? v : NaN; };
+  var r1 = function (x) { return Math.round(x * 10) / 10; };
+  var r2 = function (x) { return Math.round(x * 100) / 100; };
+  // Tire size to diameter in inches. Accepts 35, 35x12.5R17, 285/70R17.
+  function dia(s) {
+    s = String(s).trim().toLowerCase().replace(/\s+/g, '');
+    var m = s.match(/^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)r?(\d+(?:\.\d+)?)?$/);
+    if (m) return parseFloat(m[1]);
+    m = s.match(/^(\d{3})\/(\d{2})r?(\d{2})$/);
+    if (m) return (parseFloat(m[1]) * parseFloat(m[2]) / 100 * 2) / 25.4 + parseFloat(m[3]);
+    m = s.match(/^\d+(?:\.\d+)?$/);
+    if (m) return parseFloat(s);
+    return NaN;
+  }
+  function show(id, lines) { $(id).innerHTML = lines.map(function (l) { return '<span>' + l + '</span>'; }).join(''); }
+  var bad = 'Enter valid numbers.';
+
+  function gear() {
+    var a = dia($('g1').value), b = dia($('g2').value), r = num('g3');
+    if (!(a > 0 && b > 0 && r > 0)) return show('gout', [bad]);
+    show('gout', ['Tire goes from ' + r1(a) + ' to ' + r1(b) + ' inches', 'Ratio to keep the same feel: about ' + r2(r * b / a) + ' (nearest common ratio is the one to look at)']);
+  }
+  function rpm() {
+    var mph = num('r1'), ax = num('r2'), tr = num('r3'), d = dia($('r4').value);
+    if (!(mph > 0 && ax > 0 && tr > 0 && d > 0)) return show('rout', [bad]);
+    show('rout', ['About ' + Math.round(mph * ax * tr * 336.13 / d) + ' RPM at ' + mph + ' mph']);
+  }
+  function tire() {
+    var a = dia($('t1').value), b = dia($('t2').value);
+    if (!(a > 0 && b > 0)) return show('tout', [bad]);
+    show('tout', ['A: ' + r1(a) + ' in tall, B: ' + r1(b) + ' in tall', 'Difference: ' + r1(b - a) + ' in taller (' + r1((b - a) / a * 100) + ' percent)', 'Ground clearance gain at the axle: about ' + r2((b - a) / 2) + ' in', 'Circumference A: ' + r1(a * Math.PI) + ' in, B: ' + r1(b * Math.PI) + ' in']);
+  }
+  function speedo() {
+    var a = dia($('s1').value), b = dia($('s2').value), v = num('s3');
+    if (!(a > 0 && b > 0 && v > 0)) return show('sout', [bad]);
+    show('sout', ['Actual speed: about ' + r1(v * b / a) + ' mph when the speedometer says ' + v, 'Speedometer error: ' + r1((b / a - 1) * 100) + ' percent']);
+  }
+  function crawl() {
+    var a = num('c1'), b = num('c2'), c = num('c3');
+    if (!(a > 0 && b > 0 && c > 0)) return show('cout', [bad]);
+    show('cout', ['Crawl ratio: ' + r1(a * b * c) + ' to 1']);
+  }
+  function offset() {
+    var w = num('o1'), bs = num('o2'), off = num('o3'), cw = num('o4'), cbs = num('o5');
+    if (!(w > 0)) return show('oout', [bad]);
+    var lines = [];
+    if (isFinite(off)) bs = w / 2 + off / 25.4;
+    if (!isFinite(bs)) return show('oout', [bad]);
+    var o = (bs - w / 2) * 25.4;
+    lines.push('New wheel: backspacing ' + r2(bs) + ' in, offset ' + Math.round(o) + ' mm');
+    if (cw > 0 && cbs > 0) {
+      var inward = bs - cbs, outward = (w - bs) - (cw - cbs);
+      lines.push('Compared to the current wheel: ' + (inward >= 0 ? r2(inward) + ' in closer to the suspension' : r2(-inward) + ' in more clearance inside'));
+      lines.push('Outer edge: ' + (outward >= 0 ? r2(outward) + ' in farther out' : r2(-outward) + ' in farther in'));
+    }
+    show('oout', lines);
+  }
+  // Devices
+  var devs = $('devs');
+  function addDev(n, w, h) {
+    var d = document.createElement('div'); d.className = 'dev';
+    d.innerHTML = '<label>Device<input class="dn" value="' + (n || '') + '" placeholder="Fridge"></label><label>Watts<input class="dw" type="number" value="' + (w || '') + '"></label><label>Hours per day<input class="dh" type="number" step="0.1" value="' + (h || '') + '"></label><button type="button" class="btn ghost">Remove</button>';
+    d.querySelector('button').addEventListener('click', function () { d.remove(); power(); });
+    d.addEventListener('input', power);
+    devs.appendChild(d);
+  }
+  function power() {
+    var wh = 0, rows = devs.querySelectorAll('.dev');
+    rows.forEach(function (r) { var w = parseFloat(r.querySelector('.dw').value), h = parseFloat(r.querySelector('.dh').value); if (w > 0 && h > 0) wh += w * h; });
+    var cap = num('p1'), days = num('p2'), pc = num('p3');
+    if (!(cap > 0 && days > 0 && pc > 0)) return show('pout', [bad]);
+    var use = cap * pc / 100;
+    var lines = ['Use per day: ' + Math.round(wh) + ' Wh'];
+    if (wh > 0) { lines.push('Total for ' + days + ' days: ' + Math.round(wh * days) + ' Wh'); lines.push('The battery lasts about ' + r1(use / wh) + ' days'); lines.push((wh * days <= use) ? 'That covers the trip.' : 'Short by about ' + Math.round(wh * days - use) + ' Wh, so you need more battery or solar.'); }
+    show('pout', lines);
+  }
+  function solar() {
+    var wh = num('so1'), w = num('so2'), sun = num('so3'), eff = num('so4');
+    if (!(wh > 0 && w > 0 && sun > 0 && eff > 0)) return show('soout', [bad]);
+    var perDay = w * sun * eff / 100;
+    show('soout', ['Panels make about ' + Math.round(perDay) + ' Wh per day', perDay >= wh ? 'That covers ' + Math.round(wh) + ' Wh per day.' : 'Short by about ' + Math.round(wh - perDay) + ' Wh per day. You need about ' + Math.round(wh / (sun * eff / 100)) + ' W of panels.', 'Hours of full sun to make ' + Math.round(wh) + ' Wh: about ' + r1(wh / (w * eff / 100))]);
+  }
+  function heater() {
+    var ml = num('h1'), hrs = num('h2'), n = num('h3');
+    if (!(ml > 0 && hrs > 0 && n > 0)) return show('hout', [bad]);
+    var L = ml * hrs * n / 1000;
+    show('hout', ['About ' + r1(L) + ' liters (' + r1(L / 3.785) + ' gallons) for the trip', 'Per night: ' + r2(ml * hrs / 1000) + ' liters']);
+  }
+  function water() {
+    var p = num('w1'), d = num('w2'), g = num('w3');
+    if (!(p > 0 && d > 0 && g > 0)) return show('wout', [bad]);
+    var t = p * d * g;
+    show('wout', ['Total: ' + r1(t) + ' gallons (' + r1(t * 3.785) + ' liters)', 'Weight: about ' + Math.round(t * 8.34) + ' lb']);
+  }
+  function fuel() {
+    var mi = num('f1'), mpg = num('f2'), pr = num('f3');
+    if (!(mi > 0 && mpg > 0 && pr > 0)) return show('fout', [bad]);
+    var g = mi / mpg;
+    show('fout', [r1(g) + ' gallons', 'About $' + r2(g * pr)]);
+  }
+  function payload() {
+    var g = num('y1'), c = num('y2'), p = num('y3'), gear = num('y4');
+    if (!(g > 0 && c > 0)) return show('yout', [bad]);
+    var total = c + (p > 0 ? p : 0) + (gear > 0 ? gear : 0), left = g - total;
+    show('yout', ['Loaded weight: ' + Math.round(total) + ' lb', left >= 0 ? Math.round(left) + ' lb left under GVWR' : 'Over GVWR by ' + Math.round(-left) + ' lb']);
+  }
+  var map = { gear: [gear, ['g1', 'g2', 'g3']], rpm: [rpm, ['r1', 'r2', 'r3', 'r4']], tire: [tire, ['t1', 't2']], speedo: [speedo, ['s1', 's2', 's3']], crawl: [crawl, ['c1', 'c2', 'c3']], offset: [offset, ['o1', 'o2', 'o3', 'o4', 'o5']], power: [power, ['p1', 'p2', 'p3']], solar: [solar, ['so1', 'so2', 'so3', 'so4']], heater: [heater, ['h1', 'h2', 'h3']], water: [water, ['w1', 'w2', 'w3']], fuel: [fuel, ['f1', 'f2', 'f3']], payload: [payload, ['y1', 'y2', 'y3', 'y4']] };
+  Object.keys(map).forEach(function (k) { map[k][1].forEach(function (i) { $(i).addEventListener('input', map[k][0]); }); });
+  $('adddev').addEventListener('click', function () { addDev('', '', ''); });
+  addDev('Fridge', 45, 8); addDev('Phone and lights', 20, 4);
+  Object.keys(map).forEach(function (k) { map[k][0](); });
+})();
+</script>
+</Base>
