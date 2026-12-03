@@ -15,7 +15,7 @@ import { heroSlides, HEADLINE, trailShort, startCards, YEARS, stewardPhoto, abou
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 const videos = (await getVideos()).slice(0, 3);
 // Photos dropped into src/assets/photos/<folder> override the placeholders below.
-const heroFolder = await getFolder('hero', 1920);
+const heroFolder = await getFolder('hero', 1280);
 // Photos from the hero folder come first. Until there are at least 4, the older placeholder photos fill in after them.
 const heroOwn = heroFolder.map(p => ({ p, alt: p.alt ?? 'Off-road photo from Jon', pos: p.pos }));
 const heroFill = heroSlides.map(sl => ({ p: { src: sl.src } as any, alt: sl.alt, pos: sl.pos }));
@@ -77,7 +77,7 @@ const techList = [
     <div class="row hbtn"><a class="btn" href="/trails/newbie-plan">Explore Offroad University</a><a class="btn ghost" href="/map">Find Your Next Trail</a><a class="btn ghost" href={CHANNEL_URL}>Watch on YouTube</a></div>
   </div>
   <div class="hshow" aria-roledescription="carousel" aria-label="Photos of Jon's rigs">
-    <div class="slides" id="slides">{heroList.map((s, i) => <Pic p={s.p} alt={s.alt} pos={s.pos ?? '50% 50%'} eager={i === 0} sizes="(min-width:850px) 60vw, 100vw" />)}</div>
+    <div class="slides" id="slides">{heroList.map((s, i) => <Pic p={s.p} alt={s.alt} pos={s.pos ?? '50% 50%'} eager={true} high={i === 0} sizes="(min-width:850px) 60vw, 100vw" />)}</div>
     {heroList.length > 1 && <><button class="nav prev" type="button" aria-label="Previous photo">&#8249;</button><button class="nav next" type="button" aria-label="Next photo">&#8250;</button>
     <div class="dots" id="dots">{heroList.map((_, i) => <button type="button" aria-label={`Photo ${i + 1}`} data-i={i} class={i === 0 ? 'on' : ''}></button>)}</div></>}
   </div>
@@ -159,16 +159,16 @@ h2.sec{margin:1.6rem 0 .7rem}
 .hbtn{flex-wrap:wrap;gap:.6rem;margin:.6rem 0 0}
 @media(min-width:1150px){.hbtn{flex-wrap:nowrap}.hbtn .btn{padding:.65rem 1rem;white-space:nowrap;font-size:.95rem}}
 .hshow{position:relative;overflow:hidden;border-radius:2px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%);mask-image:linear-gradient(to right,transparent 0,#000 7%)}
-.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.slides{will-change:scroll-position;transform:translateZ(0);display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .slides::-webkit-scrollbar{display:none}
-.slides img{flex:0 0 100%;width:100%;height:400px;object-fit:cover;object-position:var(--pos,50% 50%);scroll-snap-align:start;display:block}
+.slides img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:16/10;max-height:540px;object-fit:cover;object-position:var(--pos,50% 50%);scroll-snap-align:start;display:block}
 .hshow .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(24,28,27,.6);color:var(--text);border:1px solid var(--line);width:2.4rem;height:3.2rem;font-size:2rem;line-height:1;cursor:pointer;padding:0}
 .hshow .nav:hover{background:var(--accent);color:#181c1b}
 .hshow .prev{left:.4rem}.hshow .next{right:.4rem}
 .dots{position:absolute;left:0;right:0;bottom:.6rem;display:flex;gap:.5rem;justify-content:center}
 .dots button{width:.7rem;height:.7rem;border-radius:50%;border:1px solid var(--text);background:transparent;padding:0;cursor:pointer}
 .dots button.on{background:var(--accent);border-color:var(--accent)}
-@media(max-width:850px){.hero2{grid-template-columns:1fr}.hshow{-webkit-mask-image:none;mask-image:none}.slides img{height:260px}}
+@media(max-width:850px){.hero2{grid-template-columns:1fr}.hshow{-webkit-mask-image:none;mask-image:none}.slides img{height:260px;aspect-ratio:auto;max-height:none}}
 @media(prefers-reduced-motion:reduce){.slides{scroll-behavior:auto}.wc,.tile,.trow,.rigmini,.vcard,.gtile{transition:none!important}}
 svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#1c2220}
@@ -279,13 +279,28 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 (function () {
   var s = document.getElementById('slides'); if (!s) return;
   var dots = document.querySelectorAll('#dots button');
-  var B = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth';
-  function go(d) { s.scrollBy({ left: d * s.clientWidth, behavior: B }); }
-  function mark() { var i = Math.round(s.scrollLeft / s.clientWidth); dots.forEach(function (b, j) { b.className = j === i ? 'on' : ''; }); }
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var busy = false;
+  // Own animation instead of native smooth scrolling, which can stall halfway in Safari with scroll-snap.
+  function to(i) {
+    var n = dots.length || s.children.length; i = (i + n) % n;
+    var x = i * s.clientWidth, from = s.scrollLeft, d = x - from, t0 = null, dur = 450;
+    if (still || Math.abs(d) < 2) { s.scrollLeft = x; return; }
+    busy = true; s.style.scrollSnapType = 'none';
+    function step(t) {
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3);
+      s.scrollLeft = from + d * k;
+      if (k < 1) requestAnimationFrame(step); else { s.scrollLeft = x; s.style.scrollSnapType = ''; busy = false; }
+    }
+    requestAnimationFrame(step);
+  }
+  function cur() { return Math.round(s.scrollLeft / s.clientWidth); }
+  function mark() { var i = cur(); dots.forEach(function (b, j) { b.className = j === i ? 'on' : ''; }); }
   var p = document.querySelector('.hshow .prev'), n = document.querySelector('.hshow .next');
-  if (p) p.addEventListener('click', function () { if (s.scrollLeft < 4) s.scrollTo({ left: s.scrollWidth, behavior: B }); else go(-1); });
-  if (n) n.addEventListener('click', function () { if (s.scrollLeft + s.clientWidth >= s.scrollWidth - 4) s.scrollTo({ left: 0, behavior: B }); else go(1); });
-  dots.forEach(function (b) { b.addEventListener('click', function () { s.scrollTo({ left: b.dataset.i * s.clientWidth, behavior: B }); }); });
+  if (p) p.addEventListener('click', function () { if (!busy) to(cur() - 1); });
+  if (n) n.addEventListener('click', function () { if (!busy) to(cur() + 1); });
+  dots.forEach(function (b) { b.addEventListener('click', function () { if (!busy) to(+b.dataset.i); }); });
   s.addEventListener('scroll', mark, { passive: true });
 })();
 </script>

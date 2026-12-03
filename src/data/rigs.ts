@@ -7,8 +7,8 @@ export const jonsRigs: Rig[] = [
 ];
 // Ask each owner before you put names or photos online.
 export const friendsRigs: Rig[] = [
-  { name: "Bill's white XJ", what: 'Cherokee XJ', blurb: '' },
-  { name: "Danny's blue TJ", what: 'Wrangler TJ', blurb: '' },
-  { name: "Justin's blue TJ", what: 'Wrangler TJ', blurb: '' },
+  { key: 'bills-rig', name: "Bill's white XJ", what: 'Cherokee XJ', blurb: '' },
+  { key: 'dannys-rig', name: "Danny's blue TJ", what: 'Wrangler TJ', blurb: '' },
+  { key: 'justins-rig', name: "Justin's blue TJ", what: 'Wrangler TJ', blurb: '' },
   { name: "Justin's JK", what: 'Wrangler JK', blurb: '' },
 ];
