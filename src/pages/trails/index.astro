@@ -1,4 +1,5 @@
 ---
+import Thumb from '../../components/Thumb.astro';
 import Base from '../../layouts/Base.astro';
 import { trails } from '../../data/trails';
 const withVideo = trails.filter(t => t.videos.length > 0);
@@ -9,7 +10,7 @@ const soon = trails.filter(t => t.videos.length === 0);
 <p class="lede">Trails I've run, with video, notes and what to check before you go.</p>
 <a class="card" href="/trails/newbie-plan" style="border-color:var(--accent)"><div><span class="tag warn">Start here</span><h3>Offroad University</h3><p>An order to run trails in so you get seat time without getting in over your head.</p></div></a>
 <h2>With video</h2>
-<div class="grid">{withVideo.map(t => <a class="card" href={`/trails/${t.slug}`}><img loading="lazy" src={`https://i.ytimg.com/vi/${t.videos[0].id}/hqdefault.jpg`} alt=""><div><h3>{t.name}</h3><p>{t.where}</p>
+<div class="grid">{withVideo.map(t => <a class="card" href={`/trails/${t.slug}`}><Thumb id={t.videos[0].id} /><div><h3>{t.name}</h3><p>{t.where}</p>
 <p style="margin-top:.5rem"><span class="tag">{t.difficulty ?? 'Rating coming'}</span><span class="tag warn">{t.status}</span></p></div></a>)}</div>
 <h2>Video coming soon</h2>
 <div class="grid">{soon.map(t => <a class="card" href={`/trails/${t.slug}`}><div class="ph">Video coming soon</div><div><h3>{t.name}</h3><p>{t.where}</p></div></a>)}</div>

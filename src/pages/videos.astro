@@ -1,4 +1,5 @@
 ---
+import Thumb from '../components/Thumb.astro';
 import Base from '../layouts/Base.astro';
 import { getVideos, CHANNEL_URL } from '../lib/videos';
 import { trails } from '../data/trails';
@@ -12,8 +13,8 @@ const topics = [['/trails','Trail reviews'],['/rig-builds','Rig builds'],['/wren
 <div class="row"><a class="btn" href={`${CHANNEL_URL}?sub_confirmation=1`}>Subscribe on YouTube</a>
 {topics.map(([h,t]) => <a class="btn ghost" href={h}>{t}</a>)}</div>
 <h2>Where to start</h2>
-<div class="grid">{start.map(t => <a class="card" href={`/trails/${t.slug}`}><img loading="lazy" src={`https://i.ytimg.com/vi/${t.videos[0].id}/hqdefault.jpg`} alt=""><div><h3>{t.name}</h3><p>Trail review</p></div></a>)}</div>
+<div class="grid">{start.map(t => <a class="card" href={`/trails/${t.slug}`}><Thumb id={t.videos[0].id} /><div><h3>{t.name}</h3><p>Trail review</p></div></a>)}</div>
 <h2>Newest uploads</h2>
-<div class="grid">{videos.map(v => <a class="card" href={`https://www.youtube.com/watch?v=${v.id}`}><img loading="lazy" src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt=""><div><h3>{v.title}</h3><p>{v.date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}</p></div></a>)}</div>
+<div class="grid">{videos.map(v => <a class="card" href={`https://www.youtube.com/watch?v=${v.id}`}><Thumb id={v.id} /><div><h3>{v.title}</h3><p>{v.date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}</p></div></a>)}</div>
 <p class="meta">The full library, including older videos and Shorts, is on <a href={CHANNEL_URL}>the channel</a>.</p>
 </Base>

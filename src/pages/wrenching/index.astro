@@ -1,4 +1,5 @@
 ---
+import Thumb from '../../components/Thumb.astro';
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { getWrenchVideos } from '../../lib/videos';
@@ -9,7 +10,7 @@ const posts = (await getCollection('posts')).filter(p => p.data.section === 'wre
 <h2>Wrenching</h2><p class="lede">Fixes, repairs and upgrades: write-ups and videos in one place.</p>
 <h2>Videos</h2>
 {videos.length === 0 ? <p class="todo">The wrenching video playlist is not connected yet.</p> :
-<div class="grid">{videos.map(v => <a class="card" href={`https://www.youtube.com/watch?v=${v.id}`}><img loading="lazy" src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt=""><div><h3>{v.title}</h3></div></a>)}</div>}
+<div class="grid">{videos.map(v => <a class="card" href={`https://www.youtube.com/watch?v=${v.id}`}><Thumb id={v.id} /><div><h3>{v.title}</h3></div></a>)}</div>}
 <h2>Write-ups</h2>
 {posts.length === 0 ? <p class="meta">No write-ups yet.</p> :
 <div class="grid">{posts.map(p => <a class="card" href={`/wrenching/${p.id}`}><div><h3>{p.data.title}</h3><p class="meta">{p.data.vehicle ?? ''}</p><p>{p.data.summary}</p></div></a>)}</div>}

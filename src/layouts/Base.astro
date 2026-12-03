@@ -1,20 +1,26 @@
 ---
 import { navRow1, navRow2 } from '../data/sections';
-import { social, SITE_URL, SITE_NAME, BUTTONDOWN_USER, CF_ANALYTICS_TOKEN } from '../data/site';
-const { title = SITE_NAME, description = 'Jeep builds, wrenching, trail reviews and camping gear from Jon in Colfax, California.', image = '/images/logo600.png' } = Astro.props;
+import { social, SITE_URL, SITE_NAME, BUTTONDOWN_USER, CF_ANALYTICS_TOKEN, INDEXABLE, SHOW_BUILD, BUILD_LABEL, SOCIAL_IMAGE } from '../data/site';
+const { title = SITE_NAME, description = 'Jeep builds, wrenching, trail reviews and camping gear from Jon in Colfax, California.', image = SOCIAL_IMAGE } = Astro.props;
 const path = Astro.url.pathname;
 const active = (h: string) => { const base = h.split('#')[0]; if (h.includes('#')) return false; return base === '/' ? path === '/' : path.startsWith(base); };
 const abs = (p: string) => p.startsWith('http') ? p : SITE_URL + p;
+const canonical = SITE_URL + (path === '/' ? '/' : path.replace(/\/$/, ''));
+const jsonld = path === '/' ? [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + '/' },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/', logo: abs('/images/logo600.png'), sameAs: [social.youtube, social.instagram, social.facebook].filter(Boolean) },
+] : [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: canonical, isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + '/' } }];
 ---
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <link rel="icon" href="/images/favicon.png"><meta name="description" content={description}>
 <meta property="og:title" content={title}><meta property="og:description" content={description}>
-<meta property="og:image" content={abs(image)}><meta property="og:type" content="website"><meta property="og:site_name" content={SITE_NAME}>
-<meta name="twitter:card" content="summary">
-<!-- REMOVE THIS LINE AT LAUNCH: keeps Google from listing the site while it is being built -->
-<meta name="robots" content="noindex, nofollow">
+<meta property="og:image" content={abs(image)}><meta property="og:type" content="website"><meta property="og:site_name" content={SITE_NAME}><meta property="og:url" content={canonical}>
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content={title}><meta name="twitter:description" content={description}><meta name="twitter:image" content={abs(image)}>
+<link rel="canonical" href={canonical}>
+<script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+{!INDEXABLE && <meta name="robots" content="noindex, nofollow">}
 <link rel="sitemap" href="/sitemap.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -43,7 +49,7 @@ const abs = (p: string) => p.startsWith('http') ? p : SITE_URL + p;
   </div>
   <p class="fine">Go Wheel with Jon. Off-roading is dangerous. Conditions, closures and rules change, so confirm with the land manager before you go and wheel at your own risk. Some links on this site may be affiliate links, which means I may earn a small commission at no extra cost to you.</p>
   <p class="fine">&copy; 2026 Go Wheel with Jon. Real-world Jeep builds, trail reviews, technical guides and camping gear.</p>
-  <p class="fine">Build v12, Dec 2, 2026</p>
+  {SHOW_BUILD && <p class="fine">{BUILD_LABEL}</p>}
 </footer>
 <script is:inline>
   (function () {
@@ -108,5 +114,6 @@ footer{border-top:1px solid var(--line);padding:2rem 1.5rem;color:var(--muted)}
 .fcols{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem}
 .fcols h4{color:var(--text);font-size:1.3rem;margin:0 0 .5rem} .fcols a{display:block;color:var(--muted);text-decoration:none;padding:.15rem 0} .fcols a:hover{color:var(--accent)}
 .fcols form{display:flex;flex-direction:column;gap:.5rem}
+img.thumb{object-fit:contain;background:#000}
 .fine{max-width:1100px;margin:2rem auto 0;font-size:.85rem;text-align:center}
 </style>

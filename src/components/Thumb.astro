@@ -1,0 +1,5 @@
+---
+// YouTube thumbnail in true 16:9 (no black bars). Falls back to the smaller 16:9 size if the big one is missing.
+const { id, alt = '', eager = false } = Astro.props;
+---
+<img class="thumb" src={`https://i.ytimg.com/vi/${id}/hq720.jpg`} alt={alt} width="1280" height="720" loading={eager ? 'eager' : 'lazy'} onerror={`this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/mqdefault.jpg'`} />

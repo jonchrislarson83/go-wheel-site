@@ -2,6 +2,14 @@
 export const SITE_URL = 'https://go-wheel-site.pages.dev';
 export const SITE_NAME = 'Go Wheel with Jon';
 
+// LAUNCH SWITCHES. While false, search engines are told to skip the site. Set INDEXABLE to true at launch.
+export const INDEXABLE = false;
+// Build stamp in the footer. Set SHOW_BUILD to false at launch to hide it.
+export const SHOW_BUILD = true;
+export const BUILD_LABEL = 'Build v14, Dec 2, 2026';
+// Social sharing image (1200x630 is ideal). Put the file in public/images. Falls back to the logo until you add it.
+export const SOCIAL_IMAGE = '/images/logo600.png';
+
 // Contact form: free key from web3forms.com (you enter your email THERE, it never appears on the site).
 export const WEB3FORMS_KEY = 'PASTE_YOUR_WEB3FORMS_KEY_HERE';
 

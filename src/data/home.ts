@@ -1,10 +1,35 @@
 // Home page settings. Change things here, not in index.astro.
 
-// Hero photos (add more as you send them). Files live in public/images.
-export const heroSlides: { src: string; alt: string }[] = [
-  { src: '/images/rigs/jlur.jpg', alt: "Jon's 2020 Jeep Wrangler Unlimited Rubicon on the trail" },
-  { src: '/images/rigs/big-red-xj.jpg', alt: "Jon's red Jeep Cherokee XJ on 40-inch tires" },
+// Hero photos (add more as you send them). Files live in public/images. pos = focal point, "x% y%".
+// First slide is the one people see first. Put the best scenic shot first.
+export const heroSlides: { src: string; alt: string; pos?: string }[] = [
+  { src: '/images/rigs/jlur.webp', alt: "Jon's 2020 Jeep Wrangler Unlimited Rubicon on the trail", pos: '85% 55%' },
+  { src: '/images/rigs/big-red-xj.webp', alt: "Jon's red Jeep Cherokee XJ on a rock obstacle", pos: '50% 30%' },
 ];
+
+// Facts shown in the About box and hero text
+export const YEARS = 35; // years of experience. The hero text and About box both use it
+
+// Hero headline, one string per line
+export const HEADLINE = ['Build Better.', 'Wheel Smarter.', 'Explore More.'];
+
+// Where to start cards. photo = a file in public/images, yt = a YouTube video id to borrow its thumbnail,
+// pos = focal point. With neither photo nor yt the card shows its icon.
+export const startCards: { href: string; title: string; desc: string; icon: string; photo?: string; yt?: string; pos?: string }[] = [
+  { href: '/trails', title: 'Trail reviews', desc: 'Explore trails, terrain and vehicle requirements.', icon: 'trail', yt: '750QmmC_9lg' },
+  { href: '/rig-builds', title: 'Rig builds', desc: 'Real-world builds, upgrades and modifications.', icon: 'rig', photo: '/images/rigs/jlur.webp', pos: '85% 55%' },
+  { href: '/death-wobble', title: 'Death wobble', desc: 'Diagnose, repair and prevent steering problems.', icon: 'wobble' },
+  { href: '/camping-gear', title: 'Camping gear', desc: 'Trail-tested equipment and recommendations.', icon: 'camp' },
+  { href: '/trails/newbie-plan', title: 'Offroad University', desc: 'Guides, calculators and off-road education.', icon: 'uni' },
+  { href: '/news', title: 'Weekly offroad news', desc: 'Public land access, trail updates and advocacy.', icon: 'news' },
+];
+
+// Photos for the stewardship and About boxes. Leave blank until you have real ones (public/images/...).
+export const stewardPhoto = '';
+export const aboutPhoto = '';
+
+// Gear tile photos by gear id (file in public/images). Blank means the tile shows its icon, or the gear video thumbnail if the gear has a video.
+export const gearPhotos: Record<string, { src: string; pos?: string }> = {};
 
 // Trail cards on the home page. Slugs come from trails.ts. Each card uses a thumbnail from that trail's first video.
 export const featuredTrails: string[] = ['rubicon-trail', 'slickrock-trail', 'pardoe-trail', 'el-dorado', 'sour-grass', 'knucklebuster'];
@@ -14,9 +39,9 @@ export const featuredTrails: string[] = ['rubicon-trail', 'slickrock-trail', 'pa
 export const featuredArticles: { title: string; summary: string; href: string }[] = [];
 
 export const aboutFacts = [
-  { big: '30+', small: 'Years of off-road and camping experience' },
-  { big: '14+', small: 'Years of off-road volunteer work' },
-  { big: '4', small: 'Rig builds' },
+  { big: `${YEARS}+`, small: 'Years of off-road and camping experience' },
+  { big: '14+', small: 'Years of off-road volunteer involvement' },
+  { big: '4', small: 'Featured rig builds' },
   { big: 'RTF', small: 'Rubicon Trail Foundation board member' },
 ];
 
@@ -28,7 +53,7 @@ export const icons: Record<string, string> = {
   camp: '<path d="M2 20L12 4l10 16zM12 4v16M8 20l4-7 4 7"/>',
   uni: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5"/>',
   news: '<path d="M4 5h13v14H5a1 1 0 0 1-1-1zM17 9h3v9a1 1 0 0 1-1 1h-2M7 9h7M7 12h7M7 15h4"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  gear: '<path d="M18.97 9.84 L21.64 10.25 L21.64 13.75 L18.97 14.16 L18.46 15.41 L20.06 17.58 L17.58 20.06 L15.41 18.46 L14.16 18.97 L13.75 21.64 L10.25 21.64 L9.84 18.97 L8.59 18.46 L6.42 20.06 L3.94 17.58 L5.54 15.41 L5.03 14.16 L2.36 13.75 L2.36 10.25 L5.03 9.84 L5.54 8.59 L3.94 6.42 L6.42 3.94 L8.59 5.54 L9.84 5.03 L10.25 2.36 L13.75 2.36 L14.16 5.03 L15.41 5.54 L17.58 3.94 L20.06 6.42 L18.46 8.59Z"/><circle cx="12" cy="12" r="3"/>',
   calc: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2"/>',
   tire: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',
   rpm: '<path d="M4 17a8 8 0 1 1 16 0M12 17l4-6"/><circle cx="12" cy="17" r="1"/>',

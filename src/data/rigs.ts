@@ -1,9 +1,9 @@
-export type Rig = { name: string; what: string; blurb: string; photo?: string };
+export type Rig = { name: string; what: string; blurb: string; short?: string; photo?: string; pos?: string; href?: string };  // href: the rig's own page once it exists, like '/rig-builds/jlur'
 export const jonsRigs: Rig[] = [
-  { name: 'Big red XJ', what: 'Cherokee XJ', blurb: '40s, cage, and a whole lot of trail miles. Full write-up coming.', photo: '/images/rigs/big-red-xj.jpg' },
-  { name: 'Green Wagoneer', what: 'Full-size Wagoneer', blurb: 'A Wagoneer restoration. Full write-up coming.' },
-  { name: 'JLUR', what: '2020 Wrangler Rubicon (JL Unlimited)', blurb: 'A modern Rubicon with a retro look. Full write-up coming.', photo: '/images/rigs/jlur.jpg' },
-  { name: 'Raptor', what: '2024 Ranger Raptor', blurb: 'The newest rig in the stable. Full write-up coming.' },
+  { name: 'Big red XJ', what: 'Cherokee XJ', blurb: '40s, cage, and a whole lot of trail miles. Full write-up coming.', short: '40-inch tires, cage and dedicated rock crawling.', pos: '50% 30%', photo: '/images/rigs/big-red-xj.webp' },
+  { name: 'Green Wagoneer', what: 'Full-size Wagoneer', blurb: 'A Wagoneer restoration. Full write-up coming.', short: '1983 Jeep Wagoneer, AMC 360 and a classic full-size restoration.' },
+  { name: 'JLUR', what: '2020 Wrangler Rubicon (JL Unlimited)', blurb: 'A modern Rubicon with a retro look. Full write-up coming.', short: '37-inch tires, heavy-duty axle upgrades and technical rock crawling.', pos: '85% 55%', photo: '/images/rigs/jlur.webp' },
+  { name: 'Raptor', what: '2024 Ranger Raptor', blurb: 'The newest rig in the stable. Full write-up coming.', short: 'Desert exploration, camping and off-road adventures.' },
 ];
 // Ask each owner before you put names or photos online.
 export const friendsRigs: Rig[] = [
