@@ -2,7 +2,7 @@
 title: "Rear Pinion Angle Explained: How to Set It Correctly on a Lifted Jeep"
 description: "Learn how to measure rear pinion angle, calculate U-joint operating angles, and correct driveline geometry on leaf-spring and coil-spring Jeeps."
 date: 2026-12-03
-draft: true
+draft: false
 category: driveshafts
 tags: [pinion-angle, driveshaft, u-joints, axle-wrap, suspension-lift]
 vehicles: [xj, tj, jk, jlur, wagoneer, universal]
