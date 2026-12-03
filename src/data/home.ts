@@ -11,17 +11,17 @@ export const heroSlides: { src: string; alt: string; pos?: string }[] = [
 export const YEARS = 35; // years of experience. The hero text and About box both use it
 
 // Hero headline, one string per line
-export const HEADLINE = ['Build Better.', 'Wheel Smarter.', 'Explore More.'];
+export const HEADLINE = ['Explore More.'];
 
 // Where to start cards. photo = a file in public/images, yt = a YouTube video id to borrow its thumbnail,
 // pos = focal point. With neither photo nor yt the card shows its icon.
-export const startCards: { href: string; title: string; desc: string; icon: string; photo?: string; yt?: string; pos?: string }[] = [
-  { href: '/trails', title: 'Trail reviews', desc: 'Explore trails, terrain and vehicle requirements.', icon: 'trail', yt: '750QmmC_9lg' },
-  { href: '/rig-builds', title: 'Rig builds', desc: 'Real-world builds, upgrades and modifications.', icon: 'rig', photo: '/images/rigs/jlur.webp', pos: '85% 55%' },
-  { href: '/death-wobble', title: 'Death wobble', desc: 'Diagnose, repair and prevent steering problems.', icon: 'wobble' },
-  { href: '/camping-gear', title: 'Camping gear', desc: 'Trail-tested equipment and recommendations.', icon: 'camp' },
-  { href: '/trails/newbie-plan', title: 'Offroad University', desc: 'Guides, calculators and off-road education.', icon: 'uni' },
-  { href: '/news', title: 'Weekly offroad news', desc: 'Public land access, trail updates and advocacy.', icon: 'news' },
+export const startCards: { key: string; href: string; title: string; desc: string; icon: string; photo?: string; yt?: string; pos?: string }[] = [
+  { key: 'trail-reviews', href: '/trails', title: 'Trail reviews', desc: 'Explore trails, terrain and vehicle requirements.', icon: 'trail', yt: '750QmmC_9lg' },
+  { key: 'rig-builds', href: '/rig-builds', title: 'Rig builds', desc: 'Real-world builds, upgrades and modifications.', icon: 'rig', photo: '/images/rigs/jlur.webp', pos: '85% 55%' },
+  { key: 'death-wobble', href: '/death-wobble', title: 'Death wobble', desc: 'Diagnose, repair and prevent steering problems.', icon: 'wobble' },
+  { key: 'camping-gear', href: '/camping-gear', title: 'Camping gear', desc: 'Trail-tested equipment and recommendations.', icon: 'camp' },
+  { key: 'offroad-university', href: '/trails/newbie-plan', title: 'Offroad University', desc: 'Guides, calculators and off-road education.', icon: 'uni' },
+  { key: 'weekly-news', href: '/news', title: 'Weekly offroad news', desc: 'Public land access, trail updates and advocacy.', icon: 'news' },
 ];
 
 // Photos for the stewardship and About boxes. Leave blank until you have real ones (public/images/...).
@@ -42,7 +42,7 @@ export const aboutFacts = [
   { big: `${YEARS}+`, small: 'Years of off-road and camping experience' },
   { big: '14+', small: 'Years of off-road volunteer involvement' },
   { big: '4', small: 'Featured rig builds' },
-  { big: 'RTF', small: 'Rubicon Trail Foundation board member' },
+  { big: 'RTF', small: 'Rubicon Trail Foundation Director' },
 ];
 
 // Small line icons (24x24, stroke only)
@@ -67,4 +67,14 @@ export const icons: Record<string, string> = {
   mattress: '<path d="M3 17V8h18v9M3 13h18M3 17v2M21 17v2"/>',
   tent: '<path d="M2 20L12 4l10 16zM12 4v16"/>',
   lung: '<path d="M12 4v8M8 8c-3 1-4 5-4 9 0 2 2 3 4 1l4-4M16 8c3 1 4 5 4 9 0 2-2 3-4 1l-4-4"/>',
+};
+
+// Shorter place lines for the home page trail list (full text stays on the trail pages).
+export const trailShort: Record<string, string> = {
+  'rubicon-trail': 'Northern Sierra, California',
+  'slickrock-trail': 'Lake Alpine to Utica, California',
+  'pardoe-trail': 'Off Highway 88, Bear River Reservoir area',
+  'el-dorado': 'Near Dayton, Nevada',
+  'sour-grass': 'Boards Crossing Road, Stanislaus River',
+  'knucklebuster': 'Gardnerville, Nevada',
 };

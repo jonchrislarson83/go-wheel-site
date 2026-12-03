@@ -1,0 +1,40 @@
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { photoInfo } from '../data/photo-info';
+
+// Every photo you put in src/assets/photos/<folder>/ is found here automatically,
+// then converted to WebP in several sizes at build time (no manual resizing).
+const files = import.meta.glob<ImageMetadata>('/src/assets/photos/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true, import: 'default' });
+
+export type Pic = { src: string; srcset?: string; width?: number; height?: number; alt?: string; pos?: string };
+const SIZES = [480, 800, 1280, 1920];
+
+async function make(meta: ImageMetadata, key: string, maxW: number): Promise<Pic> {
+  const widths = SIZES.filter(w => w <= Math.min(meta.width, maxW));
+  if (widths.length === 0) widths.push(Math.min(meta.width, maxW));
+  const imgs = await Promise.all(widths.map(w => getImage({ src: meta, width: w, format: 'webp' })));
+  const last = imgs[imgs.length - 1];
+  const info = photoInfo[key] ?? {};
+  return {
+    src: last.src,
+    srcset: imgs.map((im, i) => `${im.src} ${widths[i]}w`).join(', '),
+    width: last.attributes.width as number | undefined,
+    height: last.attributes.height as number | undefined,
+    alt: info.alt, pos: info.pos,
+  };
+}
+function entries(folder: string) {
+  return Object.entries(files)
+    .map(([path, meta]) => { const m = path.match(/\/photos\/([^/]+)\/(.+)\.[A-Za-z]+$/); return m ? { folder: m[1], name: m[2], meta } : null; })
+    .filter((e): e is { folder: string; name: string; meta: ImageMetadata } => !!e && e.folder === folder)
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
+/** One photo by folder and file name (no extension), or null if it has not been added yet. */
+export async function getPhoto(folder: string, name: string, maxW = 1280): Promise<Pic | null> {
+  const e = entries(folder).find(x => x.name.toLowerCase() === name.toLowerCase());
+  return e ? make(e.meta, `${folder}/${e.name}`, maxW) : null;
+}
+/** Every photo in a folder, in file name order. */
+export async function getFolder(folder: string, maxW = 1920): Promise<Pic[]> {
+  return Promise.all(entries(folder).map(e => make(e.meta, `${folder}/${e.name}`, maxW)));
+}

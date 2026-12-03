@@ -1,7 +1,7 @@
 ---
 import { navRow1, navRow2 } from '../data/sections';
-import { social, SITE_URL, SITE_NAME, BUTTONDOWN_USER, CF_ANALYTICS_TOKEN, INDEXABLE, SHOW_BUILD, BUILD_LABEL, SOCIAL_IMAGE } from '../data/site';
-const { title = SITE_NAME, description = 'Jeep builds, wrenching, trail reviews and camping gear from Jon in Colfax, California.', image = SOCIAL_IMAGE } = Astro.props;
+import { social, SITE_URL, SITE_NAME, BUTTONDOWN_USER, CF_ANALYTICS_TOKEN, GSC_VERIFICATION, INDEXABLE, SHOW_BUILD, BUILD_LABEL, SOCIAL_IMAGE } from '../data/site';
+const { title = SITE_NAME, description = 'Jeep builds, wrenching, trail reviews and camping gear from Jon in Colfax, California.', image = SOCIAL_IMAGE, extraJsonLd = [] } = Astro.props;
 const path = Astro.url.pathname;
 const active = (h: string) => { const base = h.split('#')[0]; if (h.includes('#')) return false; return base === '/' ? path === '/' : path.startsWith(base); };
 const abs = (p: string) => p.startsWith('http') ? p : SITE_URL + p;
@@ -9,7 +9,7 @@ const canonical = SITE_URL + (path === '/' ? '/' : path.replace(/\/$/, ''));
 const jsonld = path === '/' ? [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + '/' },
   { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/', logo: abs('/images/logo600.png'), sameAs: [social.youtube, social.instagram, social.facebook].filter(Boolean) },
-] : [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: canonical, isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + '/' } }];
+] : [{ '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: canonical, isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + '/' } }, ...extraJsonLd];
 ---
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -20,6 +20,7 @@ const jsonld = path === '/' ? [
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content={title}><meta name="twitter:description" content={description}><meta name="twitter:image" content={abs(image)}>
 <link rel="canonical" href={canonical}>
 <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
+{GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
 {!INDEXABLE && <meta name="robots" content="noindex, nofollow">}
 <link rel="sitemap" href="/sitemap.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +36,8 @@ const jsonld = path === '/' ? [
 </header>
 <main><slot /></main>
 <footer>
+  <div class="fbrand"><a href="/"><img src="/images/logo600.png" alt="" width="44" height="44"><span>Go Wheel with Jon</span></a>
+    <span class="soc"><a href={social.youtube} aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg></a><a href={social.instagram} aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/></svg></a><a href={social.facebook} aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></a></span></div>
   <div class="fcols">
     <div><h4>Explore</h4>{[...navRow1.slice(1), navRow2[0]].map(n => <a href={n.href}>{n.title}</a>)}</div>
     <div><h4>Follow</h4>
@@ -42,13 +45,13 @@ const jsonld = path === '/' ? [
       {social.tiktok && <a href={social.tiktok}>TikTok</a>}
       <a href="https://www.rubicontrailfoundation.org/">Rubicon Trail Foundation</a></div>
     <div><h4>Popular</h4><a href="/tools">Offroad calculators</a><a href="/events">Event calendar</a><a href="/map">Trail review map</a><a href="/camping-gear#checklist">Camping gear checklist</a><a href="/resources">Resources</a></div>
-    <div><h4>Contact</h4><a href="/contact">Send me a message</a><a href="/about">About Jon</a><a href="/privacy">Privacy</a></div>
+    <div><h4>Contact</h4><a href="/contact">Send me a message</a><a href="/about">About Jon</a><a href="/privacy">Privacy</a><a href="/affiliate-disclosure">Affiliate disclosure</a></div>
     {BUTTONDOWN_USER && <div><h4>Newsletter</h4><p class="meta">The weekly offroad news, in your inbox.</p>
       <form action={`https://buttondown.email/api/emails/embed-subscribe/${BUTTONDOWN_USER}`} method="post" target="_blank">
         <label class="sr" for="bd-email">Email</label><input id="bd-email" type="email" name="email" required placeholder="you@example.com"><button class="btn" type="submit">Sign up</button></form></div>}
   </div>
-  <p class="fine">Go Wheel with Jon. Off-roading is dangerous. Conditions, closures and rules change, so confirm with the land manager before you go and wheel at your own risk. Some links on this site may be affiliate links, which means I may earn a small commission at no extra cost to you.</p>
-  <p class="fine">&copy; 2026 Go Wheel with Jon. Real-world Jeep builds, trail reviews, technical guides and camping gear.</p>
+  <p class="fine">Off-roading is dangerous. Conditions, closures and rules change, so confirm with the land manager before you go and wheel at your own risk. Some links on this site may be affiliate links, which means I may earn a small commission at no extra cost to you. <a href="/affiliate-disclosure">Affiliate disclosure</a></p>
+  <p class="fine">&copy; {new Date().getFullYear()} Go Wheel with Jon</p>
   {SHOW_BUILD && <p class="fine">{BUILD_LABEL}</p>}
 </footer>
 <script is:inline>
@@ -61,7 +64,7 @@ const jsonld = path === '/' ? [
 </script>
 </body></html>
 <style is:global>
-:root{--bg:#181c1b;--surface:#222826;--line:#36403d;--text:#e9e3d3;--muted:#a3a89c;--accent:#e3b505}
+:root{--bg:#181c1b;--surface:#222826;--line:#36403d;--text:#e9e3d3;--muted:#b6bbaf;--accent:#e3b505}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:400 1.05rem/1.65 'IBM Plex Sans',system-ui,sans-serif}
 h1,h2,h3,h4,.logo{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;line-height:1.05;letter-spacing:.01em}
@@ -111,9 +114,14 @@ article h2{font-size:1.8rem} .video{aspect-ratio:16/9;width:100%;border:0;border
 input,textarea,select{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:.7rem;font:inherit}
 label{display:block;margin:1rem 0 .3rem;font-weight:500}
 footer{border-top:1px solid var(--line);padding:2rem 1.5rem;color:var(--muted)}
+.fbrand{max-width:1100px;margin:0 auto 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.fbrand>a{display:flex;align-items:center;gap:.7rem;color:var(--text);text-decoration:none;font:700 1.5rem 'Barlow Condensed',sans-serif}
+.fbrand img{height:2.75rem;width:auto}
+.soc{display:flex;gap:.9rem}.soc a{color:var(--muted);display:flex}.soc a:hover{color:var(--accent)}
+.soc svg{width:1.4rem;height:1.4rem;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .fcols{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem}
 .fcols h4{color:var(--text);font-size:1.3rem;margin:0 0 .5rem} .fcols a{display:block;color:var(--muted);text-decoration:none;padding:.15rem 0} .fcols a:hover{color:var(--accent)}
 .fcols form{display:flex;flex-direction:column;gap:.5rem}
 img.thumb{object-fit:contain;background:#000}
-.fine{max-width:1100px;margin:2rem auto 0;font-size:.85rem;text-align:center}
+.fine{max-width:1100px;margin:1.2rem auto 0;font-size:.85rem;text-align:center;color:#c2c6ba}.fine a{color:var(--accent)}
 </style>

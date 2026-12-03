@@ -1,0 +1,30 @@
+// Optional details for photos in src/assets/photos. Key is "folder/file-name" without the extension.
+//   pos: which part stays in view when the photo is cropped, "x% y%" (50% 50% is the middle)
+//   alt: describes the photo for screen readers and search engines
+// Example:  'rigs/jlur': { pos: '60% 45%', alt: "Jon's 2020 JLUR crawling the Rubicon Trail" },
+export const photoInfo: Record<string, { pos?: string; alt?: string }> = {
+  'hero/hero-1': { pos: '50% 38%', alt: "Jon's JLUR parked on a snowy forest road with snow-covered pines behind it" },
+  'rigs/raptor': { pos: '50% 60%', alt: "Jon's 2024 Ford Ranger Raptor on a snowy forest road" },
+  'gear/tents': { pos: '50% 50%', alt: 'A large gray and orange cabin tent set up among tall pines at a forest campsite' },
+  'hero/hero-2': { pos: '50% 25%', alt: "Jon's JLUR leading a line of Jeeps along a desert ridge with mountains behind" },
+  'hero/hero-3': { pos: '60% 55%', alt: "Jon's black Jeep Wrangler Rubicon climbing granite slabs on the Rubicon Trail" },
+  'rigs/dannys-rig': { pos: '50% 28%', alt: "Danny welding under his blue Wrangler TJ on the Rubicon Trail, with tools and batteries laid out in the sand" },
+  'rigs/bills-rig': { pos: '35% 55%', alt: "Bill's white Cherokee XJ flexing over granite rocks on the Rubicon Trail" },
+  'hero/hero-4': { pos: '50% 50%', alt: "Danny's blue Wrangler TJ climbing granite rocks on the Rubicon Trail with other Jeeps behind" },
+  'rigs/justins-rig': { pos: '45% 75%', alt: "Justin's blue Wrangler TJ climbing a steep granite ledge on the Rubicon Trail" },
+  'hero/hero-5': { pos: '55% 50%', alt: "Jon's black JLUR climbing a steep granite slab on the Rubicon Trail under a bright sun" },
+  'hero/hero-6': { pos: '65% 50%', alt: "Bill's white Cherokee XJ crawling over granite on the Rubicon Trail while a spotter guides him" },
+  'rigs/green-wagoneer': { pos: '55% 50%', alt: "Jon's lime green Jeep Wagoneer with the hood open in the garage during a build" },
+  'home/trail-reviews': { pos: '55% 40%', alt: 'A blue Wrangler TJ crawling down a granite slab on the Rubicon Trail' },
+  'home/offroad-university': { pos: '50% 55%', alt: 'A group repairing a white Cherokee XJ on the Rubicon Trail while a blue Wrangler TJ waits nearby' },
+  'home/rig-builds': { pos: '45% 12%', alt: 'A blue lifted Jeep with big tires climbing a granite ledge on the Rubicon Trail' },
+  'home/death-wobble': { pos: '40% 22%', alt: 'A Jeep Wrangler front end, bumper and steering, hanging off a granite ledge on the trail' },
+  'gear/kitchen': { pos: '60% 55%', alt: 'Cast iron skillets with fish, chicken and peppers cooking over a campfire grate' },
+  'home/camping-gear': { pos: '60% 65%', alt: 'A cast iron skillet and percolator coffee pot on a green Coleman propane camp stove' },
+  'gear/chairs': { pos: '45% 60%', alt: 'Friends eating dinner in folding camp chairs around a fire ring in the pines' },
+  'gear/air-mattress': { pos: '35% 65%', alt: 'An air mattress with a green sleeping bag inside a tent, with a portable power station in the corner' },
+  'gear/sleeping-bags': { pos: '30% 55%', alt: 'A sleeping bag and pillow on a green air mattress in a tent, with a folding side table beside it' },
+  'about/jon': { pos: '35% 40%', alt: 'Jon Larson, Go Wheel with Jon, at a creekside campsite with his Jeep in the background' },
+  'home/weekly-news': { pos: '40% 50%', alt: "Jon's black Jeep Wrangler Rubicon on a granite overlook at sunset above a forested Sierra valley" },
+  'gear/solar-battery': { pos: '50% 70%', alt: 'A folding solar panel connected to a portable power station and a camp fridge at a trailside camp' },
+};

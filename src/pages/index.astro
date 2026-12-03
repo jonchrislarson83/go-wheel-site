@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Thumb from '../components/Thumb.astro';
+import Pic from '../components/Pic.astro';
+import { getPhoto, getFolder } from '../lib/photos';
 import { getCollection } from 'astro:content';
 import { getVideos, CHANNEL_URL } from '../lib/videos';
 import { trails } from '../data/trails';
@@ -8,23 +10,43 @@ import { jonsRigs } from '../data/rigs';
 import { events } from '../data/events';
 import { gearBoxes } from '../data/gear';
 import { orgs } from '../data/resources';
-import { heroSlides, HEADLINE, startCards, YEARS, stewardPhoto, aboutPhoto, gearPhotos, featuredTrails, featuredArticles, aboutFacts, icons } from '../data/home';
+import { heroSlides, HEADLINE, trailShort, startCards, YEARS, stewardPhoto, aboutPhoto, gearPhotos, featuredTrails, featuredArticles, aboutFacts, icons } from '../data/home';
 
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 const videos = (await getVideos()).slice(0, 3);
+// Photos dropped into src/assets/photos/<folder> override the placeholders below.
+const heroFolder = await getFolder('hero', 1920);
+// Photos from the hero folder come first. Until there are at least 4, the older placeholder photos fill in after them.
+const heroOwn = heroFolder.map(p => ({ p, alt: p.alt ?? 'Off-road photo from Jon', pos: p.pos }));
+const heroFill = heroSlides.map(sl => ({ p: { src: sl.src } as any, alt: sl.alt, pos: sl.pos }));
+const heroList = heroOwn.length >= 4 ? heroOwn : [...heroOwn, ...heroFill];
+const startPics = Object.fromEntries(await Promise.all(startCards.map(async c => [c.key, await getPhoto('home', c.key, 800)])));
+const rigPics = Object.fromEntries(await Promise.all(jonsRigs.map(async r => [r.name, (r.key && await getPhoto('rigs', r.key, 800)) || null])));
+const trailPics = Object.fromEntries(await Promise.all(featuredTrails.map(async sl => [sl, await getPhoto('trails', sl, 800)])));
+const gearPicsAuto = Object.fromEntries(await Promise.all(gearBoxes.map(async g => [g.id, await getPhoto('gear', g.id, 800)])));
+const stewardPic = (await getFolder('stewardship', 1280))[0] ?? null;
+const aboutPic = (await getFolder('about', 1280))[0] ?? null;
 const all = await getCollection('posts');
 const newsAll = all.filter(p => p.data.section === 'news').sort((a, b) => +b.data.date - +a.data.date);
 const news = newsAll[0];
 const olderNews = newsAll.slice(1, 4);
-const highlights = news ? [...news.body.matchAll(/^## (.+)$/gm)].map(m => m[1]).slice(0, 5) : [];
-const techPosts = all.filter(p => ['wrenching', 'death-wobble', 'build-a-rig'].includes(p.data.section)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 5);
+const slug = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '').replace(/\s/g, '-');
+const highlights = news ? [...news.body.matchAll(/^## (.+)$/gm)].map(m => ({ text: m[1], id: slug(m[1]) })).slice(0, 5) : [];
+const dateInTitle = news ? news.data.title.includes(fmt(news.data.date)) : false;
+const techPosts = all.filter(p => ['wrenching', 'death-wobble', 'build-a-rig'].includes(p.data.section)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 8);
 const posts = all.filter(p => !['news', 'wrenching', 'death-wobble', 'build-a-rig'].includes(p.data.section)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
-const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
 const today = new Date().toISOString().slice(0, 10);
 const upcoming = events.filter(e => (e.end ?? e.date) >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
 const mon = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
 const day = (d: string) => String(parseInt(d.slice(8, 10), 10));
-const span = (e: { date: string; end?: string }) => e.end && e.end !== e.date ? `${mon(e.date)} ${day(e.date)} to ${mon(e.end)} ${day(e.end)}` : '';
+const evDate = (e: { date: string; end?: string }) => {
+  const y = e.date.slice(0, 4);
+  if (!e.end || e.end === e.date) return `${mon(e.date)} ${day(e.date)}, ${y}`;
+  if (e.end.slice(0, 7) === e.date.slice(0, 7)) return `${mon(e.date)} ${day(e.date)} to ${day(e.end)}, ${y}`;
+  if (e.end.slice(0, 4) === y) return `${mon(e.date)} ${day(e.date)} to ${mon(e.end)} ${day(e.end)}, ${y}`;
+  return `${mon(e.date)} ${day(e.date)}, ${y} to ${mon(e.end)} ${day(e.end)}, ${e.end.slice(0, 4)}`;
+};
 
 const calcsAll = [
   ['/tools#gear', 'Gear ratio calculator', 'Ratio for a new tire size.', 'gear'],
@@ -45,7 +67,7 @@ const techList = [
   { title: 'Death wobble diagnosis checklist', href: '/death-wobble#checklist' },
   ...featuredArticles.map(a => ({ title: a.title, href: a.href })),
   ...techPosts.map(p => ({ title: p.data.title, href: `/${p.data.section}/${p.id}` })),
-];
+].slice(0, 8);
 ---
 <Base title="Go Wheel with Jon | Jeep builds, trail reviews, offroad calculators and camping gear" description={`Real-world Jeep builds, trail reviews, technical advice, offroad calculators and camping gear from Jon in Colfax, California, backed by over ${YEARS} years of off-road experience.`}>
 <section class="hero2">
@@ -55,15 +77,15 @@ const techList = [
     <div class="row hbtn"><a class="btn" href="/trails/newbie-plan">Explore Offroad University</a><a class="btn ghost" href="/map">Find Your Next Trail</a><a class="btn ghost" href={CHANNEL_URL}>Watch on YouTube</a></div>
   </div>
   <div class="hshow" aria-roledescription="carousel" aria-label="Photos of Jon's rigs">
-    <div class="slides" id="slides">{heroSlides.map((s, i) => <img src={s.src} alt={s.alt} style={`--pos:${s.pos ?? '50% 50%'}`} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} width="1280" height="800" />)}</div>
-    {heroSlides.length > 1 && <><button class="nav prev" type="button" aria-label="Previous photo">&#8249;</button><button class="nav next" type="button" aria-label="Next photo">&#8250;</button>
-    <div class="dots" id="dots">{heroSlides.map((_, i) => <button type="button" aria-label={`Photo ${i + 1}`} data-i={i} class={i === 0 ? 'on' : ''}></button>)}</div></>}
+    <div class="slides" id="slides">{heroList.map((s, i) => <Pic p={s.p} alt={s.alt} pos={s.pos ?? '50% 50%'} eager={i === 0} sizes="(min-width:850px) 60vw, 100vw" />)}</div>
+    {heroList.length > 1 && <><button class="nav prev" type="button" aria-label="Previous photo">&#8249;</button><button class="nav next" type="button" aria-label="Next photo">&#8250;</button>
+    <div class="dots" id="dots">{heroList.map((_, i) => <button type="button" aria-label={`Photo ${i + 1}`} data-i={i} class={i === 0 ? 'on' : ''}></button>)}</div></>}
   </div>
 </section>
 
 <h2 class="sec">Where to Start</h2>
 <div class="g6">{startCards.map(c => <a class="wc" href={c.href} style={`--pos:${c.pos ?? '50% 50%'}`}>
-  {c.photo ? <img src={c.photo} alt="" loading="lazy" width="640" height="480" /> : c.yt ? <Thumb id={c.yt} /> : <div class="iconbox"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.icon]} /></div>}
+  {startPics[c.key] ? <Pic p={startPics[c.key]} sizes="(min-width:1100px) 16vw, 45vw" /> : c.photo ? <img src={c.photo} alt="" loading="lazy" width="640" height="480" /> : c.yt ? <Thumb id={c.yt} /> : <div class="iconbox"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.icon]} /></div>}
   <div class="ov"><h3>{c.title}</h3><p>{c.desc}</p><span class="arr" aria-hidden="true">&rarr;</span></div></a>)}</div>
 
 <div class="cols a">
@@ -72,7 +94,7 @@ const techList = [
     <p class="more"><a href="/tools">View All Calculators &rarr;</a></p></section>
   <section class="panel"><h2>My Rig Builds</h2>
     <div class="rigs2">{jonsRigs.map(r => <a class="rigmini" href={r.href ?? '/rig-builds'}>
-      <div class="media" style={`--pos:${r.pos ?? '50% 50%'}`}>{r.photo ? <img src={r.photo} alt={r.name} loading="lazy" width="320" height="200" /> : <div class="iconbox"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.rig} /></div>}</div>
+      <div class="media" style={`--pos:${r.pos ?? '50% 50%'}`}>{rigPics[r.name] ? <Pic p={rigPics[r.name]} alt={r.name} sizes="(min-width:1000px) 15vw, 45vw" /> : r.photo ? <img src={r.photo} alt={r.name} loading="lazy" width="320" height="200" /> : <div class="iconbox"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.rig} /></div>}</div>
       <div class="rt"><h3>{r.name}</h3><p>{r.short ?? r.what}</p></div></a>)}</div>
     <p class="more"><a href="/rig-builds">See all rig builds &rarr;</a></p></section>
 </div>
@@ -80,31 +102,31 @@ const techList = [
 <div class="cols b">
   {trailCards.length > 0 && <section class="panel"><h2>Featured Trail Reviews</h2>
     <div class="trl">{trailCards.map(t => <a class="trow" href={`/trails/${t.slug}`}>
-      <div class="media">{t.videos[0] ? <Thumb id={t.videos[0].id} alt={`${t.name} video thumbnail`} /> : <div class="iconbox"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.trail} /></div>}</div>
-      <div class="tt"><h3>{t.name}</h3><p class="clamp2">{t.where}</p><p class="meta">{t.difficulty ? t.difficulty + ' · ' : ''}{t.videos.length} video{t.videos.length === 1 ? '' : 's'}</p></div><span class="arr" aria-hidden="true">&rarr;</span></a>)}</div>
+      <div class="media">{trailPics[t.slug] ? <Pic p={trailPics[t.slug]} alt={t.name} sizes="144px" /> : t.videos[0] ? <Thumb id={t.videos[0].id} alt={`${t.name} video thumbnail`} /> : <div class="iconbox"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.trail} /></div>}</div>
+      <div class="tt"><h3>{t.name}</h3><p class="clamp2">{trailShort[t.slug] ?? t.where}</p><p class="meta">{t.difficulty ? t.difficulty + ' · ' : ''}{t.videos.length} video{t.videos.length === 1 ? '' : 's'}</p></div><span class="arr" aria-hidden="true">&rarr;</span></a>)}</div>
     <p class="mapbtn"><a class="btn ghost" href="/map">Explore the Interactive Trail Map &rarr;</a></p>
     <p class="more"><a href="/trails">View All Trail Reviews &rarr;</a></p></section>}
   <div class="rcol">
     {videos.length > 0 && <section class="panel"><div class="hh"><h2>Latest YouTube Videos</h2><a href="/videos">View All Videos &rarr;</a></div>
       <div class="g3v">{videos.map(v => <a class="vcard" href={`https://www.youtube.com/watch?v=${v.id}`}>
         <div class="media"><Thumb id={v.id} /><span class="play" aria-hidden="true"></span></div>
-        <h3 class="clamp2">{v.title}</h3><p class="meta">{fmt(v.date)}</p></a>)}</div>
+        <h3 class="clamp3">{v.title}</h3><p class="meta">{fmt(v.date)}</p></a>)}</div>
       <p class="more"><a class="btn" href={`${CHANNEL_URL}?sub_confirmation=1`}>Subscribe on YouTube</a></p></section>}
     {upcoming.length > 0 && <section class="panel"><div class="hh"><h2>Upcoming CA Offroad Events</h2><a href="/events">View Calendar &rarr;</a></div>
-      <ul class="evs">{upcoming.map(e => <li><span class="d">{mon(e.date)} {day(e.date)}, {e.date.slice(0, 4)}</span><span class="t">{e.url ? <a href={e.url}>{e.title}</a> : e.title}</span><span class="w">{[span(e), e.where, e.time].filter(Boolean).join(' · ')}</span></li>)}</ul></section>}
+      <ul class="evs">{upcoming.map(e => <li><span class="d">{evDate(e)}</span><span class="info"><span class="t">{e.url ? <a href={e.url}>{e.title}</a> : e.title}</span>{(e.where || e.time) && <span class="w">{[e.where, e.time].filter(Boolean).join(' · ')}</span>}</span></li>)}</ul></section>}
   </div>
 </div>
 
 {news && <section class="panel newsband"><div class="hh"><h2>Weekly Offroad News</h2><a href="/news">View All Offroad News &rarr;</a></div>
-  <div class="nb"><div><h3><a href={`/news/${news.id}`}>{news.data.title}</a></h3><p class="meta">{fmt(news.data.date)}</p><p>{news.data.summary}</p><p><a class="btn" href={`/news/${news.id}`}>Read This Week's Report</a></p></div>
-  {highlights.length > 0 && <ul class="hl">{highlights.map(h => <li>{h}</li>)}</ul>}</div>
+  <div class="nb"><div><h3><a href={`/news/${news.id}`}>{news.data.title}</a></h3><p class="meta">{!dateInTitle && <>{fmt(news.data.date)} · </>}Updated weekly</p><p>{news.data.summary}</p><p><a class="btn" href={`/news/${news.id}`}>Read This Week's Report</a></p></div>
+  {highlights.length > 0 && <ul class="hl">{highlights.map(h => <li><a href={`/news/${news.id}#${h.id}`}>{h.text}</a></li>)}</ul>}</div>
   {olderNews.length > 0 && <p class="meta">Earlier editions: {olderNews.map((n, i) => <><a href={`/news/${n.id}`}>{n.data.title}</a>{i < olderNews.length - 1 ? ' · ' : ''}</>)}</p>}</section>}
 
 <div class="cols c">
   <section class="panel"><div class="hh"><h2>Trail-Tested Gear</h2><a href="/camping-gear">View All Camping Gear &rarr;</a></div>
     <p class="meta intro">Real-world camping and off-road equipment reviews. Gear I've personally used, tested and relied on during my adventures.</p>
     <div class="g4g">{gearTiles.map(g => <a class="gtile" href={`/camping-gear#${g.id}`}>
-      <div class="media m43" style={`--pos:${gearPhotos[g.id]?.pos ?? '50% 50%'}`}>{gearPhotos[g.id] ? <img src={gearPhotos[g.id].src} alt="" loading="lazy" width="320" height="240" /> : g.video ? <Thumb id={g.video} /> : <div class="iconbox"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[gearIcon[g.id]]} /></div>}</div>
+      <div class="media m43" style={`--pos:${gearPhotos[g.id]?.pos ?? '50% 50%'}`}>{gearPicsAuto[g.id] ? <Pic p={gearPicsAuto[g.id]} alt={g.title} sizes="(min-width:1000px) 12vw, 45vw" /> : gearPhotos[g.id] ? <img src={gearPhotos[g.id].src} alt="" loading="lazy" width="320" height="240" /> : g.video ? <Thumb id={g.video} /> : <div class="iconbox"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[gearIcon[g.id]]} /></div>}</div>
       <h3>{g.title}</h3></a>)}</div>
     <p class="more"><a href="/camping-gear#checklist">Camping Gear Checklist &rarr;</a></p></section>
   <section class="panel"><div class="hh"><h2>Featured Technical Articles</h2><a href="/wrenching">View All Technical Articles &rarr;</a></div>
@@ -115,12 +137,12 @@ const techList = [
 <div class="g3">{posts.map(p => <a class="pc" href={`/${p.data.section}/${p.id}`}><div class="body"><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></section>}
 
 <div class="cols d">
-  <section class="panel side">{stewardPhoto && <img class="sphoto" src={stewardPhoto} alt="Trail maintenance volunteers" loading="lazy" />}
+  <section class="panel side">{stewardPic ? <Pic p={stewardPic} alt="Trail maintenance volunteers" sizes="(min-width:1000px) 17vw, 100vw" /> : stewardPhoto && <img class="sphoto" src={stewardPhoto} alt="Trail maintenance volunteers" loading="lazy" />}
     <div class="sbody"><h2>Trail Stewardship &amp; Responsible Access</h2>
     <p>Trails stay open when people take care of them. Stay on the route, pack out your trash, check closures before you go, and show up for work parties when you can.</p>
     <ul class="chips">{stewardLinks.map(o => <li><a href={o.url}>{shortName(o.name)}</a></li>)}</ul>
     <p class="push"><a class="btn ghost" href="/resources">Get Involved &rarr;</a></p></div></section>
-  <section class="panel side">{aboutPhoto && <img class="sphoto" src={aboutPhoto} alt="Jon on the trail" loading="lazy" />}
+  <section class="panel side">{aboutPic ? <Pic p={aboutPic} alt="Jon on the trail" sizes="(min-width:1000px) 17vw, 100vw" /> : aboutPhoto && <img class="sphoto" src={aboutPhoto} alt="Jon on the trail" loading="lazy" />}
     <div class="sbody"><h2>About Go Wheel with Jon</h2>
     <p>I've spent over {YEARS} years wheeling, camping, building and repairing off-road vehicles. Based in Colfax, California, I share real-world experience, practical technical advice and a passion for keeping our trails open.</p>
     <div class="facts">{aboutFacts.map(f => <div><strong>{f.big}</strong><span>{f.small}</span></div>)}</div>
@@ -128,25 +150,25 @@ const techList = [
 </div>
 
 <style is:global>
-main{max-width:1320px}
+main{max-width:1480px}
 h2.sec,.panel h2{font-size:1.7rem;margin:0 0 .7rem}
 h2.sec{margin:1.6rem 0 .7rem}
-.hero2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:1rem;align-items:center;padding:1.2rem 0 0;position:relative}
-.hero2 h1{font-size:clamp(2.6rem,5.2vw,4.3rem);margin:0 0 .7rem}
+.hero2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1rem;align-items:center;padding:1.2rem 0 0;position:relative}
+.hero2 h1{font-size:clamp(3.4rem,8vw,6rem);margin:0 0 .7rem;line-height:.95}
 .hero2 p{color:#e0dccd;font-size:1.1rem;max-width:44ch;margin:.3rem 0 1rem}
 .hbtn{flex-wrap:wrap;gap:.6rem;margin:.6rem 0 0}
 @media(min-width:1150px){.hbtn{flex-wrap:nowrap}.hbtn .btn{padding:.65rem 1rem;white-space:nowrap;font-size:.95rem}}
-.hshow{position:relative;overflow:hidden;border-radius:2px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%);mask-image:linear-gradient(to right,transparent 0,#000 22%)}
+.hshow{position:relative;overflow:hidden;border-radius:2px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%);mask-image:linear-gradient(to right,transparent 0,#000 7%)}
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
 .slides::-webkit-scrollbar{display:none}
-.slides img{flex:0 0 100%;width:100%;height:340px;object-fit:cover;object-position:var(--pos,50% 50%);scroll-snap-align:start;display:block}
-.hshow .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(24,28,27,.75);color:var(--text);border:1px solid var(--line);width:2.4rem;height:3.2rem;font-size:2rem;line-height:1;cursor:pointer;padding:0}
+.slides img{flex:0 0 100%;width:100%;height:400px;object-fit:cover;object-position:var(--pos,50% 50%);scroll-snap-align:start;display:block}
+.hshow .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(24,28,27,.6);color:var(--text);border:1px solid var(--line);width:2.4rem;height:3.2rem;font-size:2rem;line-height:1;cursor:pointer;padding:0}
 .hshow .nav:hover{background:var(--accent);color:#181c1b}
-.hshow .prev{left:30%}.hshow .next{right:0}
-.dots{position:absolute;left:22%;right:0;bottom:.6rem;display:flex;gap:.5rem;justify-content:center}
+.hshow .prev{left:.4rem}.hshow .next{right:.4rem}
+.dots{position:absolute;left:0;right:0;bottom:.6rem;display:flex;gap:.5rem;justify-content:center}
 .dots button{width:.7rem;height:.7rem;border-radius:50%;border:1px solid var(--text);background:transparent;padding:0;cursor:pointer}
 .dots button.on{background:var(--accent);border-color:var(--accent)}
-@media(max-width:850px){.hero2{grid-template-columns:1fr}.hshow{-webkit-mask-image:none;mask-image:none}.slides img{height:240px}.hshow .prev{left:0}.dots{left:0}}
+@media(max-width:850px){.hero2{grid-template-columns:1fr}.hshow{-webkit-mask-image:none;mask-image:none}.slides img{height:260px}}
 @media(prefers-reduced-motion:reduce){.slides{scroll-behavior:auto}.wc,.tile,.trow,.rigmini,.vcard,.gtile{transition:none!important}}
 svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#1c2220}
@@ -157,6 +179,7 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 .iconbox svg{width:2.4rem;height:2.4rem}
 .arr{color:var(--accent);font-weight:700}
 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* where to start */
 .g6{display:grid;grid-template-columns:repeat(6,1fr);gap:.7rem}
 .wc{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:3px;background:#1c2220;color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
@@ -165,7 +188,7 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 .wc .iconbox{align-items:flex-start;padding-top:.9rem}
 .wc .iconbox svg{margin:0}
 .wc .ov{position:absolute;left:0;right:0;bottom:0;padding:1.6rem .7rem .55rem;background:linear-gradient(transparent,rgba(12,15,14,.94) 55%)}
-.wc h3{font-size:1.2rem;margin:0}.wc p{margin:.1rem 1.2rem 0 0;color:#cfd2c7;font-size:.8rem;line-height:1.3}
+.wc h3{font-size:1.2rem;margin:0}.wc p{margin:.1rem 1.2rem 0 0;color:#dcdfd3;font-size:.85rem;line-height:1.3}
 .wc .arr{position:absolute;right:.6rem;bottom:.5rem}
 @media(max-width:1100px){.g6{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){.g6{grid-template-columns:repeat(2,1fr)}}
@@ -176,7 +199,7 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 .cols{display:grid;gap:1rem;margin-top:1rem;align-items:stretch}
 .cols>*{min-width:0}
 .cols.a,.cols.b{grid-template-columns:5fr 6fr}
-.cols.c{grid-template-columns:6fr 5fr}
+.cols.c{grid-template-columns:6fr 5fr;align-items:start}
 .cols.d{grid-template-columns:1fr 1fr}
 .rcol{display:flex;flex-direction:column;gap:1rem}
 @media(max-width:1000px){.cols.a,.cols.b,.cols.c,.cols.d{grid-template-columns:1fr}}
@@ -191,36 +214,38 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 @media(max-width:560px){.calcgrid{grid-template-columns:repeat(2,1fr)}}
 /* rig builds */
 .rigs2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
-.rigmini{display:flex;gap:.7rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:.5rem;color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
+.rigmini{display:flex;gap:.8rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:.5rem;color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
 .rigmini:hover{border-color:var(--accent);color:var(--text);transform:translateY(-2px)}
-.rigmini .media{flex:0 0 42%;aspect-ratio:16/10}
-.rigmini h3{font-size:1.15rem;margin:0 0 .15rem}.rigmini p{margin:0;font-size:.82rem;color:#b9bdb1;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rigmini .media{flex:0 0 50%;aspect-ratio:16/10}
+.rigmini h3{font-size:1.25rem;margin:0 0 .2rem}.rigmini p{margin:0;font-size:.92rem;color:#d3d6cb;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:560px){.rigs2{grid-template-columns:1fr}}
 /* trail list */
 .trl{display:flex;flex-direction:column;gap:.55rem}
 .trow{display:flex;gap:.8rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:.45rem .8rem .45rem .45rem;color:var(--text);text-decoration:none;transition:border-color .15s}
 .trow:hover{border-color:var(--accent);color:var(--text)}
-.trow .media{flex:0 0 7.5rem}
-.trow .tt{flex:1;min-width:0}.trow h3{font-size:1.2rem;margin:0}.trow p{margin:0;font-size:.82rem;color:#b9bdb1;line-height:1.3}
+.trow .media{flex:0 0 9rem}
+.trow .tt{flex:1;min-width:0}.trow h3{font-size:1.25rem;margin:0}.trow p{margin:0;font-size:.9rem;color:#d3d6cb;line-height:1.35}
 .mapbtn{margin:.9rem 0 0}.mapbtn .btn{display:block;text-align:center;font-size:1rem}
 /* videos and events */
 .g3v{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
 .vcard{display:block;color:var(--text);text-decoration:none}
 .vcard:hover{color:var(--text)}.vcard:hover .media{outline:2px solid var(--accent)}
 .vcard h3{font-size:1.05rem;margin:.4rem 0 .1rem;line-height:1.15}
+.vcard .meta{color:#c2c6ba}
 .play{position:absolute;left:.5rem;bottom:.5rem;width:1.8rem;height:1.8rem;border-radius:50%;background:rgba(0,0,0,.6)}
 .play::after{content:'';position:absolute;left:.65rem;top:.5rem;border-left:.65rem solid #fff;border-top:.4rem solid transparent;border-bottom:.4rem solid transparent}
 @media(max-width:620px){.g3v{grid-template-columns:1fr}}
 .evs{list-style:none;padding:0;margin:0}
-.evs li{display:grid;grid-template-columns:8.5rem 1fr auto;gap:.8rem;align-items:center;padding:.5rem 0;border-top:1px solid var(--line);font-size:.92rem}
+.evs li{display:grid;grid-template-columns:11rem 1fr;gap:.8rem;align-items:start;padding:.55rem 0;border-top:1px solid var(--line);font-size:.95rem}
+.evs .info{display:flex;flex-direction:column;min-width:0}
 .evs li:first-child{border-top:0}
-.evs .d{color:var(--accent);font-weight:600}.evs .t{font-weight:600}.evs .t a{color:var(--text)}.evs .w{color:#b9bdb1;text-align:right;font-size:.85rem}
-@media(max-width:700px){.evs li{grid-template-columns:1fr}.evs .w{text-align:left}}
+.evs .d{color:var(--accent);font-weight:600}.evs .t{font-weight:600}.evs .t a{color:var(--text)}.evs .w{color:#c2c6ba;font-size:.88rem}
+@media(max-width:560px){.evs li{grid-template-columns:1fr;gap:.1rem}}
 /* news band */
 .newsband{margin-top:1rem}
 .newsband .nb{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
 .newsband h3{font-size:1.4rem;margin:0}.newsband h3 a{color:var(--text);text-decoration:none}.newsband h3 a:hover{color:var(--accent)}
-.hl{margin:0;padding-left:1.1rem}.hl li{margin:.15rem 0;font-size:.92rem}
+.hl{margin:0;padding-left:1.1rem}.hl li{margin:.25rem 0;font-size:.95rem}.hl a{color:var(--text)}.hl a:hover{color:var(--accent)}
 @media(max-width:800px){.newsband .nb{grid-template-columns:1fr}}
 /* gear and articles */
 .g4g{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem}
@@ -235,10 +260,10 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
 @media(max-width:700px){.g3{grid-template-columns:1fr}}
 .pc{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:3px;color:var(--text);text-decoration:none}
-.pc .body{padding:.7rem .9rem}.pc h3{font-size:1.2rem;margin:0 0 .2rem}.pc p{margin:0;font-size:.9rem;color:#b9bdb1}
+.pc .body{padding:.7rem .9rem}.pc h3{font-size:1.2rem;margin:0 0 .2rem}.pc p{margin:0;font-size:.9rem;color:#d3d6cb}
 /* stewardship and about */
 .side{display:flex;gap:1rem;align-items:stretch}
-.side .sphoto{flex:0 0 34%;width:34%;object-fit:cover;border-radius:3px;min-height:12rem}
+.side>img{flex:0 0 34%;width:34%;object-fit:cover;object-position:var(--pos,50% 50%);border-radius:3px;min-height:12rem}
 .side .sbody{flex:1;display:flex;flex-direction:column;min-width:0}
 .side p{margin:.2rem 0 .6rem;font-size:.95rem}
 .side .push{margin-top:auto;margin-bottom:0}
@@ -246,8 +271,8 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 .chips a{display:block;border:1px solid var(--line);border-radius:99px;padding:.12rem .7rem;font-size:.85rem;text-decoration:none}
 .chips a:hover{border-color:var(--accent)}
 .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin:.2rem 0 .8rem}
-.facts strong{display:block;font:700 1.9rem/1 'Barlow Condensed',sans-serif;color:var(--accent)}.facts span{color:#b9bdb1;font-size:.8rem;line-height:1.25;display:block;margin-top:.15rem}
-@media(max-width:600px){.facts{grid-template-columns:repeat(2,1fr)}.side{flex-direction:column}.side .sphoto{width:100%;flex:none;min-height:0;aspect-ratio:16/9}}
+.facts strong{display:block;font:700 1.9rem/1 'Barlow Condensed',sans-serif;color:var(--accent)}.facts span{color:#c2c6ba;font-size:.8rem;line-height:1.25;display:block;margin-top:.15rem}
+@media(max-width:600px){.facts{grid-template-columns:repeat(2,1fr)}.side{flex-direction:column}.side>img{width:100%;flex:none;min-height:0;aspect-ratio:16/9}}
 @media print{.hshow .nav,.dots{display:none}}
 </style>
 <script is:inline>

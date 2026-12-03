@@ -10,9 +10,11 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const isNews = post.data.section === 'news';
 const toc = headings.filter(h => h.depth === 2);
+import { SITE_URL, SITE_NAME } from '../../data/site';
+const articleLd = { '@context': 'https://schema.org', '@type': 'Article', headline: post.data.title, description: post.data.summary, datePublished: post.data.date.toISOString(), author: { '@type': 'Person', name: 'Jon Larson' }, publisher: { '@type': 'Organization', name: SITE_NAME }, mainEntityOfPage: `${SITE_URL}/${post.data.section}/${post.id}` };
 const videos = isNews ? (await getVideos()).slice(0, 4) : [];
 ---
-<Base title={`${post.data.title} | Go Wheel with Jon`} description={post.data.summary}>
+<Base title={`${post.data.title} | Go Wheel with Jon`} description={post.data.summary} extraJsonLd={[articleLd]}>
 <article>
 <h1>{post.data.title}</h1>
 <p class="meta">{post.data.date.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p>

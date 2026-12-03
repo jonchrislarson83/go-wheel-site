@@ -1,0 +1,9 @@
+GO WHEEL WITH JON - SITE UPDATE
+
+1. In GitHub, open src/content/posts and DELETE the 7 old sample files:
+   death-wobble.md, wagoneer.md, start-an-xj.md, cheap-camp-kit.md, rubicon.md, weekly-news.md, first-post.md
+   (Open each file, click the trash can icon, commit.)
+2. Unzip this file. Drag the "src" folder and astro.config.mjs into GitHub (Add file > Upload files).
+   Same-name files get replaced, new ones get added. Commit.
+3. Wait 1-2 minutes for Cloudflare to rebuild. Hard refresh (Cmd+Shift+R).
+4. Open src/data/site.ts in GitHub (pencil icon) and paste your Web3Forms key. See notes in that file.
