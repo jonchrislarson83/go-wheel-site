@@ -1,39 +1,61 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { categoryIds, vehicleIds, difficulties, contentTypeIds } from './data/taxonomy';
 
-// Every post is one Markdown file in src/content/posts. Only title, date, section and summary are required.
-// See HOW-TO-ADD-CONTENT.txt for what each field does and the copy-and-paste templates.
-const posts = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/posts' }),
-  schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),                                 // published date
-    updated: z.coerce.date().optional(),                   // "last updated" date, shown when set
-    section: z.enum(['rig-builds','build-a-rig','wrenching','camping-gear','death-wobble','news','blog','comparisons','trail-reviews']),
-    summary: z.string(),                                    // one or two sentences: shown on cards, in search results and as the SEO description
-    author: z.string().default('Jon Larson'),
-    draft: z.boolean().default(false),                      // true hides the post everywhere
-    featured: z.boolean().default(false),                   // true puts it first in the homepage article list
-    tags: z.array(z.string()).default([]),
-
-    // Photos: put the files in src/assets/photos/articles/<file name of this post>/ . The first is the featured photo.
-    photos: z.array(z.object({ file: z.string(), alt: z.string(), caption: z.string().optional() })).default([]),
-    video: z.string().optional(),                           // one YouTube ID (older posts)
-    videos: z.array(z.object({ id: z.string(), title: z.string().optional() })).default([]),
-
-    specs: z.array(z.object({ label: z.string(), value: z.string() })).default([]),   // spec table (vehicle builds, gear)
-    specsTitle: z.string().optional(),
-    comparison: z.object({ columns: z.array(z.string()), rows: z.array(z.object({ label: z.string(), values: z.array(z.string()) })) }).optional(),
-    products: z.array(z.object({ name: z.string(), url: z.string(), note: z.string().optional(), price: z.string().optional() })).default([]),
-    calculators: z.array(z.string()).default([]),           // ids from src/data/calculators.ts
-    related: z.array(z.string()).default([]),               // "section/file-name" of other posts
-
-    season: z.enum(['winter','spring','summer','fall']).optional(), // trip gear logs
-    trail: z.string().optional(),                                   // trail slug from trails.ts (trip logs and trail reviews)
-    vehicle: z.enum(['XJ','JLUR','Raptor','Wagoneer','Other']).optional(), // wrenching
-    rig: z.string().optional(),                                     // key from rigs.ts (rig builds)
-    kind: z.enum(['review','trip-log']).optional(),                 // camping-gear posts: review or trip log
-    sample: z.boolean().optional(),
+// ALL articles live in src/content/<type folder>/... as Markdown. See CONTENT-PUBLISHING.txt.
+// Required: title, description, date. Everything else is optional.
+// A new article is a DRAFT until you write "draft: false".
+// Unknown field names are rejected on purpose, so a typo such as "tagz:" is caught instead of silently ignored.
+const articles = defineCollection({
+  loader: glob({
+    pattern: ['**/*.md', '!posts/**', '!**/_*'],
+    base: './src/content',
+    // technical/steering/my-article/index.md  ->  id "technical/steering/my-article"
+    generateId: ({ entry }) => entry.replace(/\.md$/, '').replace(/\/index$/, ''),
   }),
+  schema: ({ image }) => z.object({
+    title: z.string().min(3),
+    description: z.string().min(1),                     // one or two sentences. Used on cards, in search and as the SEO description.
+    date: z.coerce.date(),                              // published date, YYYY-MM-DD
+    type: z.enum(contentTypeIds).nullish(),             // normally worked out from the folder
+    author: z.string().nullish(),                       // default Jon Larson
+    updated: z.coerce.date().nullish(),                 // shown as "Last updated"
+    draft: z.boolean().nullish(),                       // default true. Write false to publish.
+    featured: z.boolean().nullish(),
+
+    category: z.enum(categoryIds).nullish(),            // technical articles (and optional on guides)
+    subcategory: z.string().nullish(),
+    tags: z.array(z.string()).nullish(),
+    vehicles: z.array(z.enum(vehicleIds)).nullish(),
+    difficulty: z.enum(difficulties).nullish(),
+    readingTime: z.number().positive().nullish(),       // minutes. Worked out for you when left out.
+
+    cover: image().nullish(),                           // ./cover.webp  (jpg, png, webp)
+    coverAlt: z.string().nullish(),                     // required when cover is set
+    coverPos: z.string().nullish(),                     // focal point, e.g. "50% 30%"
+    coverCaption: z.string().nullish(),
+    gallery: z.array(z.object({ image: image(), alt: z.string(), caption: z.string().nullish() }).strict()).nullish(),
+    videos: z.array(z.union([z.string(), z.object({ id: z.string(), title: z.string().nullish() }).strict()])).nullish(),
+
+    specs: z.array(z.object({ label: z.string(), value: z.string() }).strict()).nullish(),
+    specsTitle: z.string().nullish(),
+    comparison: z.object({ columns: z.array(z.string()), rows: z.array(z.object({ label: z.string(), values: z.array(z.string()) }).strict()) }).strict().nullish(),
+    products: z.array(z.object({ name: z.string(), url: z.string().url(), note: z.string().nullish(), price: z.string().nullish() }).strict()).nullish(),
+    affiliateDisclosure: z.boolean().nullish(),         // shown automatically when there are products or #aff links
+    sources: z.array(z.object({ title: z.string(), url: z.string().url().nullish() }).strict()).nullish(),
+    calculators: z.array(z.string()).nullish(),         // ids from src/data/calculators.ts
+    related: z.array(z.string()).nullish(),             // other articles: "technical/steering/other-article" or just "other-article"
+    toc: z.boolean().nullish(),                         // false hides the table of contents
+
+    rig: z.string().nullish(),                          // vehicle-build: key from src/data/rigs.ts
+    trail: z.string().nullish(),                        // trail-review: slug from src/data/trails.ts
+    season: z.enum(['winter', 'spring', 'summer', 'fall']).nullish(),
+
+    eventDate: z.coerce.date().nullish(),               // event: first day
+    eventEnd: z.coerce.date().nullish(),                // event: last day, for multi-day events
+    location: z.string().nullish(),
+    eventTime: z.string().nullish(),
+    eventUrl: z.string().url().nullish(),
+  }).strict(),
 });
-export const collections = { posts };
+export const collections = { articles };

@@ -19,7 +19,7 @@ for (const l of logs) {
 <h2>Camping gear</h2>
 <p class="lede">Gear that works without costing a fortune. Some links may be affiliate links.</p>
 <p><a class="btn" href="#checklist">Camping gear checklist</a></p>
-{reviews.length > 0 && <section id="gear-reviews"><h2>Gear reviews</h2><div class="grid">{reviews.map(p => <a class="card" href={`/camping-gear/${p.id}`}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></section>}
+{reviews.length > 0 && <section id="gear-reviews"><h2>Gear reviews</h2><div class="grid">{reviews.map(p => <a class="card" href={p.url}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></section>}
 <div class="pillars">
   <section>
     <h2>Gear by type</h2>
@@ -32,7 +32,7 @@ for (const l of logs) {
   <section id="trip-logs">
     <h2>Trip gear logs</h2>
     <p class="meta">Everything I brought on a trip, listed by trail and date.</p>
-    {logs.length === 0 ? <p class="todo">No logs yet.</p> : groups.map(g => <><h3>{g.name}</h3><div class="stack">{g.items.map(p => <a class="card" href={`/camping-gear/${p.id}`}><div><h3>{p.data.date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}</h3><p class="meta">{p.data.title}{p.data.season && ` · ${p.data.season}`}</p><p>{p.data.summary}</p></div></a>)}</div></>)}
+    {logs.length === 0 ? <p class="todo">No logs yet.</p> : groups.map(g => <><h3>{g.name}</h3><div class="stack">{g.items.map(p => <a class="card" href={p.url}><div><h3>{p.data.date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}</h3><p class="meta">{p.data.title}{p.data.season && ` · ${p.data.season}`}</p><p>{p.data.summary}</p></div></a>)}</div></>)}
   </section>
 </div>
 

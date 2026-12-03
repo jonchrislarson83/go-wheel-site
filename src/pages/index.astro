@@ -3,11 +3,11 @@ import Base from '../layouts/Base.astro';
 import Thumb from '../components/Thumb.astro';
 import Pic from '../components/Pic.astro';
 import { getPhoto, getFolder } from '../lib/photos';
-import { getPosts, postUrl } from '../lib/content';
+import { getPosts, postUrl, getEventItems } from '../lib/content';
 import { getVideos, CHANNEL_URL } from '../lib/videos';
 import { trails } from '../data/trails';
 import { jonsRigs } from '../data/rigs';
-import { events } from '../data/events';
+
 import { gearBoxes } from '../data/gear';
 import { orgs } from '../data/resources';
 import { heroSlides, HEADLINE, trailShort, startCards, YEARS, stewardPhoto, aboutPhoto, gearPhotos, featuredTrails, featuredArticles, aboutFacts, icons } from '../data/home';
@@ -34,11 +34,12 @@ const slug = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, 
 const highlights = news ? [...news.body.matchAll(/^## (.+)$/gm)].map(m => ({ text: m[1], id: slug(m[1]) })).slice(0, 5) : [];
 const dateInTitle = news ? news.data.title.includes(fmt(news.data.date)) : false;
 // New posts show up here and in "From the Garage" by themselves. featured: true in a post's front matter puts it first.
-const techPosts = all.filter(p => ['wrenching', 'death-wobble', 'build-a-rig'].includes(p.data.section)).sort((a, b) => (+b.data.featured - +a.data.featured) || (+b.data.date - +a.data.date)).slice(0, 8);
+const techPosts = all.filter(p => ['technical', 'wrenching'].includes(p.data.section) || p.data.tags.includes('build-a-rig')).sort((a, b) => (+b.data.featured - +a.data.featured) || (+b.data.date - +a.data.date)).slice(0, 8);
 const buildHref = (key?: string) => { const b = key ? all.find(p => p.data.section === 'rig-builds' && p.data.rig === key) : undefined; return b ? postUrl(b) : undefined; };
-const posts = all.filter(p => !['news', 'wrenching', 'death-wobble', 'build-a-rig', 'trail-reviews'].includes(p.data.section)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
+const posts = all.filter(p => !['news', 'technical', 'wrenching', 'trail-reviews', 'events'].includes(p.data.section) && !p.data.tags.includes('build-a-rig')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
 
 const today = new Date().toISOString().slice(0, 10);
+const events = await getEventItems();
 const upcoming = events.filter(e => (e.end ?? e.date) >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
 const mon = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
 const day = (d: string) => String(parseInt(d.slice(8, 10), 10));
@@ -69,7 +70,7 @@ const techList = [
   { title: 'Death wobble diagnosis checklist', href: '/death-wobble#checklist' },
   ...featuredArticles.map(a => ({ title: a.title, href: a.href })),
   ...techPosts.map(p => ({ title: p.data.title, href: postUrl(p) })),
-].slice(0, 8);
+].slice(0, 7).concat([{ title: 'All technical articles', href: '/technical' }]);
 ---
 <Base title="Go Wheel with Jon | Jeep builds, trail reviews, offroad calculators and camping gear" description={`Real-world Jeep builds, trail reviews, technical advice, offroad calculators and camping gear from Jon in Colfax, California, backed by over ${YEARS} years of off-road experience.`}>
 <section class="hero2">

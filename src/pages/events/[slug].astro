@@ -1,14 +1,16 @@
 ---
 import ContentPage from '../../components/content/ContentPage.astro';
-import { events } from '../../data/events';
-import { eventSlug, abs } from '../../lib/content';
-export function getStaticPaths() { return events.map(e => ({ params: { slug: eventSlug(e) }, props: { e } })); }
+import { render } from 'astro:content';
+import { getEventItems, abs } from '../../lib/content';
+export async function getStaticPaths() { return (await getEventItems()).map(e => ({ params: { slug: e.slug }, props: { e } })); }
 const { e } = Astro.props;
+// Events written as articles (src/content/events/<name>/index.md) can have a full write-up.
+const Body = e.post ? (await render(e.post.entry)).Content : null;
 const today = new Date().toISOString().slice(0, 10);
 const over = (e.end ?? e.date) < today;
 const mon = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const when = !e.end || e.end === e.date ? mon(e.date) : `${mon(e.date)} to ${mon(e.end)}`;
-const path = `/events/${eventSlug(e)}`;
+const path = `/events/${e.slug}`;
 const ld = {
   '@context': 'https://schema.org', '@type': 'Event', name: e.title, startDate: e.date, endDate: e.end ?? e.date,
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
@@ -24,9 +26,10 @@ const specs = [
 ---
 <ContentPage title={e.title} description={e.note || `${e.title}, ${when}${e.where ? ', ' + e.where : ''}. California off-road event.`} path={path}
   crumbs={[{ name: 'Home', href: '/' }, { name: 'CA offroad event calendar', href: '/events' }]}
-  specs={specs} specsTitle="Event details" extraLd={[ld]}>
+  draft={e.post?.data.draft} specs={specs} specsTitle="Event details" extraLd={[ld]}>
   <Fragment slot="top">{over && <p><span class="tag warn">This event has passed</span></p>}</Fragment>
   {e.note && <p>{e.note}</p>}
+  {Body && <Body />}
   {e.details && <p>{e.details}</p>}
   {e.url ? <p><a class="btn" href={e.url} rel="noopener">Official event page &rarr;</a></p> : <p class="meta">No official link posted yet. Check back or ask the organizer.</p>}
   <p class="meta">Dates and details can change. Confirm with the organizer before you go. <a href="/events">Back to the calendar</a></p>

@@ -1,8 +1,13 @@
-import { getPosts, postUrl, hasOwnPage } from '../lib/content';
+import { getPublicPosts, getEventItems, hasOwnPage, categoryLabel, vehicleLabel, tagLabel } from '../lib/content';
 import { trails } from '../data/trails';
+// Drafts never appear in search: getPublicPosts() leaves them out in every kind of build.
 export async function GET() {
-  const posts = (await getPosts()).filter(hasOwnPage).map(p => ({ t: p.data.title, d: p.data.summary, u: postUrl(p) }));
+  const posts = (await getPublicPosts()).filter(p => hasOwnPage(p) && p.data.type !== 'event').map(p => ({
+    t: p.data.title,
+    d: [p.data.description, categoryLabel(p.data.category), ...p.data.vehicles.map(vehicleLabel), ...p.data.tags.map(tagLabel)].filter(Boolean).join(' · '),
+    u: p.url }));
   const t = trails.map(x => ({ t: x.name, d: `Trail review. ${x.where}`, u: `/trails/${x.slug}` }));
-  const pages = [['Videos','/videos'],['Trail reviews','/trails'],['Rig builds','/rig-builds'],['Wrenching','/wrenching'],['Camping gear','/camping-gear'],['Weekly offroad news','/news'],['Death wobble','/death-wobble'],['Offroad calculators','/tools'],['Resources','/resources'],['California offroad event calendar','/events'],['About','/about'],['Contact','/contact']].map(([t,u]) => ({ t, d: '', u }));
-  return new Response(JSON.stringify([...pages, ...t, ...posts]), { headers: { 'Content-Type': 'application/json' } });
+  const ev = (await getEventItems()).filter(e => e.post && !e.post.data.draft).map(e => ({ t: e.title, d: `Event. ${e.note}`, u: `/events/${e.slug}` }));
+  const pages = [['Videos','/videos'],['Trail reviews','/trails'],['Rig builds','/rig-builds'],['Wrenching','/wrenching'],['Technical articles','/technical'],['Camping gear','/camping-gear'],['Weekly offroad news','/news'],['Death wobble','/death-wobble'],['Offroad calculators','/tools'],['Resources','/resources'],['California offroad event calendar','/events'],['About','/about'],['Contact','/contact']].map(([t,u]) => ({ t, d: '', u }));
+  return new Response(JSON.stringify([...pages, ...t, ...ev, ...posts]), { headers: { 'Content-Type': 'application/json' } });
 }

@@ -38,3 +38,10 @@ export async function getPhoto(folder: string, name: string, maxW = 1280): Promi
 export async function getFolder(folder: string, maxW = 1920, prefix = ''): Promise<Pic[]> {
   return Promise.all(entries(folder, prefix).map(async e => ({ ...(await make(e.meta, `${folder}/${e.name}`, maxW)), name: e.name.slice(prefix.length) })));
 }
+
+/** A Pic from an image that sits inside an article folder (cover.webp, gallery photos). SVG diagrams are used as they are. */
+export async function fromMeta(meta: ImageMetadata, o: { alt?: string; pos?: string; maxW?: number } = {}): Promise<Pic> {
+  if (meta.format === 'svg') return { src: meta.src, width: meta.width, height: meta.height, alt: o.alt, pos: o.pos };
+  const p = await make(meta, '', o.maxW ?? 1280);
+  return { ...p, alt: o.alt, pos: o.pos };
+}

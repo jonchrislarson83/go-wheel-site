@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleGrid from '../../components/content/ArticleGrid.astro';
+import { getPosts, vehicleLabel } from '../../lib/content';
+import { vehicleList } from '../../data/taxonomy';
+export async function getStaticPaths() {
+  const posts = (await getPosts()).filter(p => p.data.type !== 'event');
+  return vehicleList.filter(v => posts.some(p => p.data.vehicles.includes(v.id))).map(v => ({ params: { vehicle: v.id }, props: { posts: posts.filter(p => p.data.vehicles.includes(v.id)) } }));
+}
+const { vehicle } = Astro.params;
+const { posts } = Astro.props;
+---
+<Base title={`${vehicleLabel(vehicle)} articles | Go Wheel with Jon`} description={`Articles for the ${vehicleLabel(vehicle)}.`}>
+<p class="meta"><a href="/vehicles">Vehicles</a> / {vehicleLabel(vehicle)}</p>
+<h2>{vehicleLabel(vehicle)}</h2>
+<ArticleGrid posts={posts} />
+</Base>

@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, vehiclesWithCounts } from '../../lib/content';
+const vehicles = vehiclesWithCounts((await getPosts()).filter(p => p.data.type !== 'event'));
+---
+<Base title="Articles by vehicle | Go Wheel with Jon" description="Browse articles by vehicle: Jeep XJ, TJ, JK, JLUR, Wagoneer and more.">
+<h2>Articles by vehicle</h2>
+{vehicles.length === 0 ? <p class="meta">No vehicle articles yet.</p> : <p class="tagcloud">{vehicles.map(v => <a class="tag" href={`/vehicles/${v.id}`}>{v.label} ({v.count})</a>)}</p>}
+</Base>

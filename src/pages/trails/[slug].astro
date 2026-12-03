@@ -3,27 +3,28 @@ import ContentPage from '../../components/content/ContentPage.astro';
 import { render } from 'astro:content';
 import { trails } from '../../data/trails';
 import { getPhoto, getFolder } from '../../lib/photos';
-import { getPosts, relatedPosts, postUrl } from '../../lib/content';
+import { getPosts, relatedCards, coverPic, galleryPics } from '../../lib/content';
 export function getStaticPaths() { return trails.map(t => ({ params: { slug: t.slug }, props: { t } })); }
 const { t } = Astro.props;
 const fill = (x: string | null) => x ?? null;
 
 // Optional long-form write-up: a post with section: trail-reviews and trail: <this slug>.
 const all = await getPosts();
-const post = all.find(p => p.data.section === 'trail-reviews' && p.data.trail === t.slug);
-const Body = post ? (await render(post)).Content : null;
+const post = all.find(p => p.data.type === 'trail-review' && p.data.trail === t.slug);
+const Body = post ? (await render(post.entry)).Content : null;
 const d = post?.data;
 
 // Photos: src/assets/photos/trails/<slug>.jpg is the featured photo. More go in src/assets/photos/trails/<slug>/ for the gallery.
-const featured = await getPhoto('trails', t.slug, 1280);
-const gallery = (await getFolder('trails', 1280, `${t.slug}/`)).map(g => ({ ...g, alt: g.alt ?? `${t.name} trail photo`, caption: undefined as string | undefined }));
+const featured = (post ? await coverPic(post, 1280) : null) ?? await getPhoto('trails', t.slug, 1280);
+const own = post ? await galleryPics(post, 1280) : [];
+const gallery = [...own, ...(await getFolder('trails', 1280, `${t.slug}/`))].map(g => ({ ...g, alt: g.alt ?? `${t.name} trail photo`, caption: (g as any).caption as string | undefined }));
 const image = featured ? { ...featured, alt: featured.alt ?? `${t.name} trail` } : null;
 
-const videos = t.videos.map(v => ({ id: v.id, title: `${t.name}: ${v.label}` }));
+const videos = [...t.videos.map(v => ({ id: v.id, title: `${t.name}: ${v.label}` })), ...(d?.videos ?? [])];
 const updated = d?.updated ?? (t.updated ? new Date(t.updated + 'T12:00:00Z') : undefined);
-const related = post ? relatedPosts(post, all).map(p => ({ title: p.data.title, href: postUrl(p), summary: p.data.summary })) : [];
+const related = post ? relatedCards(post, all) : [];
 ---
-<ContentPage title={t.name} description={d?.summary ?? `${t.name} trail review: ${t.where}.`} path={`/trails/${t.slug}`}
+<ContentPage title={t.name} draft={d?.draft} description={d?.description ?? `${t.name} trail review: ${t.where}.`} path={`/trails/${t.slug}`}
   crumbs={[{ name: 'Home', href: '/' }, { name: 'Trail reviews', href: '/trails' }]}
   published={d?.date} updated={updated} author={d ? d.author : null} ldType="Article"
   image={image} gallery={gallery} videos={videos} specs={d?.specs ?? []} comparison={d?.comparison}

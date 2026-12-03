@@ -18,25 +18,31 @@ export interface Props {
   products?: { name: string; url: string; note?: string; price?: string }[];
   calculators?: string[];
   related?: { title: string; href: string; summary?: string }[];
-  toc?: { text: string; slug: string }[]; tocTitle?: string;
+  toc?: { text: string; slug: string; depth?: number }[]; tocTitle?: string;
   kicker?: string;
+  draft?: boolean; readingTime?: number; difficulty?: string; caption?: string;
+  chips?: { label: string; href?: string }[];
+  sources?: { title: string; url?: string }[];
+  affiliate?: boolean; keywords?: string[]; section?: string;
 }
 const { title, description, path, crumbs, published, updated, author = 'Jon Larson', ldType = 'Article', extraLd = [],
   image = null, gallery = [], videos = [], specs = [], specsTitle = 'Specifications', comparison, products = [],
-  calculators = [], related = [], toc = [], tocTitle = 'On this page', kicker } = Astro.props;
+  calculators = [], related = [], toc = [], tocTitle = 'On this page', kicker,
+  draft = false, readingTime, difficulty, caption, chips = [], sources = [], affiliate = false, keywords = [], section } = Astro.props;
 const calcs = calculators.map(id => allCalcs.find(c => c.id === id)).filter(Boolean) as typeof allCalcs;
 const ytOk = (id: string) => /^[\w-]{11}$/.test(id);
 const vids = videos.filter(v => ytOk(v.id));
 const showUpdated = updated && (!published || +updated !== +published);
 const ld = [
-  ...(published ? [articleLd({ type: ldType, title, description, path, published, updated, author: author ?? 'Jon Larson', image: image?.src })] : []),
+  ...(published ? [articleLd({ type: ldType, title, description, path, published, updated, author: author ?? 'Jon Larson', image: image?.src, keywords, section, citations: sources.map(x => x.url).filter(Boolean) as string[] })] : []),
   breadcrumbLd([...crumbs, { name: title }], path),
   ...extraLd,
 ];
 ---
 <Base title={`${title} | Go Wheel with Jon`} description={description} image={image?.src} extraJsonLd={ld}
-  ogType={published ? 'article' : 'website'} published={published?.toISOString()} modified={(updated ?? published)?.toISOString()}>
+  noindex={draft} ogType={published ? 'article' : 'website'} published={published?.toISOString()} modified={(updated ?? published)?.toISOString()}>
 <article class="cp">
+  {draft && <p class="cp-draft"><strong>DRAFT.</strong> This article is not published. You can see it only in a local or preview build. Set <code>draft: false</code> to publish it.</p>}
   <nav class="crumbs" aria-label="Breadcrumb"><ol>
     {crumbs.map(c => <li>{c.href ? <a href={c.href}>{c.name}</a> : c.name}</li>)}
     <li aria-current="page">{title}</li>
@@ -47,11 +53,13 @@ const ld = [
     {author && <>By <a href="/about">{author}</a></>}
     {published && <>{author && ' · '}Published <time datetime={published.toISOString().slice(0, 10)}>{fmtDate(published)}</time></>}
     {showUpdated && <> · Last updated <time datetime={updated!.toISOString().slice(0, 10)}>{fmtDate(updated!)}</time></>}
+    {readingTime && <> · {readingTime} min read</>}
   </p>}
+  {(chips.length > 0 || difficulty) && <p class="cp-chips">{difficulty && <span class="tag">{difficulty}</span>}{chips.map(c => c.href ? <a class="tag" href={c.href}>{c.label}</a> : <span class="tag">{c.label}</span>)}</p>}
   <slot name="top" />
-  {image && <figure class="cp-feat"><Pic p={image} alt={image.alt ?? title} eager={true} sizes="(min-width:900px) 800px, 100vw" /></figure>}
+  {image && <figure class="cp-feat"><Pic p={image} alt={image.alt ?? title} eager={true} sizes="(min-width:900px) 800px, 100vw" />{caption && <figcaption>{caption}</figcaption>}</figure>}
   {vids.map((v, i) => <figure class="cp-vid"><iframe class="video" loading={i === 0 && !image ? 'eager' : 'lazy'} src={`https://www.youtube-nocookie.com/embed/${v.id}`} title={v.title ?? title} allowfullscreen></iframe>{v.title && <figcaption>{v.title}</figcaption>}</figure>)}
-  {toc.length > 0 && <nav class="toc" aria-label={tocTitle}><strong>{tocTitle}</strong><ol>{toc.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>}
+  {toc.length > 0 && <nav class="toc" aria-label={tocTitle}><strong>{tocTitle}</strong><ol>{toc.map(h => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>}
   <div class="cp-body"><slot /></div>
 
   {specs.length > 0 && <section class="cp-sec"><h2 id="specs">{specsTitle}</h2>
@@ -64,9 +72,13 @@ const ld = [
   {gallery.length > 0 && <section class="cp-sec"><h2 id="photos">Photos</h2>
     <div class="cp-gal">{gallery.map(g => <figure><a href={g.src} target="_blank" rel="noopener"><Pic p={g} alt={g.alt ?? title} sizes="(min-width:900px) 380px, 50vw" /></a>{(g as any).caption && <figcaption>{(g as any).caption}</figcaption>}</figure>)}</div></section>}
 
+  {sources.length > 0 && <section class="cp-sec"><h2 id="sources">Sources and references</h2>
+    <ol class="cp-src">{sources.map(x => <li>{x.url ? <a href={x.url} rel="noopener" target="_blank">{x.title}</a> : x.title}</li>)}</ol></section>}
+
   {products.length > 0 && <section class="cp-sec"><h2 id="gear">Gear and links</h2>
     <ul class="cp-prod">{products.map(p => <li><a href={p.url} rel="sponsored nofollow noopener" target="_blank">{p.name}</a>{p.price && <span class="price"> · {p.price}</span>}{p.note && <span class="note">{p.note}</span>}</li>)}</ul>
-    <p class="meta">Some links may be affiliate links, which cost you nothing extra. See the <a href="/affiliate-disclosure">affiliate disclosure</a>.</p></section>}
+    </section>}
+  {affiliate && <p class="cp-aff"><strong>Affiliate disclosure:</strong> some links in this article may be affiliate links. If you buy through them I may earn a small commission at no extra cost to you. See the <a href="/affiliate-disclosure">affiliate disclosure</a>.</p>}
 
   {calcs.length > 0 && <section class="cp-sec"><h2 id="calculators">Related calculators</h2>
     <div class="cp-rel">{calcs.map(c => <a href={c.href}><strong>{c.title}</strong><span>{c.desc}</span></a>)}</div></section>}
@@ -74,11 +86,13 @@ const ld = [
   {related.length > 0 && <section class="cp-sec"><h2 id="related">Related</h2>
     <div class="cp-rel">{related.map(r => <a href={r.href}><strong>{r.title}</strong>{r.summary && <span>{r.summary}</span>}</a>)}</div></section>}
   <slot name="after" />
+  {published && author === 'Jon Larson' && <aside class="cp-author"><strong>About the author</strong><p>Jon Larson wheels and wrenches in Colfax, California, and shares it on the Go Wheel with Jon YouTube channel. <a href="/about">More about Jon</a>.</p></aside>}
 </article>
 </Base>
 
 <style is:global>
 article.cp{max-width:76ch}
+.cp nav.crumbs,.cp nav.toc{display:block;align-items:initial}
 .cp h1{margin:1.2rem 0 .4rem}
 .cp .crumbs{margin-top:1.4rem;font-size:.85rem}
 .cp .crumbs ol{list-style:none;display:flex;flex-wrap:wrap;gap:.2rem .5rem;margin:0;padding:0;color:var(--muted)}
@@ -102,4 +116,23 @@ article.cp{max-width:76ch}
 .cp-rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem}
 .cp-rel a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:.7rem .9rem;color:var(--text);text-decoration:none}
 .cp-rel a:hover{border-color:var(--accent)}.cp-rel strong{display:block;font-size:1.05rem}.cp-rel span{display:block;color:var(--muted);font-size:.88rem;margin-top:.15rem}
+
+.cp .byline+.cp-chips{margin-top:-.4rem}
+.cp-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 .6rem}.cp-chips .tag{margin:0;text-decoration:none}
+.cp-draft{background:#3a2a10;border:1px solid #c98a1f;color:#ffd58a;padding:.6rem .9rem;border-radius:3px;margin:1.2rem 0 0}
+.cp-feat figcaption{color:var(--muted);font-size:.88rem;margin-top:.35rem}
+.toc li.sub{margin-left:1.1rem;list-style:circle}
+.cp-body figure.fig{margin:1.4rem 0}.cp-body figure.fig img{display:block;width:100%}
+.cp-body figure.fig figcaption{color:var(--muted);font-size:.88rem;font-style:normal;margin-top:.35rem}
+.cp-body ol>li,.cp-body ul>li{margin:.35rem 0}
+.cp-body h2,.cp-body h3{scroll-margin-top:1rem}
+.cp-body aside.callout{margin:1.2rem 0;padding:.7rem 1rem;border-left:5px solid var(--accent);background:var(--surface);border-radius:3px}
+.cp-body aside.callout p{margin:.3rem 0}
+.cp-body aside.callout-warning{border-left-color:#e0a21f;background:#2a2211}
+.cp-body aside.callout-danger{border-left-color:#d9534f;background:#2b1514}
+.cp-body aside.callout-safety{border-left-color:#d9534f;background:#2b1514}
+.cp-body aside.callout-tip{border-left-color:#5cb85c;background:#14231a}
+.cp-src{padding-left:1.2rem}.cp-src li{margin:.3rem 0;overflow-wrap:anywhere}
+.cp-aff{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);padding-top:.8rem;margin-top:2rem}
+.cp-author{margin-top:2.2rem;border-top:1px solid var(--line);padding-top:1rem}.cp-author p{margin:.3rem 0;color:var(--muted)}
 </style>

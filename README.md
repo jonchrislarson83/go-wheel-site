@@ -2,8 +2,8 @@
 
 Preview: `npm install` then `npm run dev`.
 
-Add content: drop a Markdown file in `src/content/posts/`. Set `section` to one of: rig-builds, build-a-rig, wrenching, camping-gear, trails, news, blog. Optional `video` is a YouTube video ID.
+Add articles: see CONTENT-PUBLISHING.txt. Each article is a folder under `src/content` with an `index.md` and its photos. Templates are in `content-templates/`.
 
 The Videos page and home page pull from your channel RSS feed at build time.
 
-Deploy: push to GitHub, connect the repo in Cloudflare Pages. Build command `npm run build`, output directory `dist`. Then set `site` in astro.config.mjs to your real address.
+Deploy: push to GitHub. Cloudflare Pages builds with `npm run build` and publishes `dist`.

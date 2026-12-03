@@ -1,0 +1,18 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ArticleGrid from '../../../components/content/ArticleGrid.astro';
+import { getPosts, categoryLabel, breadcrumbLd } from '../../../lib/content';
+import { categories } from '../../../data/taxonomy';
+// Only categories that have at least one article get a page, so there are no empty dead ends.
+export async function getStaticPaths() {
+  const posts = (await getPosts()).filter(p => p.data.type === 'technical-article' || p.data.type === 'installation-guide');
+  return categories.filter(c => posts.some(p => p.data.category === c.id)).map(c => ({ params: { category: c.id }, props: { cat: c, posts: posts.filter(p => p.data.category === c.id) } }));
+}
+const { cat, posts } = Astro.props;
+---
+<Base title={`${cat.label} | Technical articles | Go Wheel with Jon`} description={`${cat.label}: ${cat.blurb}`} extraJsonLd={[breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Technical articles', href: '/technical' }, { name: cat.label }], `/technical/${cat.id}`)]}>
+<p class="meta"><a href="/technical">Technical articles</a> / {cat.label}</p>
+<h2>{cat.label}</h2>
+<p class="lede">{cat.blurb} {posts.length} article{posts.length === 1 ? '' : 's'}.</p>
+<ArticleGrid posts={posts} />
+</Base>

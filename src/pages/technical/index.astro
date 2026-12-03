@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleGrid from '../../components/content/ArticleGrid.astro';
+import { getPosts, categoriesWithCounts, vehiclesWithCounts, tagsWithCounts } from '../../lib/content';
+// Technical articles and wrenching guides. New articles appear here by themselves.
+const posts = (await getPosts()).filter(p => p.data.type === 'technical-article' || p.data.type === 'installation-guide');
+const cats = categoriesWithCounts(posts), vehs = vehiclesWithCounts(posts), tags = tagsWithCounts(posts);
+---
+<Base title="Technical articles | Go Wheel with Jon" description="Technical articles and wrenching guides for Jeeps and off-road rigs: steering, suspension, axles, drivetrain and more.">
+<h2>Technical articles</h2>
+<p class="lede">Wrenching guides and how things work, sorted by system. Use the filters or search to find what you need.</p>
+{posts.length === 0 ? <p class="meta">The first technical articles are on the way. In the meantime, see <a href="/wrenching">Wrenching</a> and <a href="/death-wobble">Death wobble</a>.</p> : <>
+<nav class="tcats" aria-label="Categories">{cats.map(c => <a href={`/technical/${c.id}`}>{c.label} <span>{c.count}</span></a>)}</nav>
+<form class="tfilter" id="tf" onsubmit="return false">
+  <label class="sr" for="tq">Search technical articles</label>
+  <input id="tq" type="search" placeholder="Search technical articles" autocomplete="off">
+  <select id="tcat" aria-label="Category"><option value="">All categories</option>{cats.map(c => <option value={c.id}>{c.label} ({c.count})</option>)}</select>
+  <select id="tveh" aria-label="Vehicle"><option value="">All vehicles</option>{vehs.map(v => <option value={v.id}>{v.label} ({v.count})</option>)}</select>
+  <select id="ttag" aria-label="Tag"><option value="">All tags</option>{tags.map(t => <option value={t.id}>{t.label} ({t.count})</option>)}</select>
+  <select id="tsort" aria-label="Sort"><option value="new">Recently published</option><option value="upd">Recently updated</option><option value="feat">Featured first</option></select>
+  <label class="tfeat"><input type="checkbox" id="tfeat"> Featured only</label>
+</form>
+<p class="meta" id="tcount" aria-live="polite"></p>
+<div id="tlist"><ArticleGrid posts={posts} /></div>
+<p class="meta" id="tnone" hidden>Nothing matches. Clear a filter or try another word.</p>
+<script is:inline>
+(function () {
+  var list = document.querySelector('#tlist .ag'), cards = [].slice.call(list.children), total = cards.length;
+  var q = document.getElementById('tq'), cat = document.getElementById('tcat'), veh = document.getElementById('tveh'), tag = document.getElementById('ttag'), sort = document.getElementById('tsort'), feat = document.getElementById('tfeat');
+  var params = new URLSearchParams(location.search);
+  q.value = params.get('q') || ''; cat.value = params.get('category') || ''; veh.value = params.get('vehicle') || ''; tag.value = params.get('tag') || ''; sort.value = params.get('sort') || 'new'; feat.checked = params.get('featured') === '1';
+  function has(c, attr, v) { return (c.getAttribute(attr) || '').split(' ').indexOf(v) > -1; }
+  function run() {
+    var words = q.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+    var by = sort.value;
+    cards.sort(function (a, b) {
+      if (by === 'feat' && a.dataset.feat !== b.dataset.feat) return b.dataset.feat - a.dataset.feat;
+      var k = by === 'upd' ? 'upd' : 'date';
+      return a.dataset[k] < b.dataset[k] ? 1 : a.dataset[k] > b.dataset[k] ? -1 : 0;
+    }).forEach(function (c) { list.appendChild(c); });
+    cards.forEach(function (c) {
+      var ok = words.every(function (w) { return c.dataset.text.indexOf(w) > -1; })
+        && (!cat.value || c.dataset.cat === cat.value) && (!veh.value || has(c, 'data-veh', veh.value)) && (!tag.value || has(c, 'data-tags', tag.value))
+        && (!feat.checked || c.dataset.feat === '1');
+      c.hidden = !ok; if (ok) shown++;
+    });
+    document.getElementById('tcount').textContent = 'Showing ' + shown + ' of ' + total + ' article' + (total === 1 ? '' : 's');
+    document.getElementById('tnone').hidden = shown > 0;
+  }
+  ['input', 'change'].forEach(function (ev) { document.getElementById('tf').addEventListener(ev, run); });
+  run();
+})();
+</script></>}
+<style>
+.tcats{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.tcats a{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:.35rem .7rem;border-radius:3px;text-decoration:none}
+.tcats a:hover{border-color:var(--accent)}.tcats span{color:var(--accent);font-weight:700;margin-left:.3rem}
+.tfilter{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin:1rem 0 .4rem;align-items:center}
+.tfilter input[type=search],.tfilter select{width:100%;padding:.55rem .6rem;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:3px;font:inherit}
+.tfilter #tq{grid-column:1/-1}
+.tfeat{color:var(--muted);display:flex;align-items:center;gap:.4rem}
+.tfeat input{width:auto;flex:none;margin:0}
+</style>
+</Base>

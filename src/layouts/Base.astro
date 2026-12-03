@@ -1,7 +1,7 @@
 ---
 import { navRow1, navRow2 } from '../data/sections';
 import { social, SITE_URL, SITE_NAME, BUTTONDOWN_USER, CF_ANALYTICS_TOKEN, GSC_VERIFICATION, INDEXABLE, SHOW_BUILD, BUILD_LABEL, SOCIAL_IMAGE } from '../data/site';
-const { title = SITE_NAME, description = 'Jeep builds, wrenching, trail reviews and camping gear from Jon in Colfax, California.', image = SOCIAL_IMAGE, extraJsonLd = [], ogType = 'website', published, modified } = Astro.props;
+const { title = SITE_NAME, description = 'Jeep builds, wrenching, trail reviews and camping gear from Jon in Colfax, California.', image = SOCIAL_IMAGE, extraJsonLd = [], ogType = 'website', published, modified, noindex = false } = Astro.props;
 const path = Astro.url.pathname;
 const active = (h: string) => { const base = h.split('#')[0]; if (h.includes('#')) return false; return base === '/' ? path === '/' : path.startsWith(base); };
 const abs = (p: string) => p.startsWith('http') ? p : SITE_URL + p;
@@ -21,7 +21,7 @@ const jsonld = path === '/' ? [
 <link rel="canonical" href={canonical}>
 <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
 {GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
-{!INDEXABLE && <meta name="robots" content="noindex, nofollow">}
+{(!INDEXABLE || noindex) && <meta name="robots" content="noindex, nofollow">}
 <link rel="sitemap" href="/sitemap.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">

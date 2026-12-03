@@ -1,0 +1,13 @@
+---
+import ContentPage from '../../../components/content/ContentPage.astro';
+import { render } from 'astro:content';
+import { getPosts } from '../../../lib/content';
+import { articleProps } from '../../../lib/article';
+export async function getStaticPaths() {
+  return (await getPosts()).filter(p => p.data.type === 'technical-article').map(post => ({ params: { category: post.data.category!, slug: post.slug }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content, headings } = await render(post.entry);
+const props = await articleProps(post, await getPosts(), headings);
+---
+<ContentPage {...props}><Content /></ContentPage>

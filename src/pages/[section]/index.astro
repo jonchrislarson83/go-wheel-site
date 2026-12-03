@@ -3,10 +3,11 @@ import Base from '../../layouts/Base.astro';
 import { getPosts, postUrl } from '../../lib/content';
 import { sections, type Section } from '../../data/sections';
 // Only sections without a custom page. The others have their own folder in src/pages.
-export function getStaticPaths() { return ['blog','build-a-rig','comparisons'].map(section => ({ params: { section } })); }
+export function getStaticPaths() { return ['build-a-rig','comparisons'].map(section => ({ params: { section } })); }
 const section = Astro.params.section as Section;
 const info = sections[section];
-const posts = (await getPosts()).filter(p => p.data.section === section);
+// Build a rig lists articles tagged build-a-rig. Comparisons lists product comparisons.
+const posts = (await getPosts()).filter(p => section === 'comparisons' ? p.data.type === 'comparison' : p.data.tags.includes(section));
 ---
 <Base title={`${info.title} | Go Wheel with Jon`} description={info.blurb}>
 <h2>{info.title}</h2><p class="lede">{info.blurb}</p>

@@ -1,0 +1,35 @@
+---
+// A grid of article cards. Each card uses the article's cover photo (with its focal point), or a plain branded block when there is none.
+import Pic from '../Pic.astro';
+import { coverPic, categoryLabel, fmtDate, type Post } from '../../lib/content';
+import { contentTypes } from '../../data/taxonomy';
+const { posts, filterable = false } = Astro.props as { posts: Post[]; filterable?: boolean };
+const cards = await Promise.all(posts.map(async p => ({ p, pic: await coverPic(p, 480) })));
+const day = (d: Date) => d.toISOString().slice(0, 10);
+---
+<div class="ag">{cards.map(({ p, pic }) => <a class="ac" href={p.url}
+  data-cat={p.data.category ?? ''} data-veh={p.data.vehicles.join(' ')} data-tags={p.data.tags.join(' ')}
+  data-date={day(p.data.date)} data-upd={day(p.data.updated ?? p.data.date)} data-feat={p.data.featured ? '1' : '0'}
+  data-text={`${p.data.title} ${p.data.description} ${p.data.tags.join(' ')} ${categoryLabel(p.data.category)}`.toLowerCase()}>
+  <div class="am">{pic ? <Pic p={pic} alt="" sizes="(min-width:900px) 320px, 90vw" /> : <div class="afb"><span>{categoryLabel(p.data.category) || contentTypes[p.data.type].label}</span></div>}</div>
+  <div class="ab">
+    <p class="ak">{p.data.draft && <b class="dr">DRAFT</b>}{p.data.featured && <b class="ft">Featured</b>}{categoryLabel(p.data.category) || contentTypes[p.data.type].label}</p>
+    <h3>{p.data.title}</h3>
+    <p>{p.data.description}</p>
+    <p class="meta">{fmtDate(p.data.date)}{p.data.updated && +p.data.updated !== +p.data.date ? ` · updated ${fmtDate(p.data.updated)}` : ''}{!['news-report', 'event'].includes(p.data.type) ? ` · ${p.data.readingTime} min read` : ''}</p>
+  </div>
+</a>)}</div>
+<style is:global>
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
+.ac{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:4px;overflow:hidden;color:var(--text);text-decoration:none}
+.ac:hover{border-color:var(--accent)}
+.ac[hidden]{display:none}
+.ac .am{aspect-ratio:16/9;background:#14181a;overflow:hidden}
+.ac .am img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);display:block}
+.ac .afb{height:100%;display:flex;align-items:center;justify-content:center;padding:1rem;text-align:center;background:linear-gradient(135deg,#1b2124,#10181a);color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.5rem;letter-spacing:.05em;text-transform:uppercase}
+.ac .ab{padding:.8rem .95rem 1rem;display:flex;flex-direction:column;gap:.3rem}
+.ac h3{margin:0;font-size:1.25rem}.ac p{margin:0}.ac .meta{font-size:.82rem}
+.ac .ak{font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.ac .dr,.ac .ft{display:inline-block;margin-right:.5rem;padding:0 .4rem;border-radius:2px;color:#181c1b;background:#e0a21f}
+.ac .ft{background:var(--accent)}
+</style>

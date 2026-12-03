@@ -1,7 +1,7 @@
 ---
 import Thumb from '../../components/Thumb.astro';
 import Base from '../../layouts/Base.astro';
-import { getPosts } from '../../lib/content';
+import { getPosts, vehicleLabel } from '../../lib/content';
 import { getWrenchVideos } from '../../lib/videos';
 const videos = await getWrenchVideos();
 const posts = (await getPosts()).filter(p => p.data.section === 'wrenching');
@@ -12,6 +12,7 @@ const posts = (await getPosts()).filter(p => p.data.section === 'wrenching');
 {videos.length === 0 ? <p class="todo">The wrenching video playlist is not connected yet.</p> :
 <div class="grid">{videos.map(v => <a class="card" href={`https://www.youtube.com/watch?v=${v.id}`}><Thumb id={v.id} /><div><h3>{v.title}</h3></div></a>)}</div>}
 <h2>Write-ups</h2>
+<p class="meta">Looking for something specific? Browse all <a href="/technical">technical articles</a> by system and vehicle.</p>
 {posts.length === 0 ? <p class="meta">No write-ups yet.</p> :
-<div class="grid">{posts.map(p => <a class="card" href={`/wrenching/${p.id}`}><div><h3>{p.data.title}</h3><p class="meta">{p.data.vehicle ?? ''}</p><p>{p.data.summary}</p></div></a>)}</div>}
+<div class="grid">{posts.map(p => <a class="card" href={p.url}><div><h3>{p.data.title}</h3><p class="meta">{p.data.vehicles.map(vehicleLabel).join(', ')}</p><p>{p.data.summary}</p></div></a>)}</div>}
 </Base>
