@@ -1,5 +1,5 @@
 // Add events here. date is YYYY-MM-DD. For multi-day events add end: 'YYYY-MM-DD'. Past events hide themselves.
-export const events: { date: string; end?: string; title: string; note: string; url: string; where?: string; time?: string }[] = [
+export const events: { date: string; end?: string; title: string; note: string; url: string; where?: string; time?: string; details?: string }[] = [
   { date: '2026-12-09', title: 'El Dorado County Rubicon Trail OHMVR grant public meeting', time: '5:30 to 7 p.m.', note: '5:30 to 7 p.m.', url: '' },
   { date: '2026-12-14', title: 'CORVA board meeting', note: '', url: 'https://corva.org/' },
   { date: '2027-01-15', end: '2027-01-17', title: 'Cal4Wheel Winter Fun Festival', where: 'Nevada County Fairgrounds, Grass Valley', note: 'January 15 to 17. Nevada County Fairgrounds, Grass Valley. Runs fill up fast, so register early.', url: 'https://www.cal4wheel.com/winter-fun-festival' },

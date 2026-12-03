@@ -1,10 +1,10 @@
 ---
 import Thumb from '../../components/Thumb.astro';
 import Base from '../../layouts/Base.astro';
-import { getCollection } from 'astro:content';
+import { getPosts } from '../../lib/content';
 import { getWrenchVideos } from '../../lib/videos';
 const videos = await getWrenchVideos();
-const posts = (await getCollection('posts')).filter(p => p.data.section === 'wrenching').sort((a,b) => +b.data.date - +a.data.date);
+const posts = (await getPosts()).filter(p => p.data.section === 'wrenching');
 ---
 <Base title="Wrenching | Go Wheel with Jon" description="Fixes, repairs and upgrades: write-ups and videos.">
 <h2>Wrenching</h2><p class="lede">Fixes, repairs and upgrades: write-ups and videos in one place.</p>

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { events, tbdEvents, watchList } from '../data/events';
+import { eventSlug } from '../lib/content';
 const today = new Date().toISOString().slice(0, 10);
 const list = events.filter(e => (e.end ?? e.date) >= today).sort((a, b) => a.date.localeCompare(b.date)).map((e, i) => ({ ...e, id: `e-${i}` }));
 
@@ -59,6 +60,7 @@ const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map
     <h3>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</h3>
     <p class="meta">{e.end ? `${dayLabel(e.date)} to ${dayLabel(e.end)}` : dayLabel(e.date)}</p>
     {e.note && <p>{e.note}</p>}
+    <p class="meta"><a href={`/events/${eventSlug(e)}`}>Event page</a></p>
   </div></div>)}</div>
 </>)}
 {list.length === 0 && <p class="meta">No upcoming events listed.</p>}

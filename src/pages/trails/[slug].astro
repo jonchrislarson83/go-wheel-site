@@ -1,36 +1,56 @@
 ---
-import Base from '../../layouts/Base.astro';
+import ContentPage from '../../components/content/ContentPage.astro';
+import { render } from 'astro:content';
 import { trails } from '../../data/trails';
+import { getPhoto, getFolder } from '../../lib/photos';
+import { getPosts, relatedPosts, postUrl } from '../../lib/content';
 export function getStaticPaths() { return trails.map(t => ({ params: { slug: t.slug }, props: { t } })); }
 const { t } = Astro.props;
 const fill = (x: string | null) => x ?? null;
+
+// Optional long-form write-up: a post with section: trail-reviews and trail: <this slug>.
+const all = await getPosts();
+const post = all.find(p => p.data.section === 'trail-reviews' && p.data.trail === t.slug);
+const Body = post ? (await render(post)).Content : null;
+const d = post?.data;
+
+// Photos: src/assets/photos/trails/<slug>.jpg is the featured photo. More go in src/assets/photos/trails/<slug>/ for the gallery.
+const featured = await getPhoto('trails', t.slug, 1280);
+const gallery = (await getFolder('trails', 1280, `${t.slug}/`)).map(g => ({ ...g, alt: g.alt ?? `${t.name} trail photo`, caption: undefined as string | undefined }));
+const image = featured ? { ...featured, alt: featured.alt ?? `${t.name} trail` } : null;
+
+const videos = t.videos.map(v => ({ id: v.id, title: `${t.name}: ${v.label}` }));
+const updated = d?.updated ?? (t.updated ? new Date(t.updated + 'T12:00:00Z') : undefined);
+const related = post ? relatedPosts(post, all).map(p => ({ title: p.data.title, href: postUrl(p), summary: p.data.summary })) : [];
 ---
-<Base title={`${t.name} | Trail reviews | Go Wheel with Jon`} description={`${t.name} trail review: ${t.where}.`}>
-<article class="wide" style="max-width:75ch">
-<p class="meta"><a href="/trails">Trail reviews</a></p>
-<h1>{t.name}</h1>
-<p class="meta">{t.where}</p>
-<p><span class="tag">{t.difficulty ?? 'Difficulty: rating coming'}</span><span class="tag warn">{t.status}</span></p>
-{t.note && <p>{t.note}</p>}
-{t.videos.length === 0 ? <div class="ph" style="border-radius:4px">Video coming soon</div> :
-  t.videos.map(v => <><p class="meta" style="margin-bottom:0">{v.label}</p><iframe class="video" style="margin-top:.3rem" loading="lazy" src={`https://www.youtube-nocookie.com/embed/${v.id}`} title={`${t.name}: ${v.label}`} allowfullscreen></iframe></>)}
-<h2>The trail</h2>
-<dl class="facts">
-  <dt>Difficulty (Jon's rating)</dt><dd>{t.difficulty ?? <span class="todo">Coming soon</span>}</dd>
-  <dt>Best season</dt><dd>{fill(t.bestSeason) ?? <span class="todo">Coming soon</span>}</dd>
-  <dt>Length and time</dt><dd>{fill(t.length) ?? <span class="todo">Coming soon</span>}</dd>
-  <dt>Vehicle fit</dt><dd>{fill(t.vehicleFit) ?? <span class="todo">Coming soon</span>}</dd>
-  <dt>Obstacles</dt><dd>{fill(t.obstacles) ?? <span class="todo">Coming soon</span>}</dd>
-  <dt>Camping nearby</dt><dd>{fill(t.camping) ?? <span class="todo">Coming soon</span>}</dd>
-  <dt>Last updated</dt><dd>{t.updated ?? <span class="todo">Not yet</span>}</dd>
-</dl>
-<div class="box"><h3>Before you go</h3>
-<ul>
-  <li>Land manager: {t.manager ? <a href={t.manager.url}>{t.manager.name}</a> : <span>check which forest or agency manages the route, then see <a href="/resources">Resources</a></span>}</li>
-  <li>Get the current MVUM for the area and confirm the route is open to your vehicle.</li>
-  <li>Call the national forest office for current fire restrictions and closures. Contact info is on <a href="/resources#forests">Resources</a>, along with <a href="/resources">CAL FIRE and InciWeb</a>.</li>
-  <li>Call or check the ranger district for current conditions. Phone numbers are on <a href="/resources">Resources</a>.</li>
-  <li>Off-roading is dangerous. Conditions change, so wheel at your own risk.</li>
-</ul></div>
-</article>
-</Base>
+<ContentPage title={t.name} description={d?.summary ?? `${t.name} trail review: ${t.where}.`} path={`/trails/${t.slug}`}
+  crumbs={[{ name: 'Home', href: '/' }, { name: 'Trail reviews', href: '/trails' }]}
+  published={d?.date} updated={updated} author={d ? d.author : null} ldType="Article"
+  image={image} gallery={gallery} videos={videos} specs={d?.specs ?? []} comparison={d?.comparison}
+  products={d?.products ?? []} calculators={d?.calculators ?? []} related={related}>
+  <Fragment slot="top">
+    <p class="meta">{t.where}</p>
+    <p><span class="tag">{t.difficulty ?? 'Difficulty: rating coming'}</span><span class="tag warn">{t.status}</span></p>
+    {t.note && <p>{t.note}</p>}
+    {t.videos.length === 0 && <div class="ph" style="border-radius:4px">Video coming soon</div>}
+  </Fragment>
+  {Body && <Body />}
+  <h2>The trail</h2>
+  <dl class="facts">
+    <dt>Difficulty (Jon's rating)</dt><dd>{t.difficulty ?? <span class="todo">Coming soon</span>}</dd>
+    <dt>Best season</dt><dd>{fill(t.bestSeason) ?? <span class="todo">Coming soon</span>}</dd>
+    <dt>Length and time</dt><dd>{fill(t.length) ?? <span class="todo">Coming soon</span>}</dd>
+    <dt>Vehicle fit</dt><dd>{fill(t.vehicleFit) ?? <span class="todo">Coming soon</span>}</dd>
+    <dt>Obstacles</dt><dd>{fill(t.obstacles) ?? <span class="todo">Coming soon</span>}</dd>
+    <dt>Camping nearby</dt><dd>{fill(t.camping) ?? <span class="todo">Coming soon</span>}</dd>
+    <dt>Last updated</dt><dd>{t.updated ?? <span class="todo">Not yet</span>}</dd>
+  </dl>
+  <div class="box"><h3>Before you go</h3>
+  <ul>
+    <li>Land manager: {t.manager ? <a href={t.manager.url}>{t.manager.name}</a> : <span>check which forest or agency manages the route, then see <a href="/resources">Resources</a></span>}</li>
+    <li>Get the current MVUM for the area and confirm the route is open to your vehicle.</li>
+    <li>Call the national forest office for current fire restrictions and closures. Contact info is on <a href="/resources#forests">Resources</a>, along with <a href="/resources">CAL FIRE and InciWeb</a>.</li>
+    <li>Call or check the ranger district for current conditions. Phone numbers are on <a href="/resources">Resources</a>.</li>
+    <li>Off-roading is dangerous. Conditions change, so wheel at your own risk.</li>
+  </ul></div>
+</ContentPage>

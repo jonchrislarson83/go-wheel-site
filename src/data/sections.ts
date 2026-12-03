@@ -29,6 +29,7 @@ export const sections = {
   'camping-gear': { title: 'Camping gear', blurb: 'Trip gear logs and gear that works.' },
   'death-wobble': { title: 'Death wobble', blurb: 'Diagnosing and fixing death wobble.' },
   news: { title: 'Weekly offroad news', blurb: 'A weekly roundup of trail news, public land access and off-road YouTube.' },
+  comparisons: { title: 'Product comparisons', blurb: 'Side-by-side comparisons of off-road and camping gear.' },
   blog: { title: 'Blog', blurb: 'Notes from the trail and the garage.' },
 } as const;
 export type Section = keyof typeof sections;

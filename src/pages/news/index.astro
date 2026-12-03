@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getCollection } from 'astro:content';
-const posts = (await getCollection('posts')).filter(p => p.data.section === 'news').sort((a,b) => +b.data.date - +a.data.date);
+import { getPosts } from '../../lib/content';
+const posts = (await getPosts()).filter(p => p.data.section === 'news');
 ---
 <Base title="Weekly offroad news | Go Wheel with Jon" description="A weekly roundup of California trail news, public land access, OHV advocacy and off-road YouTube.">
 <h2>Weekly offroad news</h2><p class="lede">A weekly roundup of trail news, public land access, OHV advocacy, events and what's new on off-road YouTube. Newest first.</p>

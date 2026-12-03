@@ -1,0 +1,6 @@
+Events live in src/data/events.ts, one line each. Copy a line, change it, keep the commas.
+Each event gets its own page automatically, and past events hide themselves from the lists.
+
+  { date: '2027-03-06', end: '2027-03-07', title: 'EVENT NAME', where: 'City or venue', time: '9 a.m.', note: 'One or two sentences.', url: 'https://official-event-page.example', details: 'Optional longer text for the event page.' },
+
+date and end are YYYY-MM-DD. end, where, time, url and details are optional.

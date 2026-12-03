@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Thumb from '../components/Thumb.astro';
 import Pic from '../components/Pic.astro';
 import { getPhoto, getFolder } from '../lib/photos';
-import { getCollection } from 'astro:content';
+import { getPosts, postUrl } from '../lib/content';
 import { getVideos, CHANNEL_URL } from '../lib/videos';
 import { trails } from '../data/trails';
 import { jonsRigs } from '../data/rigs';
@@ -26,15 +26,17 @@ const trailPics = Object.fromEntries(await Promise.all(featuredTrails.map(async 
 const gearPicsAuto = Object.fromEntries(await Promise.all(gearBoxes.map(async g => [g.id, await getPhoto('gear', g.id, 800)])));
 const stewardPic = (await getFolder('stewardship', 1280))[0] ?? null;
 const aboutPic = (await getFolder('about', 1280))[0] ?? null;
-const all = await getCollection('posts');
+const all = await getPosts();
 const newsAll = all.filter(p => p.data.section === 'news').sort((a, b) => +b.data.date - +a.data.date);
 const news = newsAll[0];
 const olderNews = newsAll.slice(1, 4);
 const slug = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '').replace(/\s/g, '-');
 const highlights = news ? [...news.body.matchAll(/^## (.+)$/gm)].map(m => ({ text: m[1], id: slug(m[1]) })).slice(0, 5) : [];
 const dateInTitle = news ? news.data.title.includes(fmt(news.data.date)) : false;
-const techPosts = all.filter(p => ['wrenching', 'death-wobble', 'build-a-rig'].includes(p.data.section)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 8);
-const posts = all.filter(p => !['news', 'wrenching', 'death-wobble', 'build-a-rig'].includes(p.data.section)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
+// New posts show up here and in "From the Garage" by themselves. featured: true in a post's front matter puts it first.
+const techPosts = all.filter(p => ['wrenching', 'death-wobble', 'build-a-rig'].includes(p.data.section)).sort((a, b) => (+b.data.featured - +a.data.featured) || (+b.data.date - +a.data.date)).slice(0, 8);
+const buildHref = (key?: string) => { const b = key ? all.find(p => p.data.section === 'rig-builds' && p.data.rig === key) : undefined; return b ? postUrl(b) : undefined; };
+const posts = all.filter(p => !['news', 'wrenching', 'death-wobble', 'build-a-rig', 'trail-reviews'].includes(p.data.section)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
 
 const today = new Date().toISOString().slice(0, 10);
 const upcoming = events.filter(e => (e.end ?? e.date) >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
@@ -66,7 +68,7 @@ const shortName = (n: string) => n.replace(/ \(.*\)/, '').replace('California Of
 const techList = [
   { title: 'Death wobble diagnosis checklist', href: '/death-wobble#checklist' },
   ...featuredArticles.map(a => ({ title: a.title, href: a.href })),
-  ...techPosts.map(p => ({ title: p.data.title, href: `/${p.data.section}/${p.id}` })),
+  ...techPosts.map(p => ({ title: p.data.title, href: postUrl(p) })),
 ].slice(0, 8);
 ---
 <Base title="Go Wheel with Jon | Jeep builds, trail reviews, offroad calculators and camping gear" description={`Real-world Jeep builds, trail reviews, technical advice, offroad calculators and camping gear from Jon in Colfax, California, backed by over ${YEARS} years of off-road experience.`}>
@@ -77,7 +79,7 @@ const techList = [
     <div class="row hbtn"><a class="btn" href="/trails/newbie-plan">Explore Offroad University</a><a class="btn ghost" href="/map">Find Your Next Trail</a><a class="btn ghost" href={CHANNEL_URL}>Watch on YouTube</a></div>
   </div>
   <div class="hshow" aria-roledescription="carousel" aria-label="Photos of Jon's rigs">
-    <div class="slides" id="slides">{heroList.map((s, i) => <Pic p={s.p} alt={s.alt} pos={s.pos ?? '50% 50%'} eager={true} high={i === 0} sizes="(min-width:850px) 60vw, 100vw" />)}</div>
+    <div class="slides"><div class="track" id="slides">{heroList.map((s, i) => <Pic p={s.p} alt={s.alt} pos={s.pos ?? '50% 50%'} eager={true} high={i === 0} sizes="(min-width:850px) 60vw, 100vw" />)}</div></div>
     {heroList.length > 1 && <><button class="nav prev" type="button" aria-label="Previous photo">&#8249;</button><button class="nav next" type="button" aria-label="Next photo">&#8250;</button>
     <div class="dots" id="dots">{heroList.map((_, i) => <button type="button" aria-label={`Photo ${i + 1}`} data-i={i} class={i === 0 ? 'on' : ''}></button>)}</div></>}
   </div>
@@ -93,7 +95,7 @@ const techList = [
     <div class="calcgrid">{calcs.map(([h, t, d, ic]) => <a class="tile" href={h}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[ic]} /><h3>{t}</h3></a>)}</div>
     <p class="more"><a href="/tools">View All Calculators &rarr;</a></p></section>
   <section class="panel"><h2>My Rig Builds</h2>
-    <div class="rigs2">{jonsRigs.map(r => <a class="rigmini" href={r.href ?? '/rig-builds'}>
+    <div class="rigs2">{jonsRigs.map(r => <a class="rigmini" href={buildHref(r.key) ?? r.href ?? '/rig-builds'}>
       <div class="media" style={`--pos:${r.pos ?? '50% 50%'}`}>{rigPics[r.name] ? <Pic p={rigPics[r.name]} alt={r.name} sizes="(min-width:1000px) 15vw, 45vw" /> : r.photo ? <img src={r.photo} alt={r.name} loading="lazy" width="320" height="200" /> : <div class="iconbox"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.rig} /></div>}</div>
       <div class="rt"><h3>{r.name}</h3><p>{r.short ?? r.what}</p></div></a>)}</div>
     <p class="more"><a href="/rig-builds">See all rig builds &rarr;</a></p></section>
@@ -134,15 +136,15 @@ const techList = [
 </div>
 
 {posts.length > 0 && <section class="panel" style="margin-top:1rem"><h2>From the Garage</h2>
-<div class="g3">{posts.map(p => <a class="pc" href={`/${p.data.section}/${p.id}`}><div class="body"><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></section>}
+<div class="g3">{posts.map(p => <a class="pc" href={postUrl(p)}><div class="body"><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></section>}
 
 <div class="cols d">
-  <section class="panel side">{stewardPic ? <Pic p={stewardPic} alt="Trail maintenance volunteers" sizes="(min-width:1000px) 17vw, 100vw" /> : stewardPhoto && <img class="sphoto" src={stewardPhoto} alt="Trail maintenance volunteers" loading="lazy" />}
+  <section class="panel side">{(stewardPic || stewardPhoto) && <figure class="sfig land">{stewardPic ? <Pic p={stewardPic} alt="Trail maintenance volunteers" sizes="(min-width:1000px) 20vw, 100vw" /> : <img src={stewardPhoto} alt="Trail maintenance volunteers" loading="lazy" />}</figure>}
     <div class="sbody"><h2>Trail Stewardship &amp; Responsible Access</h2>
     <p>Trails stay open when people take care of them. Stay on the route, pack out your trash, check closures before you go, and show up for work parties when you can.</p>
     <ul class="chips">{stewardLinks.map(o => <li><a href={o.url}>{shortName(o.name)}</a></li>)}</ul>
     <p class="push"><a class="btn ghost" href="/resources">Get Involved &rarr;</a></p></div></section>
-  <section class="panel side">{aboutPic ? <Pic p={aboutPic} alt="Jon on the trail" sizes="(min-width:1000px) 17vw, 100vw" /> : aboutPhoto && <img class="sphoto" src={aboutPhoto} alt="Jon on the trail" loading="lazy" />}
+  <section class="panel side">{(aboutPic || aboutPhoto) && <figure class="sfig sq">{aboutPic ? <Pic p={aboutPic} alt="Jon on the trail" sizes="(min-width:1000px) 17vw, 100vw" /> : <img src={aboutPhoto} alt="Jon on the trail" loading="lazy" />}</figure>}
     <div class="sbody"><h2>About Go Wheel with Jon</h2>
     <p>I've spent over {YEARS} years wheeling, camping, building and repairing off-road vehicles. Based in Colfax, California, I share real-world experience, practical technical advice and a passion for keeping our trails open.</p>
     <div class="facts">{aboutFacts.map(f => <div><strong>{f.big}</strong><span>{f.small}</span></div>)}</div>
@@ -150,18 +152,19 @@ const techList = [
 </div>
 
 <style is:global>
-main{max-width:1480px}
+main{max-width:1600px}
 h2.sec,.panel h2{font-size:1.7rem;margin:0 0 .7rem}
 h2.sec{margin:1.6rem 0 .7rem}
 .hero2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1rem;align-items:center;padding:1.2rem 0 0;position:relative}
 .hero2 h1{font-size:clamp(3.4rem,8vw,6rem);margin:0 0 .7rem;line-height:.95}
 .hero2 p{color:#e0dccd;font-size:1.1rem;max-width:44ch;margin:.3rem 0 1rem}
 .hbtn{flex-wrap:wrap;gap:.6rem;margin:.6rem 0 0}
-@media(min-width:1150px){.hbtn{flex-wrap:nowrap}.hbtn .btn{padding:.65rem 1rem;white-space:nowrap;font-size:.95rem}}
+.htext{position:relative;z-index:2;min-width:0}.hshow{z-index:1}
+.hbtn .btn{padding:.6rem .95rem;font-size:.95rem;white-space:nowrap}
 .hshow{position:relative;overflow:hidden;border-radius:2px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%);mask-image:linear-gradient(to right,transparent 0,#000 7%)}
-.slides{will-change:scroll-position;transform:translateZ(0);display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.slides::-webkit-scrollbar{display:none}
-.slides img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:16/10;max-height:540px;object-fit:cover;object-position:var(--pos,50% 50%);scroll-snap-align:start;display:block}
+.slides{overflow:hidden;touch-action:pan-y}
+.track{display:flex;transition:transform .45s ease;will-change:transform}
+.slides img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:16/10;max-height:540px;object-fit:cover;object-position:var(--pos,50% 50%);display:block}
 .hshow .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(24,28,27,.6);color:var(--text);border:1px solid var(--line);width:2.4rem;height:3.2rem;font-size:2rem;line-height:1;cursor:pointer;padding:0}
 .hshow .nav:hover{background:var(--accent);color:#181c1b}
 .hshow .prev{left:.4rem}.hshow .next{right:.4rem}
@@ -169,7 +172,7 @@ h2.sec{margin:1.6rem 0 .7rem}
 .dots button{width:.7rem;height:.7rem;border-radius:50%;border:1px solid var(--text);background:transparent;padding:0;cursor:pointer}
 .dots button.on{background:var(--accent);border-color:var(--accent)}
 @media(max-width:850px){.hero2{grid-template-columns:1fr}.hshow{-webkit-mask-image:none;mask-image:none}.slides img{height:260px;aspect-ratio:auto;max-height:none}}
-@media(prefers-reduced-motion:reduce){.slides{scroll-behavior:auto}.wc,.tile,.trow,.rigmini,.vcard,.gtile{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.track{transition:none}.wc,.tile,.trow,.rigmini,.vcard,.gtile{transition:none!important}}
 svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#1c2220}
 .media.m43{aspect-ratio:4/3}
@@ -187,8 +190,8 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 .wc>img,.wc>.iconbox{position:absolute;inset:0}
 .wc .iconbox{align-items:flex-start;padding-top:.9rem}
 .wc .iconbox svg{margin:0}
-.wc .ov{position:absolute;left:0;right:0;bottom:0;padding:1.6rem .7rem .55rem;background:linear-gradient(transparent,rgba(12,15,14,.94) 55%)}
-.wc h3{font-size:1.2rem;margin:0}.wc p{margin:.1rem 1.2rem 0 0;color:#dcdfd3;font-size:.85rem;line-height:1.3}
+.wc .ov{position:absolute;left:0;right:0;bottom:0;padding:2.4rem .7rem .55rem;background:linear-gradient(to bottom,rgba(8,10,9,0),rgba(8,10,9,.86) 38%,rgba(8,10,9,.97) 70%)}
+.wc h3{font-size:1.25rem;margin:0;color:#fff;text-shadow:0 1px 4px #000}.wc p{margin:.1rem 1.2rem 0 0;color:#f1f2ea;font-size:.88rem;line-height:1.3;text-shadow:0 1px 3px #000}
 .wc .arr{position:absolute;right:.6rem;bottom:.5rem}
 @media(max-width:1100px){.g6{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){.g6{grid-template-columns:repeat(2,1fr)}}
@@ -200,7 +203,7 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 .cols>*{min-width:0}
 .cols.a,.cols.b{grid-template-columns:5fr 6fr}
 .cols.c{grid-template-columns:6fr 5fr;align-items:start}
-.cols.d{grid-template-columns:1fr 1fr}
+.cols.d{grid-template-columns:1fr 1fr;align-items:start}
 .rcol{display:flex;flex-direction:column;gap:1rem}
 @media(max-width:1000px){.cols.a,.cols.b,.cols.c,.cols.d{grid-template-columns:1fr}}
 .more{margin:.8rem 0 0;font-size:.9rem}.more a:not(.btn){font-weight:600}
@@ -214,10 +217,10 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 @media(max-width:560px){.calcgrid{grid-template-columns:repeat(2,1fr)}}
 /* rig builds */
 .rigs2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
-.rigmini{display:flex;gap:.8rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:.5rem;color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
+.rigmini{display:flex;gap:.8rem;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:.5rem;color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
 .rigmini:hover{border-color:var(--accent);color:var(--text);transform:translateY(-2px)}
 .rigmini .media{flex:0 0 50%;aspect-ratio:16/10}
-.rigmini h3{font-size:1.25rem;margin:0 0 .2rem}.rigmini p{margin:0;font-size:.92rem;color:#d3d6cb;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rigmini h3{font-size:1.25rem;margin:0 0 .2rem}.rigmini p{margin:0;font-size:.92rem;color:#d3d6cb;line-height:1.35}
 @media(max-width:560px){.rigs2{grid-template-columns:1fr}}
 /* trail list */
 .trl{display:flex;flex-direction:column;gap:.55rem}
@@ -262,8 +265,11 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 .pc{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:3px;color:var(--text);text-decoration:none}
 .pc .body{padding:.7rem .9rem}.pc h3{font-size:1.2rem;margin:0 0 .2rem}.pc p{margin:0;font-size:.9rem;color:#d3d6cb}
 /* stewardship and about */
-.side{display:flex;gap:1rem;align-items:stretch}
-.side>img{flex:0 0 34%;width:34%;object-fit:cover;object-position:var(--pos,50% 50%);border-radius:3px;min-height:12rem}
+.side{display:flex;gap:1.1rem;align-items:flex-start}
+.sfig{flex:0 0 36%;margin:0;overflow:hidden;border-radius:3px;background:#1c2220}
+.sfig.land{aspect-ratio:3/2}
+.sfig.sq{flex-basis:30%;aspect-ratio:1/1}
+.sfig img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);display:block}
 .side .sbody{flex:1;display:flex;flex-direction:column;min-width:0}
 .side p{margin:.2rem 0 .6rem;font-size:.95rem}
 .side .push{margin-top:auto;margin-bottom:0}
@@ -272,36 +278,27 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 .chips a:hover{border-color:var(--accent)}
 .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin:.2rem 0 .8rem}
 .facts strong{display:block;font:700 1.9rem/1 'Barlow Condensed',sans-serif;color:var(--accent)}.facts span{color:#c2c6ba;font-size:.8rem;line-height:1.25;display:block;margin-top:.15rem}
-@media(max-width:600px){.facts{grid-template-columns:repeat(2,1fr)}.side{flex-direction:column}.side>img{width:100%;flex:none;min-height:0;aspect-ratio:16/9}}
+@media(max-width:600px){.facts{grid-template-columns:repeat(2,1fr)}.side{flex-direction:column}.sfig,.sfig.sq{flex:none;width:100%}.sfig.sq{aspect-ratio:4/3}}
 @media print{.hshow .nav,.dots{display:none}}
 </style>
 <script is:inline>
 (function () {
-  var s = document.getElementById('slides'); if (!s) return;
-  var dots = document.querySelectorAll('#dots button');
-  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var busy = false;
-  // Own animation instead of native smooth scrolling, which can stall halfway in Safari with scroll-snap.
-  function to(i) {
-    var n = dots.length || s.children.length; i = (i + n) % n;
-    var x = i * s.clientWidth, from = s.scrollLeft, d = x - from, t0 = null, dur = 450;
-    if (still || Math.abs(d) < 2) { s.scrollLeft = x; return; }
-    busy = true; s.style.scrollSnapType = 'none';
-    function step(t) {
-      if (t0 === null) t0 = t;
-      var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3);
-      s.scrollLeft = from + d * k;
-      if (k < 1) requestAnimationFrame(step); else { s.scrollLeft = x; s.style.scrollSnapType = ''; busy = false; }
-    }
-    requestAnimationFrame(step);
+  var tr = document.getElementById('slides'); if (!tr) return;
+  var dots = document.querySelectorAll('#dots button'), n = tr.children.length, i = 0;
+  function show(k) {
+    i = (k + n) % n; tr.style.transform = 'translateX(' + (-i * 100) + '%)';
+    dots.forEach(function (b, j) { b.className = j === i ? 'on' : ''; });
   }
-  function cur() { return Math.round(s.scrollLeft / s.clientWidth); }
-  function mark() { var i = cur(); dots.forEach(function (b, j) { b.className = j === i ? 'on' : ''; }); }
-  var p = document.querySelector('.hshow .prev'), n = document.querySelector('.hshow .next');
-  if (p) p.addEventListener('click', function () { if (!busy) to(cur() - 1); });
-  if (n) n.addEventListener('click', function () { if (!busy) to(cur() + 1); });
-  dots.forEach(function (b) { b.addEventListener('click', function () { if (!busy) to(+b.dataset.i); }); });
-  s.addEventListener('scroll', mark, { passive: true });
+  var p = document.querySelector('.hshow .prev'), nx = document.querySelector('.hshow .next');
+  if (p) p.addEventListener('click', function () { show(i - 1); });
+  if (nx) nx.addEventListener('click', function () { show(i + 1); });
+  dots.forEach(function (b) { b.addEventListener('click', function () { show(+b.dataset.i); }); });
+  var x0 = null;
+  tr.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  tr.addEventListener('touchend', function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 })();
 </script>
 </Base>

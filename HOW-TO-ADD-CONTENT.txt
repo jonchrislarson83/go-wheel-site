@@ -1,0 +1,40 @@
+HOW TO ADD CONTENT (no homepage changes needed)
+
+THE BASIC STEPS FOR A POST
+1. Open the TEMPLATES folder and copy the template that matches what you are writing.
+2. Put the copy in src/content/posts/ and rename it, for example 2026-12-20-xj-track-bar.md. The file name becomes the web address.
+3. Fill in the top part (between the --- lines) and write the article under it.
+4. Change draft: true to draft: false. Drafts are hidden everywhere.
+5. Photos: make a folder named exactly like the file, without .md, inside src/assets/photos/articles/ and put the pictures in it. The first one listed under photos: is the featured photo. Any extra pictures in the folder show in the photo gallery.
+6. Upload to GitHub. The site rebuilds by itself.
+
+WHICH TEMPLATE
+1  Technical article or wrenching guide   section: wrenching, death-wobble, build-a-rig or blog
+2  Vehicle build                          section: rig-builds, rig: <key from src/data/rigs.ts>
+3  Trail review write-up                  section: trail-reviews, trail: <slug from src/data/trails.ts>
+4  Camping gear review                    section: camping-gear, kind: review
+5  Product comparison                     section: comparisons
+6  Weekly news report                     section: news
+7  Event                                  one line in src/data/events.ts (see the event template)
+
+WHAT SHOWS UP AUTOMATICALLY
+- Wrenching, death wobble and build-a-rig posts appear in "Featured Technical Articles" on the home page. featured: true puts one first.
+- Rig builds, camping gear, comparisons and blog posts appear in "From the Garage" on the home page and on their own section pages.
+- Weekly news posts appear in the Weekly Offroad News band. The newest one is the featured report.
+- A vehicle build with rig: <key> becomes the link on that rig's cards (home page and Rig builds page).
+- A trail review write-up shows on that trail's page.
+- Gear reviews appear at the top of the Camping gear page. Comparisons are listed at /comparisons.
+- Events show on the calendar and the home page, and each has its own page.
+- Search and the sitemap pick up every published post.
+
+WHAT EACH PAGE CAN HAVE (all optional)
+Featured photo and photo gallery, YouTube videos, spec tables, comparison tables, plain Markdown tables in the text, related calculators, related posts, product and affiliate links (marked as sponsored automatically, with the disclosure line), published and last-updated dates, author, search and social descriptions, structured data for Google, and breadcrumb links.
+
+RELATED CALCULATOR IDS
+gear, rpm, tire, speedo, crawl, offset, power, solar, heater, water, fuel, payload, wobble
+
+RULES
+- Only write what you actually tested, measured or experienced. Do not guess at specs or results.
+- Ask the people in a photo before posting it.
+- Tables in the text: use | between columns, with a line of --- under the heading row.
+- Use updated: YYYY-MM-DD when you change a post later so readers see it was refreshed.

@@ -1,26 +1,42 @@
 ---
+import ContentPage from '../../components/content/ContentPage.astro';
 import Thumb from '../../components/Thumb.astro';
-import Base from '../../layouts/Base.astro';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import { getVideos } from '../../lib/videos';
+import { getFolder, getPhoto } from '../../lib/photos';
+import { getPosts, hasOwnPage, postUrl, relatedPosts, sectionInfo } from '../../lib/content';
 export async function getStaticPaths() {
-  return (await getCollection('posts')).map(post => ({ params: { section: post.data.section, slug: post.id }, props: { post } }));
+  return (await getPosts()).filter(hasOwnPage).map(post => ({ params: { section: post.data.section, slug: post.id }, props: { post } }));
 }
 const { post } = Astro.props;
+const d = post.data;
 const { Content, headings } = await render(post);
-const isNews = post.data.section === 'news';
-const toc = headings.filter(h => h.depth === 2);
-import { SITE_URL, SITE_NAME } from '../../data/site';
-const articleLd = { '@context': 'https://schema.org', '@type': 'Article', headline: post.data.title, description: post.data.summary, datePublished: post.data.date.toISOString(), author: { '@type': 'Person', name: 'Jon Larson' }, publisher: { '@type': 'Organization', name: SITE_NAME }, mainEntityOfPage: `${SITE_URL}/${post.data.section}/${post.id}` };
-const videos = isNews ? (await getVideos()).slice(0, 4) : [];
+const info = sectionInfo[d.section];
+const isNews = d.section === 'news';
+const toc = isNews ? headings.filter(h => h.depth === 2).map(h => ({ text: h.text, slug: h.slug })) : [];
+
+// Photos: src/assets/photos/articles/<post id>/ . Listed photos keep their order and alt text, the rest follow.
+const found = await getFolder('articles', 1280, `${post.id}/`);
+const base = (f: string) => f.replace(/\.[A-Za-z]+$/, '').toLowerCase();
+const listed = d.photos.map(ph => { const f = found.find(x => (x.name ?? '').toLowerCase() === base(ph.file)); return f ? { ...f, alt: ph.alt, caption: ph.caption } : null; }).filter(Boolean) as any[];
+const unlisted = found.filter(f => !d.photos.some(ph => base(ph.file) === (f.name ?? '').toLowerCase())).map(f => ({ ...f, alt: f.alt ?? d.title }));
+const pics = [...listed, ...unlisted];
+let image = pics[0] ?? null;
+// Vehicle builds fall back to the rig's own photo.
+if (!image && d.rig) { const rp = await getPhoto('rigs', d.rig, 1280); if (rp) image = { ...rp, alt: rp.alt ?? d.title }; }
+const gallery = pics.slice(1);
+
+const videos = [...(d.video ? [{ id: d.video }] : []), ...d.videos];
+const channelVideos = isNews ? (await getVideos()).slice(0, 4) : [];
+const all = await getPosts();
+const related = relatedPosts(post, all).map(p => ({ title: p.data.title, href: postUrl(p), summary: p.data.summary }));
+const specsTitle = d.specsTitle ?? (d.section === 'rig-builds' ? 'Build specs' : 'Specifications');
 ---
-<Base title={`${post.data.title} | Go Wheel with Jon`} description={post.data.summary} extraJsonLd={[articleLd]}>
-<article>
-<h1>{post.data.title}</h1>
-<p class="meta">{post.data.date.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p>
-{post.data.video && <iframe class="video" loading="lazy" src={`https://www.youtube-nocookie.com/embed/${post.data.video}`} title={post.data.title} allowfullscreen></iframe>}
-{isNews && toc.length > 0 && <nav class="toc" aria-label="In this report"><strong>In this report</strong><ol>{toc.map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>}
-<Content />
-</article>
-{videos.length > 0 && <><h2>From my channel</h2><div class="grid">{videos.map(v => <a class="card" href={`https://www.youtube.com/watch?v=${v.id}`}><Thumb id={v.id} /><div><h3>{v.title}</h3></div></a>)}</div></>}
-</Base>
+<ContentPage title={d.title} description={d.summary} path={`/${d.section}/${post.id}`}
+  crumbs={[{ name: 'Home', href: '/' }, { name: info.label, href: info.href }]}
+  published={d.date} updated={d.updated} author={d.author} ldType={info.ld}
+  image={image} gallery={gallery} videos={videos} specs={d.specs} specsTitle={specsTitle} comparison={d.comparison}
+  products={d.products} calculators={d.calculators} related={related} toc={toc} tocTitle="In this report">
+  <Content />
+  <Fragment slot="after">{channelVideos.length > 0 && <section class="cp-sec"><h2>From my channel</h2><div class="grid">{channelVideos.map(v => <a class="card" href={`https://www.youtube.com/watch?v=${v.id}`}><Thumb id={v.id} /><div><h3>{v.title}</h3></div></a>)}</div></section>}</Fragment>
+</ContentPage>

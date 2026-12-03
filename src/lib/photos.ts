@@ -6,7 +6,7 @@ import { photoInfo } from '../data/photo-info';
 // then converted to WebP in several sizes at build time (no manual resizing).
 const files = import.meta.glob<ImageMetadata>('/src/assets/photos/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true, import: 'default' });
 
-export type Pic = { src: string; srcset?: string; width?: number; height?: number; alt?: string; pos?: string };
+export type Pic = { src: string; srcset?: string; width?: number; height?: number; alt?: string; pos?: string; name?: string };
 const SIZES = [480, 800, 1280, 1920];
 
 async function make(meta: ImageMetadata, key: string, maxW: number): Promise<Pic> {
@@ -23,10 +23,10 @@ async function make(meta: ImageMetadata, key: string, maxW: number): Promise<Pic
     alt: info.alt, pos: info.pos,
   };
 }
-function entries(folder: string) {
+function entries(folder: string, prefix = '') {
   return Object.entries(files)
     .map(([path, meta]) => { const m = path.match(/\/photos\/([^/]+)\/(.+)\.[A-Za-z]+$/); return m ? { folder: m[1], name: m[2], meta } : null; })
-    .filter((e): e is { folder: string; name: string; meta: ImageMetadata } => !!e && e.folder === folder)
+    .filter((e): e is { folder: string; name: string; meta: ImageMetadata } => !!e && e.folder === folder && (!prefix || e.name.startsWith(prefix)))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 }
 /** One photo by folder and file name (no extension), or null if it has not been added yet. */
@@ -34,7 +34,7 @@ export async function getPhoto(folder: string, name: string, maxW = 1280): Promi
   const e = entries(folder).find(x => x.name.toLowerCase() === name.toLowerCase());
   return e ? make(e.meta, `${folder}/${e.name}`, maxW) : null;
 }
-/** Every photo in a folder, in file name order. */
-export async function getFolder(folder: string, maxW = 1920): Promise<Pic[]> {
-  return Promise.all(entries(folder).map(e => make(e.meta, `${folder}/${e.name}`, maxW)));
+/** Every photo in a folder, in file name order. With a prefix such as 'my-post/', only that sub-folder, and name is the file name without the prefix. */
+export async function getFolder(folder: string, maxW = 1920, prefix = ''): Promise<Pic[]> {
+  return Promise.all(entries(folder, prefix).map(async e => ({ ...(await make(e.meta, `${folder}/${e.name}`, maxW)), name: e.name.slice(prefix.length) })));
 }

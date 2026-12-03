@@ -1,18 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getCollection } from 'astro:content';
+import { getPosts } from '../../lib/content';
 import { jonsRigs, friendsRigs } from '../../data/rigs';
 import { getPhoto } from '../../lib/photos';
 import Pic from '../../components/Pic.astro';
 const pics = Object.fromEntries(await Promise.all([...jonsRigs, ...friendsRigs].map(async r => [r.name, (r.key && await getPhoto('rigs', r.key, 800)) || null])));
-const posts = (await getCollection('posts')).filter(p => p.data.section === 'rig-builds').sort((a,b) => +b.data.date - +a.data.date);
+const posts = (await getPosts()).filter(p => p.data.section === 'rig-builds');
+// A rig card links to its build write-up automatically when a post has rig: <key> in its front matter.
+const buildOf = (key?: string) => key ? posts.find(p => p.data.rig === key) : undefined;
 ---
 <Base title="Rig builds | Go Wheel with Jon" description="Jon's rigs and friends' rigs: XJ, Wagoneer, JLUR, Raptor, TJs and more.">
 <h2>Rig builds</h2><p class="lede">The rigs in the stable, and some friends' rigs too.</p>
 <h2>Jon's rigs</h2>
-<div class="grid">{jonsRigs.map(r => <div class="card">{pics[r.name] ? <div class="rigphoto"><Pic p={pics[r.name]} alt={r.name} sizes="(min-width:900px) 30vw, 100vw" /></div> : r.photo ? <img class="rigimg" src={r.photo} alt={`${r.name}`} loading="lazy" /> : <div class="ph">Photo coming soon</div>}<div><h3>{r.name}</h3><p class="meta">{r.what}</p><p>{r.blurb}</p></div></div>)}</div>
+<div class="grid">{jonsRigs.map(r => <div class="card">{pics[r.name] ? <div class="rigphoto"><Pic p={pics[r.name]} alt={r.name} sizes="(min-width:900px) 30vw, 100vw" /></div> : r.photo ? <img class="rigimg" src={r.photo} alt={`${r.name}`} loading="lazy" /> : <div class="ph">Photo coming soon</div>}<div><h3>{r.name}</h3><p class="meta">{r.what}</p><p>{r.blurb}</p>{buildOf(r.key) && <p><a href={`/rig-builds/${buildOf(r.key)!.id}`}>Read the build write-up &rarr;</a></p>}</div></div>)}</div>
 <h2>Friends' rigs</h2>
-<div class="grid">{friendsRigs.map(r => <div class="card">{pics[r.name] ? <div class="rigphoto"><Pic p={pics[r.name]} alt={r.name} sizes="(min-width:900px) 30vw, 100vw" /></div> : <div class="ph">Photo coming soon</div>}<div><h3>{r.name}</h3><p class="meta">{r.what}</p></div></div>)}</div>
+<div class="grid">{friendsRigs.map(r => <div class="card">{pics[r.name] ? <div class="rigphoto"><Pic p={pics[r.name]} alt={r.name} sizes="(min-width:900px) 30vw, 100vw" /></div> : <div class="ph">Photo coming soon</div>}<div><h3>{r.name}</h3><p class="meta">{r.what}</p>{buildOf(r.key) && <p><a href={`/rig-builds/${buildOf(r.key)!.id}`}>Read the build write-up &rarr;</a></p>}</div></div>)}</div>
 {posts.length > 0 && <><h2>Build write-ups</h2><div class="grid">{posts.map(p => <a class="card" href={`/rig-builds/${p.id}`}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></>}
-<style>.rigphoto,.rigimg{width:100%;aspect-ratio:16/9;display:block;overflow:hidden}.rigimg{object-fit:cover;object-position:50% 30%}.rigphoto img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);display:block}</style>
+<style is:global>.rigphoto,.rigimg{width:100%;aspect-ratio:16/9;display:block;overflow:hidden}.card>.rigphoto{padding:0}.rigimg{object-fit:cover;object-position:50% 30%}.rigphoto img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);display:block}</style>
 </Base>
