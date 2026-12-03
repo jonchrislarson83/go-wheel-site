@@ -35,13 +35,15 @@ const abs = (p: string) => p.startsWith('http') ? p : SITE_URL + p;
       <a href={social.youtube}>YouTube</a><a href={social.instagram}>Instagram</a><a href={social.facebook}>Facebook</a>
       {social.tiktok && <a href={social.tiktok}>TikTok</a>}
       <a href="https://www.rubicontrailfoundation.org/">Rubicon Trail Foundation</a></div>
+    <div><h4>Popular</h4><a href="/tools">Offroad calculators</a><a href="/events">Event calendar</a><a href="/map">Trail review map</a><a href="/camping-gear#checklist">Camping gear checklist</a><a href="/resources">Resources</a></div>
     <div><h4>Contact</h4><a href="/contact">Send me a message</a><a href="/about">About Jon</a><a href="/privacy">Privacy</a></div>
     {BUTTONDOWN_USER && <div><h4>Newsletter</h4><p class="meta">The weekly offroad news, in your inbox.</p>
       <form action={`https://buttondown.email/api/emails/embed-subscribe/${BUTTONDOWN_USER}`} method="post" target="_blank">
         <label class="sr" for="bd-email">Email</label><input id="bd-email" type="email" name="email" required placeholder="you@example.com"><button class="btn" type="submit">Sign up</button></form></div>}
   </div>
   <p class="fine">Go Wheel with Jon. Off-roading is dangerous. Conditions, closures and rules change, so confirm with the land manager before you go and wheel at your own risk. Some links on this site may be affiliate links, which means I may earn a small commission at no extra cost to you.</p>
-  <p class="fine">Build v11, Dec 2, 2026</p>
+  <p class="fine">&copy; 2026 Go Wheel with Jon. Real-world Jeep builds, trail reviews, technical guides and camping gear.</p>
+  <p class="fine">Build v12, Dec 2, 2026</p>
 </footer>
 <script is:inline>
   (function () {

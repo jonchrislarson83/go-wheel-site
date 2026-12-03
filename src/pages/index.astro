@@ -2,33 +2,156 @@
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { getVideos, CHANNEL_URL } from '../lib/videos';
+import { trails } from '../data/trails';
+import { jonsRigs } from '../data/rigs';
+import { events } from '../data/events';
+import { gearBoxes } from '../data/gear';
+import { orgs } from '../data/resources';
+import { heroSlides, featuredTrails, featuredArticles, aboutFacts, icons } from '../data/home';
+
 const videos = (await getVideos()).slice(0, 6);
 const all = await getCollection('posts');
-const news = all.filter(p => p.data.section === 'news').sort((a,b) => +b.data.date - +a.data.date)[0];
-const posts = all.filter(p => !['news'].includes(p.data.section)).sort((a,b) => +b.data.date - +a.data.date).slice(0, 4);
+const news = all.filter(p => p.data.section === 'news').sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const posts = all.filter(p => p.data.section !== 'news').sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+const today = new Date().toISOString().slice(0, 10);
+const upcoming = events.filter(e => (e.end ?? e.date) >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+const evDate = (e: { date: string; end?: string }) => {
+  const f = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const y = e.date.slice(0, 4);
+  return e.end && e.end !== e.date ? `${f(e.date)} to ${f(e.end)}, ${y}` : `${f(e.date)}, ${y}`;
+};
+
 const start = [
-  ['/trails','Trail reviews','Video reviews of the trails I run.'],
-  ['/rig-builds','Rig builds','The XJ, the Wagoneer, the JLUR and the Raptor.'],
-  ['/death-wobble','Death wobble','Find it, fix it, keep it fixed.'],
-  ['/camping-gear','Camping gear','Gear that works without costing a fortune.'],
-  ['/news','Weekly offroad news','Trail news and public land updates every week.'],
+  ['/trails', 'Trail reviews', 'Explore trails, terrain and vehicle requirements.', 'trail'],
+  ['/rig-builds', 'Rig builds', 'Real-world vehicle builds, upgrades and modifications.', 'rig'],
+  ['/death-wobble', 'Death wobble', 'Diagnose, repair and prevent steering and suspension problems.', 'wobble'],
+  ['/camping-gear', 'Camping gear', 'Trail-tested equipment, product reviews and recommendations.', 'camp'],
+  ['/trails/newbie-plan', 'Offroad University', 'Technical guides, calculators and off-road education.', 'uni'],
+  ['/news', 'Weekly offroad news', 'Public land access, trail updates and off-road advocacy.', 'news'],
 ];
+const calcs = [
+  ['/tools#gear', 'Gear ratio', 'Ratio for a new tire size.', 'gear'],
+  ['/tools#crawl', 'Crawl ratio', 'First gear, low range and axle.', 'calc'],
+  ['/tools#tire', 'Tire size', 'Compare two tire sizes.', 'tire'],
+  ['/tools#rpm', 'Highway RPM', 'Engine speed at your mph.', 'rpm'],
+  ['/tools#offset', 'Wheel offset', 'Offset and backspacing.', 'offset'],
+  ['/death-wobble#checklist', 'Death wobble guide', 'Step-by-step checklist.', 'wobble'],
+];
+const trailCards = featuredTrails.map(s => trails.find(t => t.slug === s)).filter(Boolean) as typeof trails;
+const gearIcon: Record<string, string> = { 'sleeping-bags': 'bag', tents: 'tent', chairs: 'chair', kitchen: 'fridge', 'air-mattress': 'mattress', 'diesel-heaters': 'heat', 'solar-battery': 'power', cpap: 'lung' };
+const gearTiles = gearBoxes.filter(g => gearIcon[g.id]);
+const stewards = ['Rubicon Trail Foundation', 'California Off-Road Vehicle Association (CORVA)', 'California Four Wheel Drive Association (Cal4Wheel)', 'BlueRibbon Coalition', 'Tread Lightly'];
+const stewardLinks = stewards.map(n => orgs.find(o => o.name.startsWith(n.split(' (')[0]))).filter(Boolean) as typeof orgs;
 ---
-<Base>
-<section class="hero">
-  <div>
-    <h1>Go wheel with Jon</h1>
-    <p>Over 30 years of building and wheeling. Rig builds, fixes that last, and camping gear that works without costing a fortune.</p>
-    <div class="row"><a class="btn" href={CHANNEL_URL}>Watch on YouTube</a><a class="btn ghost" href="/trails/newbie-plan">Offroad University: start here</a></div>
+<Base title="Go Wheel with Jon | Jeep builds, trail reviews, offroad calculators and camping gear" description="Real-world Jeep builds, trail reviews, technical advice, offroad calculators and camping gear from Jon in Colfax, California, backed by over 30 years of off-road experience.">
+<section class="hero2">
+  <div class="htext">
+    <h1>Build Better.<br>Wheel Smarter.<br>Explore More.</h1>
+    <p>Real-world Jeep builds, trail reviews, technical advice and camping gear backed by over 30 years of off-road experience.</p>
+    <div class="row"><a class="btn" href="/trails/newbie-plan">Explore Offroad University</a><a class="btn ghost" href="/map">Find Your Next Trail</a><a class="btn ghost" href={CHANNEL_URL}>Watch on YouTube</a></div>
   </div>
-  <img class="art" src="/images/logo600.png" alt="Go Wheel with Jon logo">
+  <div class="hshow" aria-roledescription="carousel" aria-label="Photos of Jon's rigs">
+    <div class="slides" id="slides">{heroSlides.map((s, i) => <img src={s.src} alt={s.alt} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />)}</div>
+    {heroSlides.length > 1 && <><button class="nav prev" type="button" aria-label="Previous photo">&#8249;</button><button class="nav next" type="button" aria-label="Next photo">&#8250;</button></>}
+  </div>
 </section>
+
 <h2>Where to start</h2>
-<div class="grid">{start.map(([h,t,d]) => <a class="card" href={h}><div><h3>{t}</h3><p>{d}</p></div></a>)}</div>
-{news && <><h2>Latest weekly offroad news</h2>
-<a class="card" href={`/news/${news.id}`}><div><h3>{news.data.title}</h3><p class="meta">{news.data.date.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p><p>{news.data.summary}</p></div></a></>}
+<div class="tiles6">{start.map(([h, t, d, ic]) => <a class="tile" href={h}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[ic]} /><h3>{t}</h3><p>{d}</p></a>)}</div>
+
+<h2>Offroad tools and calculators</h2>
+<div class="tiles6 small">{calcs.map(([h, t, d, ic]) => <a class="tile" href={h}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[ic]} /><h3>{t}</h3><p>{d}</p></a>)}</div>
+<p class="more"><a href="/tools">View all calculators &rarr;</a></p>
+
+<h2>My rig builds</h2>
+<div class="grid4">{jonsRigs.map(r => <a class="card rig" href="/rig-builds">{r.photo ? <img src={r.photo} alt={r.name} loading="lazy" width="640" height="480" /> : <div class="ph">Photo coming</div>}<div><h3>{r.name}</h3><p class="meta">{r.what}</p><p>{r.blurb}</p></div></a>)}</div>
+<p class="more"><a href="/rig-builds">See all rig builds &rarr;</a></p>
+
+{trailCards.length > 0 && <><h2>Featured trails</h2>
+<div class="grid3">{trailCards.map(t => <a class="card" href={`/trails/${t.slug}`}>{t.videos[0] ? <img loading="lazy" src={`https://i.ytimg.com/vi/${t.videos[0].id}/hqdefault.jpg`} alt={`${t.name} video thumbnail`} width="480" height="360" /> : <div class="ph">Photo coming</div>}<div><h3>{t.name}</h3><p class="meta">{t.where}</p><p class="meta">{t.difficulty ? t.difficulty + ' · ' : ''}{t.videos.length} video{t.videos.length === 1 ? '' : 's'}</p></div></a>)}</div>
+<p class="more"><a href="/trails">View all trail reviews &rarr;</a> &nbsp; <a href="/map">Explore the interactive trail map &rarr;</a></p></>}
+
 {videos.length > 0 && <><h2>Latest videos</h2>
-<div class="grid">{videos.map(v => <a class="card" href={`https://www.youtube.com/watch?v=${v.id}`}><img loading="lazy" src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt=""><div><h3>{v.title}</h3></div></a>)}</div></>}
+<div class="grid3">{videos.map(v => <a class="card" href={`https://www.youtube.com/watch?v=${v.id}`}><img loading="lazy" src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" width="480" height="360"><div><h3>{v.title}</h3><p class="meta">{fmt(v.date)}</p></div></a>)}</div>
+<p class="more"><a href="/videos">View all videos &rarr;</a> &nbsp; <a class="btn" href={`${CHANNEL_URL}?sub_confirmation=1`}>Subscribe on YouTube</a></p></>}
+
+<div class="two">
+  {news.length > 0 && <section><h2>Weekly offroad news</h2>
+  <div class="stack">{news.map(n => <a class="card" href={`/news/${n.id}`}><div><h3>{n.data.title}</h3><p class="meta">{fmt(n.data.date)}</p><p>{n.data.summary}</p></div></a>)}</div>
+  <p class="more"><a href="/news">View all offroad news &rarr;</a></p></section>}
+  {upcoming.length > 0 && <section><h2>Upcoming California offroad events</h2>
+  <ul class="evs">{upcoming.map(e => <li><span class="d">{evDate(e)}</span><span class="t">{e.url ? <a href={e.url}>{e.title}</a> : e.title}</span>{e.note && <span class="meta n">{e.note}</span>}</li>)}</ul>
+  <p class="more"><a href="/events">View the full event calendar &rarr;</a></p></section>}
+</div>
+
+<h2>Trail-tested gear</h2>
+<p class="meta" style="margin-top:-.5rem">What I actually sleep on, sit in and run. More coming.</p>
+<div class="tiles6 small">{gearTiles.map(g => <a class="tile" href={`/camping-gear#${g.id}`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[gearIcon[g.id]]} /><h3>{g.title}</h3></a>)}</div>
+<p class="more"><a href="/camping-gear">View all camping gear &rarr;</a> &nbsp; <a href="/camping-gear#checklist">Camping gear checklist &rarr;</a></p>
+
+{featuredArticles.length > 0 && <><h2>Featured technical articles</h2>
+<div class="stack">{featuredArticles.map(a => <a class="card" href={a.href}><div><h3>{a.title}</h3><p>{a.summary}</p></div></a>)}</div></>}
+
 {posts.length > 0 && <><h2>From the garage</h2>
-<div class="grid">{posts.map(p => <a class="card" href={`/${p.data.section}/${p.id}`}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></>}
+<div class="grid3">{posts.map(p => <a class="card" href={`/${p.data.section}/${p.id}`}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></>}
+
+<div class="two">
+  <section class="box" style="margin-top:3rem"><h3>Trail stewardship and responsible access</h3>
+    <p>Trails stay open when people take care of them. Stay on the route, pack out your trash, check closures before you go, and show up for work parties when you can.</p>
+    <ul class="stew">{stewardLinks.map(o => <li><a href={o.url}>{o.name}</a></li>)}</ul>
+    <p><a class="btn" href="/resources">Get involved</a></p></section>
+  <section class="box" style="margin-top:3rem"><h3>About Go Wheel with Jon</h3>
+    <p>I build, fix and wheel Jeeps in Colfax, California, and I share what works.</p>
+    <div class="facts">{aboutFacts.map(f => <div><strong>{f.big}</strong><span>{f.small}</span></div>)}</div>
+    <p><a class="btn ghost" href="/about">More about Jon</a></p></section>
+</div>
+
+<style is:global>
+main{max-width:1320px}
+.hero2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2rem;align-items:center;padding:2.5rem 0 1.5rem;background:repeating-radial-gradient(ellipse at 85% 10%,transparent 0 26px,rgba(227,181,5,.07) 26px 27px)}
+.hero2 h1{font-size:clamp(2.6rem,6vw,4.6rem);margin:0 0 1rem}
+.hero2 p{color:#cfcabb;font-size:1.15rem;max-width:46ch}
+.hshow{position:relative;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--surface)}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slides img{flex:0 0 100%;width:100%;aspect-ratio:16/10;object-fit:cover;scroll-snap-align:start;display:block}
+.hshow .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(24,28,27,.75);color:var(--text);border:1px solid var(--line);width:2.6rem;height:3.4rem;font-size:2rem;line-height:1;cursor:pointer}
+.hshow .nav:hover{background:var(--accent);color:#181c1b}
+.hshow .prev{left:0}.hshow .next{right:0}
+@media(max-width:800px){.hero2{grid-template-columns:1fr;padding-top:1.5rem}}
+.tiles6{display:grid;grid-template-columns:repeat(6,1fr);gap:.9rem}
+.tiles6.small{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media(max-width:1000px){.tiles6{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.tiles6{grid-template-columns:repeat(2,1fr)}}
+.tile{display:block;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1rem;color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--accent);color:var(--text);transform:translateY(-2px)}
+.tile svg{width:2.2rem;height:2.2rem;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:.5rem}
+.tile h3{font-size:1.3rem;margin:0 0 .25rem}.tile p{margin:0;color:#b9bdb1;font-size:.9rem;line-height:1.4}
+.more{margin:1rem 0 0}.more a{font-weight:600}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.1rem}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.1rem}
+a.card{transition:border-color .15s,transform .15s}a.card:hover{transform:translateY(-2px)}
+.card.rig img,.card.rig .ph{aspect-ratio:4/3}
+.card .meta{margin:.15rem 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.evs{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.6rem}
+.evs li{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.7rem 1rem;display:grid;gap:.1rem}
+.evs .d{color:var(--accent);font-weight:600;font-size:.9rem}.evs .t{font-weight:600}.evs .n{font-size:.88rem}
+.stew{padding-left:1.1rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1rem;margin:1rem 0}
+.facts strong{display:block;font:700 2rem/1 'Barlow Condensed',sans-serif;color:var(--accent)}.facts span{color:#b9bdb1;font-size:.88rem}
+@media print{.hshow .nav{display:none}}
+</style>
+<script is:inline>
+(function () {
+  var s = document.getElementById('slides'); if (!s) return;
+  function go(d) { s.scrollBy({ left: d * s.clientWidth, behavior: 'smooth' }); }
+  var p = document.querySelector('.hshow .prev'), n = document.querySelector('.hshow .next');
+  if (p) p.addEventListener('click', function () { go(-1); });
+  if (n) n.addEventListener('click', function () { if (s.scrollLeft + s.clientWidth >= s.scrollWidth - 4) s.scrollTo({ left: 0, behavior: 'smooth' }); else go(1); });
+})();
+</script>
 </Base>
