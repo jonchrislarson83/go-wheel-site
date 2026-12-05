@@ -124,5 +124,7 @@ footer{border-top:1px solid var(--line);padding:2rem 1.5rem;color:var(--muted)}
 .fcols h4{color:var(--text);font-size:1.3rem;margin:0 0 .5rem} .fcols a{display:block;color:var(--muted);text-decoration:none;padding:.15rem 0} .fcols a:hover{color:var(--accent)}
 .fcols form{display:flex;flex-direction:column;gap:.5rem}
 img.thumb{object-fit:contain;background:#000}
+/* Card thumbnails: Thumb.astro sets height="720", which the browser applies as a fixed 720px height and overrides aspect-ratio. height:auto lets the 16:9 ratio decide, so the card hugs the picture. */
+.card>img.thumb{height:auto;aspect-ratio:16/9;object-fit:cover}
 .fine{max-width:1100px;margin:1.2rem auto 0;font-size:.85rem;text-align:center;color:#c2c6ba}.fine a{color:var(--accent)}
 </style>
