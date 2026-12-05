@@ -1,0 +1,47 @@
+/* Styles for the gear ratio calculators and charts. Uses the site's own colors. */
+.cp-body table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cp-body table th,.cp-body table td{white-space:normal}
+.gc{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:1rem 1.1rem;margin:1.4rem 0}
+.gc h3{margin:0 0 .3rem}
+.gc-intro,.gc-small,.gc-note{color:var(--muted);font-size:.9rem;margin:.4rem 0}
+.gc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem 1rem}
+.gc-f{display:flex;flex-direction:column;gap:.2rem}
+.gc-f label{font-size:.9rem}
+.gc-f small{color:var(--muted);font-size:.78rem}
+.gc input,.gc select{width:100%;box-sizing:border-box;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:.5rem .6rem;font:inherit;min-height:2.5rem}
+.gc input:disabled,.gc select:disabled{opacity:.5}
+.gc input:focus-visible,.gc select:focus-visible,.gc-reset:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gc-fs{grid-column:1/-1;border:1px solid var(--line);border-radius:4px;padding:.6rem .8rem;margin:0}
+.gc-fs legend{padding:0 .4rem;color:var(--accent);font-weight:600}
+.gc-bar{margin-top:.8rem}
+.gc-reset{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:.45rem 1rem;font:inherit;cursor:pointer;min-height:2.5rem}
+.gc-reset:hover{border-color:var(--accent)}
+.gc-err{color:#ff8a80;margin:.6rem 0 0;font-weight:600}
+.gc-err:empty{display:none}
+.gc-out{margin-top:.6rem}
+.gc-big{font-size:1.05rem;margin:.6rem 0}
+.gc-big span{color:var(--accent);font-weight:700;font-size:1.35rem}
+.gc-scroll{overflow-x:auto}
+.gc table{display:table;width:100%;border-collapse:collapse;font-size:.92rem;margin:.5rem 0}
+.gc th,.gc td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left}
+.gc thead th{background:var(--bg)}
+.gc tr.hi{background:rgba(227,181,5,.14)}
+.gc-dl{margin:.6rem 0}
+.gc-dl div{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding:.4rem 0}
+.gc-dl dt{color:var(--muted)}
+.gc-dl dd{margin:0;font-weight:700;color:var(--accent);white-space:nowrap}
+noscript .gc-ns{color:var(--muted)}
+/* charts */
+.cp-body figure.chart{margin:1.4rem 0;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.8rem .8rem .6rem}
+.cp-body figure.chart svg{display:block;width:100%;height:auto}
+.cp-body figure.chart figcaption{color:var(--muted);font-size:.88rem;margin-top:.5rem}
+.chart .ax{stroke:var(--muted);stroke-width:1}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart text{fill:var(--text);font-size:12px;font-family:inherit}
+.chart text.mu{fill:var(--muted)}
+.chart text.ti{font-size:13px;font-weight:600}
+.chart .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .hyp{stroke-dasharray:5 3}
+.chart-leg{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin:.4rem 0 0;padding:0;list-style:none;font-size:.85rem}
+.chart-leg li{margin:0!important;display:flex;align-items:center;gap:.4rem}
+.chart-leg i{display:inline-block;width:.9rem;height:.9rem;border-radius:2px}
