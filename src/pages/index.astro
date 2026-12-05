@@ -121,9 +121,9 @@ const techList = [
 </div>
 
 {news && <section class="panel newsband"><div class="hh"><h2>Weekly Offroad News</h2><a href="/news">View All Offroad News &rarr;</a></div>
-  <div class="nb"><div><h3><a href={`/news/${news.id}`}>{news.data.title}</a></h3><p class="meta">{!dateInTitle && <>{fmt(news.data.date)} · </>}Updated weekly</p><p>{news.data.summary}</p><p><a class="btn" href={`/news/${news.id}`}>Read This Week's Report</a></p></div>
-  {highlights.length > 0 && <ul class="hl">{highlights.map(h => <li><a href={`/news/${news.id}#${h.id}`}>{h.text}</a></li>)}</ul>}</div>
-  {olderNews.length > 0 && <p class="meta">Earlier editions: {olderNews.map((n, i) => <><a href={`/news/${n.id}`}>{n.data.title}</a>{i < olderNews.length - 1 ? ' · ' : ''}</>)}</p>}</section>}
+  <div class="nb"><div><h3><a href={news.url}>{news.data.title}</a></h3><p class="meta">{!dateInTitle && <>{fmt(news.data.date)} · </>}Updated weekly</p><p>{news.data.summary}</p><p><a class="btn" href={news.url}>Read This Week's Report</a></p></div>
+  {highlights.length > 0 && <ul class="hl">{highlights.map(h => <li><a href={`${news.url}#${h.id}`}>{h.text}</a></li>)}</ul>}</div>
+  {olderNews.length > 0 && <p class="meta">Earlier editions: {olderNews.map((n, i) => <><a href={n.url}>{n.data.title}</a>{i < olderNews.length - 1 ? ' · ' : ''}</>)}</p>}</section>}
 
 <div class="cols c">
   <section class="panel"><div class="hh"><h2>Trail-Tested Gear</h2><a href="/camping-gear">View All Camping Gear &rarr;</a></div>

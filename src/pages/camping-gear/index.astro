@@ -72,5 +72,5 @@ for (const l of logs) {
   count();
 })();
 </script>
-{seasons.map(s => <><h2 id={`season-${s.id}`}>{s.title} gear</h2>{logs.filter(l => l.data.season === s.id).length === 0 ? <p class="todo">What I bring in the {s.title.toLowerCase()}: coming soon.</p> : <ul>{logs.filter(l => l.data.season === s.id).map(l => <li><a href={`/camping-gear/${l.id}`}>{l.data.title}</a></li>)}</ul>}</>)}
+{seasons.map(s => <><h2 id={`season-${s.id}`}>{s.title} gear</h2>{logs.filter(l => l.data.season === s.id).length === 0 ? <p class="todo">What I bring in the {s.title.toLowerCase()}: coming soon.</p> : <ul>{logs.filter(l => l.data.season === s.id).map(l => <li><a href={l.url}>{l.data.title}</a></li>)}</ul>}</>)}
 </Base>
