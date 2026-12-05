@@ -12,20 +12,34 @@ const list = (await getPosts()).filter(p => (p.data.tags ?? []).some(t => tags.i
 <p class="crumb"><a href="/off-road-101">Off-Road 101</a></p>
 <h1 class="o-h1">{c.title}</h1>
 <p class="lede">{c.blurb}</p>
-{list.length > 0
-  ? <><ArticleGrid posts={list} /></>
-  : <div class="empty"><p><strong>No articles in this category yet.</strong></p><p>I'm writing guides for {c.title.toLowerCase()} now, and they will show up here when they are published.</p><p>In the meantime, browse the <a href="/off-road-101">other Off-Road 101 topics</a>, the <a href="/trails">trail reviews</a> or the <a href="/technical">Tech articles</a>.</p></div>}
-<h2 class="o-h2">What this category will cover</h2>
-<ul>{c.topics.map(t => <li><strong>{t.title}</strong>: {t.ask}</li>)}</ul>
-<nav class="pn" aria-label="Off-Road 101 categories">{categories.map(x => <a href={`/off-road-101/${x.id}`} aria-current={x.id === c.id ? 'page' : undefined}>{x.title}</a>)}</nav>
+<div class="o-two">
+  <div class="o-main">
+    {list.length > 0
+      ? <ArticleGrid posts={list} />
+      : <div class="empty"><p><strong>No articles in this category yet.</strong> They will appear here when published.</p>
+          <p class="meta">Planned: {c.topics.map(t => t.title).join(' · ')}</p></div>}
+  </div>
+  <aside class="o-side" aria-label="Off-Road 101 topics">
+    <h2>Off-Road 101 Topics</h2>
+    <ul>{categories.map(x => <li><a href={`/off-road-101/${x.id}`} aria-current={x.id === c.id ? 'page' : undefined}>{x.title}</a></li>)}</ul>
+    <p class="back"><a href="/off-road-101">All of Off-Road 101</a></p>
+  </aside>
+</div>
 <style>
 .o-h1{font-size:clamp(2.4rem,6vw,3.6rem);margin:1.5rem 0 .5rem}
-.o-h2{margin:2.4rem 0 .8rem}
 .crumb{margin:2rem 0 0;font-size:.95rem}
-.empty{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.2rem;margin:1.2rem 0;max-width:60ch}
-.empty p{margin:.4rem 0}
-.pn{display:flex;flex-wrap:wrap;gap:.5rem;margin:2.2rem 0 0}
-.pn a{border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;font-size:.9rem;color:var(--text);text-decoration:none}
-.pn a:hover,.pn a[aria-current]{border-color:var(--accent);color:var(--accent)}
+.o-two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:2rem;align-items:start;margin-top:1.5rem}
+.o-main{min-width:0}
+.empty{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.2rem}
+.empty p{margin:.3rem 0}
+.o-side{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1rem}
+.o-side h2{font-size:1.4rem;margin:0 0 .7rem}
+.o-side ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem}
+.o-side li{margin:0}
+.o-side li a{display:block;width:100%;box-sizing:border-box;padding:.55rem .8rem;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--text);text-decoration:none;font-weight:500;font-size:.98rem;line-height:1.25}
+.o-side li a:hover{border-color:var(--accent);color:var(--accent)}
+.o-side li a[aria-current]{background:var(--accent);border-color:var(--accent);color:#181c1b;font-weight:700}
+.o-side .back{margin:.9rem 0 0;font-size:.9rem}
+@media(max-width:860px){.o-two{grid-template-columns:1fr}}
 </style>
 </Base>

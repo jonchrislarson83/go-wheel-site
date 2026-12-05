@@ -2,7 +2,7 @@
 title: "What to Do If You Get Stuck Off-Road"
 description: "Learn how to recover a stuck off-road vehicle, what recovery equipment to carry, how to call for help, and why seat time matters."
 date: 2026-12-05
-draft: true
+draft: false
 difficulty: beginner
 vehicles: [universal]
 tags: [101-getting-unstuck, recovery, winching, safety, communications, beginner]
