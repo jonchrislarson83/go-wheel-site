@@ -1,11 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getPosts } from '../../lib/content';
-import { gearBoxes, seasons, checklist } from '../../data/gear';
+import { gearArticles, seasons, checklist } from '../../data/gear';
 import { trails } from '../../data/trails';
 const allGear = (await getPosts()).filter(p => p.data.section === 'camping-gear');
 // kind: review in a post's front matter = gear review. Everything else is a trip log.
-const reviews = allGear.filter(p => p.data.kind === 'review');
+const gearSlugs = new Set(gearArticles.map(g => g.slug));
+const reviews = allGear.filter(p => p.data.kind === 'review' && !gearSlugs.has(p.slug));  // the 15 category articles are listed under Gear by type
 const logs = allGear.filter(p => p.data.kind !== 'review');
 const groups: { name: string; items: typeof logs }[] = [];
 for (const l of logs) {
@@ -23,7 +24,7 @@ for (const l of logs) {
 <div class="pillars">
   <section>
     <h2>Gear by type</h2>
-    <div class="stack">{gearBoxes.map(g => <a class="card" href={`#${g.id}`}><div><h3>{g.title}</h3><p>{g.blurb}</p></div></a>)}</div>
+    <div class="stack">{gearArticles.map(g => <a class="card" href={`/camping-gear/${g.slug}`}><div><h3>{g.title}</h3><p>{g.blurb}</p></div></a>)}</div>
   </section>
   <section>
     <h2>Gear by season</h2>
@@ -72,5 +73,4 @@ for (const l of logs) {
 })();
 </script>
 {seasons.map(s => <><h2 id={`season-${s.id}`}>{s.title} gear</h2>{logs.filter(l => l.data.season === s.id).length === 0 ? <p class="todo">What I bring in the {s.title.toLowerCase()}: coming soon.</p> : <ul>{logs.filter(l => l.data.season === s.id).map(l => <li><a href={`/camping-gear/${l.id}`}>{l.data.title}</a></li>)}</ul>}</>)}
-{gearBoxes.map(g => <div class="box" id={g.id}><h3>{g.title}</h3><p>{g.blurb}</p>{g.notes && g.notes.map(n => <p>{n}</p>)}{g.uses && <><h4>What I use</h4><ul>{g.uses.map(u => <li><strong>{u.when}:</strong> {u.what}</li>)}</ul></>}{g.own && <><h4>What I own</h4><ul>{g.own.map(o => <li>{o}</li>)}</ul></>}{g.items && <><h4>The list</h4><ul>{g.items.map(i => <li>{i}</li>)}</ul></>}{g.video && <div class="vid"><iframe src={`https://www.youtube-nocookie.com/embed/${g.video}`} title={`${g.title} video`} loading="lazy" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0"></iframe></div>}{!g.notes && !g.items && <p class="todo">{g.soon ?? "Coming soon: what I use, what I'd skip, and where to buy it."}</p>}</div>)}
 </Base>

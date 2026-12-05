@@ -8,7 +8,7 @@ import { getVideos, CHANNEL_URL } from '../lib/videos';
 import { trails } from '../data/trails';
 import { jonsRigs } from '../data/rigs';
 
-import { gearBoxes } from '../data/gear';
+import { gearBoxes, gearSlug } from '../data/gear';
 import { orgs } from '../data/resources';
 import { heroSlides, HEADLINE, trailShort, startCards, YEARS, stewardPhoto, aboutPhoto, gearPhotos, featuredTrails, featuredArticles, aboutFacts, icons } from '../data/home';
 
@@ -128,11 +128,11 @@ const techList = [
 <div class="cols c">
   <section class="panel"><div class="hh"><h2>Trail-Tested Gear</h2><a href="/camping-gear">View All Camping Gear &rarr;</a></div>
     <p class="meta intro">Real-world camping and off-road equipment reviews. Gear I've personally used, tested and relied on during my adventures.</p>
-    <div class="g4g">{gearTiles.map(g => <a class="gtile" href={`/camping-gear#${g.id}`}>
+    <div class="g4g">{gearTiles.map(g => <a class="gtile" href={gearSlug[g.id] ? `/camping-gear/${gearSlug[g.id]}` : `/camping-gear#${g.id}`}>
       <div class="media m43" style={`--pos:${gearPhotos[g.id]?.pos ?? '50% 50%'}`}>{gearPicsAuto[g.id] ? <Pic p={gearPicsAuto[g.id]} alt={g.title} sizes="(min-width:1000px) 12vw, 45vw" /> : gearPhotos[g.id] ? <img src={gearPhotos[g.id].src} alt="" loading="lazy" width="320" height="240" /> : g.video ? <Thumb id={g.video} /> : <div class="iconbox"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[gearIcon[g.id]]} /></div>}</div>
       <h3>{g.title}</h3></a>)}</div>
     <p class="more"><a href="/camping-gear#checklist">Camping Gear Checklist &rarr;</a></p></section>
-  <section class="panel"><div class="hh"><h2>Featured Technical Articles</h2><a href="/wrenching">View All Technical Articles &rarr;</a></div>
+  <section class="panel"><div class="hh"><h2>Featured Technical Articles</h2><a href="/technical">View All Technical Articles &rarr;</a></div>
     <ul class="techlist">{techList.map(a => <li><a href={a.href}>{a.title}<span class="arr" aria-hidden="true">&rarr;</span></a></li>)}</ul></section>
 </div>
 

@@ -78,7 +78,7 @@ const ld = [
   {products.length > 0 && <section class="cp-sec"><h2 id="gear">Gear and links</h2>
     <ul class="cp-prod">{products.map(p => <li><a href={p.url} rel="sponsored nofollow noopener" target="_blank">{p.name}</a>{p.price && <span class="price"> · {p.price}</span>}{p.note && <span class="note">{p.note}</span>}</li>)}</ul>
     </section>}
-  {affiliate && <p class="cp-aff"><strong>Affiliate disclosure:</strong> some links in this article may be affiliate links. If you buy through them I may earn a small commission at no extra cost to you. See the <a href="/affiliate-disclosure">affiliate disclosure</a>.</p>}
+  {affiliate && <p class="cp-aff"><strong>Affiliate disclosure:</strong> <strong>As an Amazon Associate, I earn from qualifying purchases.</strong> Some links in this article are affiliate links. If you buy through them I may earn a small commission at no extra cost to you. See the <a href="/affiliate-disclosure">affiliate disclosure</a>.</p>}
 
   {calcs.length > 0 && <section class="cp-sec"><h2 id="calculators">Related calculators</h2>
     <div class="cp-rel">{calcs.map(c => <a href={c.href}><strong>{c.title}</strong><span>{c.desc}</span></a>)}</div></section>}

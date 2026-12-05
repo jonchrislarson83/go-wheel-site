@@ -86,3 +86,24 @@ export const checklist: { group: string; items: string[] }[] = [
   { group: 'Air down', items: ['Tire valve stem remover (for airing down)', 'Tire gauge'] },
   { group: 'Misc', items: ['Radios (GMRS, Ham)', 'Sunscreen and bug spray', 'Paper plates and Sharpies', 'Hand warmers', 'Toilet paper and wag bags', 'Fold-up toilet'] },
 ];
+
+// The 15 camping gear articles (src/content/camping-gear/<slug>/). The landing page lists them from here.
+export const gearArticles: { slug: string; title: string; blurb: string }[] = [
+  { slug: 'sleeping-bags', title: 'Sleeping bags', blurb: 'What I sleep in and what temperature it handles.' },
+  { slug: 'tents', title: 'Tents', blurb: 'Ground tents and choosing the right size.' },
+  { slug: 'camping-chairs', title: 'Camping chairs', blurb: 'Heavy-duty chairs that last.' },
+  { slug: 'camp-kitchen', title: 'Camp kitchen', blurb: 'Stoves, cookware, supplies and the kitchen box.' },
+  { slug: 'air-mattresses', title: 'Air mattresses', blurb: 'Sleeping comfort and how long they last.' },
+  { slug: 'diesel-heaters', title: 'Diesel heaters', blurb: 'Heat for cold nights, and the battery it takes.' },
+  { slug: 'solar-and-battery', title: 'Solar and battery power', blurb: 'Jackery power stations, solar and real runtimes.' },
+  { slug: 'cpap', title: 'CPAP', blurb: 'Running a CPAP off-grid.' },
+  { slug: 'refrigerators-and-coolers', title: '12V refrigerators and coolers', blurb: 'My Vevor fridge, runtimes and my cooler.' },
+  { slug: 'communications-and-navigation', title: 'Communications and navigation', blurb: 'Starlink Mini, Garmin, radios and maps.' },
+  { slug: 'camping-lighting', title: 'Camping lighting', blurb: 'Lanterns, stand-up lights and headlamps.' },
+  { slug: 'tools-and-spare-parts', title: 'Tools and spare parts', blurb: 'What I carry for trail repairs.' },
+  { slug: 'recovery-equipment', title: 'Recovery equipment', blurb: 'Winch, straps, traction boards and safety.' },
+  { slug: 'trip-preparation', title: 'Trip preparation', blurb: 'How I decide what to pack, plus the checklist.' },
+  { slug: 'miscellaneous-camping-equipment', title: 'Miscellaneous equipment', blurb: 'Smaller items and DIY WAG bags.' },
+];
+// Old gearBoxes ids -> article slug (for links that used /camping-gear#<id>).
+export const gearSlug: Record<string, string> = { 'sleeping-bags': 'sleeping-bags', tents: 'tents', chairs: 'camping-chairs', kitchen: 'camp-kitchen', 'air-mattress': 'air-mattresses', 'diesel-heaters': 'diesel-heaters', 'solar-battery': 'solar-and-battery', cpap: 'cpap' };

@@ -1,7 +1,7 @@
 ---
 // A grid of article cards. Each card uses the article's cover photo (with its focal point), or a plain branded block when there is none.
 import Pic from '../Pic.astro';
-import { coverPic, categoryLabel, fmtDate, type Post } from '../../lib/content';
+import { coverPic, categoryLabel, fmtDate, vehicleLabel, type Post } from '../../lib/content';
 import { contentTypes } from '../../data/taxonomy';
 const { posts, filterable = false } = Astro.props as { posts: Post[]; filterable?: boolean };
 const cards = await Promise.all(posts.map(async p => ({ p, pic: await coverPic(p, 480) })));
@@ -16,6 +16,7 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
     <p class="ak">{p.data.draft && <b class="dr">DRAFT</b>}{p.data.featured && <b class="ft">Featured</b>}{categoryLabel(p.data.category) || contentTypes[p.data.type].label}</p>
     <h3>{p.data.title}</h3>
     <p>{p.data.description}</p>
+    {p.data.vehicles.length > 0 && <p class="av">{p.data.vehicles.map(vehicleLabel).join(' · ')}</p>}
     <p class="meta">{fmtDate(p.data.date)}{p.data.updated && +p.data.updated !== +p.data.date ? ` · updated ${fmtDate(p.data.updated)}` : ''}{!['news-report', 'event'].includes(p.data.type) ? ` · ${p.data.readingTime} min read` : ''}</p>
   </div>
 </a>)}</div>
@@ -29,6 +30,7 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
 .ac .afb{height:100%;display:flex;align-items:center;justify-content:center;padding:1rem;text-align:center;background:linear-gradient(135deg,#1b2124,#10181a);color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.5rem;letter-spacing:.05em;text-transform:uppercase}
 .ac .ab{padding:.8rem .95rem 1rem;display:flex;flex-direction:column;gap:.3rem}
 .ac h3{margin:0;font-size:1.25rem}.ac p{margin:0}.ac .meta{font-size:.82rem}
+.ac .av{font-size:.85rem;color:var(--muted)}
 .ac .ak{font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);font-weight:700}
 .ac .dr,.ac .ft{display:inline-block;margin-right:.5rem;padding:0 .4rem;border-radius:2px;color:#181c1b;background:#e0a21f}
 .ac .ft{background:var(--accent)}

@@ -1,16 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ArticleGrid from '../../components/content/ArticleGrid.astro';
+import { categories, vehicleList } from '../../data/taxonomy';
 import { getPosts, categoriesWithCounts, vehiclesWithCounts, tagsWithCounts } from '../../lib/content';
-// Technical articles and wrenching guides. New articles appear here by themselves.
+// Technical articles and installation guides (the old Wrenching guides). New articles appear here by themselves.
 const posts = (await getPosts()).filter(p => p.data.type === 'technical-article' || p.data.type === 'installation-guide');
 const cats = categoriesWithCounts(posts), vehs = vehiclesWithCounts(posts), tags = tagsWithCounts(posts);
+// Every category and vehicle is listed. Ones with no articles yet are shown dimmed and are not links (no empty pages).
+const allCats = categories.map(c => ({ id: c.id, label: c.label, count: cats.find(x => x.id === c.id)?.count ?? 0 }));
+const allVehs = vehicleList.map(v => ({ id: v.id, label: v.label, count: vehs.find(x => x.id === v.id)?.count ?? 0 }));
 ---
-<Base title="Technical articles | Go Wheel with Jon" description="Technical articles and wrenching guides for Jeeps and off-road rigs: steering, suspension, axles, drivetrain and more.">
-<h2>Technical articles</h2>
-<p class="lede">Wrenching guides and how things work, sorted by system. Use the filters or search to find what you need.</p>
-{posts.length === 0 ? <p class="meta">The first technical articles are on the way. In the meantime, see <a href="/wrenching">Wrenching</a> and <a href="/death-wobble">Death wobble</a>.</p> : <>
-<nav class="tcats" aria-label="Categories">{cats.map(c => <a href={`/technical/${c.id}`}>{c.label} <span>{c.count}</span></a>)}</nav>
+<Base title="Tech Articles | Go Wheel with Jon" description="Technical guides, mechanical upgrades, suspension geometry, diagnostics, repairs and installations for off-road vehicles.">
+<h2>Tech Articles</h2>
+<p class="lede">Technical guides, mechanical upgrades, suspension geometry, diagnostics, repairs and installations for off-road vehicles.</p>
+{posts.length === 0 ? <p class="meta">The first technical articles are on the way. In the meantime, see <a href="/death-wobble">Death wobble</a>.</p> : <>
+<h2 class="tsec">Browse by mechanical system</h2>
+<nav class="tcats" aria-label="Browse by mechanical system">{allCats.map(c => c.count > 0 ? <a href={`/technical/${c.id}`}>{c.label} <span>{c.count}</span></a> : <span class="off" title="No articles yet">{c.label}</span>)}</nav>
+<h2 class="tsec">Browse by vehicle</h2>
+<nav class="tcats" aria-label="Browse by vehicle">{allVehs.map(v => v.count > 0 ? <a href={`?vehicle=${v.id}#latest`} data-vf={v.id}>{v.label} <span>{v.count}</span></a> : <span class="off" title="No articles yet">{v.label}</span>)}</nav>
+<h2 class="tsec" id="latest">Latest technical articles</h2>
 <form class="tfilter" id="tf" onsubmit="return false">
   <label class="sr" for="tq">Search technical articles</label>
   <input id="tq" type="search" placeholder="Search technical articles" autocomplete="off">
@@ -54,7 +62,9 @@ const cats = categoriesWithCounts(posts), vehs = vehiclesWithCounts(posts), tags
 <style>
 .tcats{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
 .tcats a{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:.35rem .7rem;border-radius:3px;text-decoration:none}
-.tcats a:hover{border-color:var(--accent)}.tcats span{color:var(--accent);font-weight:700;margin-left:.3rem}
+.tcats a:hover{border-color:var(--accent)}.tcats a span{color:var(--accent);font-weight:700;margin-left:.3rem}
+.tcats .off{border:1px dashed var(--line);color:var(--muted);padding:.35rem .7rem;border-radius:3px;opacity:.6;cursor:default}
+.tsec{font-size:1.7rem;margin:1.8rem 0 .2rem}
 .tfilter{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin:1rem 0 .4rem;align-items:center}
 .tfilter input[type=search],.tfilter select{width:100%;padding:.55rem .6rem;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:3px;font:inherit}
 .tfilter #tq{grid-column:1/-1}

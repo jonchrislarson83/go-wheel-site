@@ -31,7 +31,7 @@ export type Post = { id: string; slug: string; url: string; body: string; entry:
 // One entry per section. "ld" is the schema.org type used for the structured data.
 export const sectionInfo: Record<string, { label: string; href: string; ld: string }> = {
   technical: { label: 'Technical articles', href: '/technical', ld: 'TechArticle' },
-  wrenching: { label: 'Wrenching', href: '/wrenching', ld: 'TechArticle' },
+  wrenching: { label: 'Tech articles', href: '/technical', ld: 'TechArticle' },
   'rig-builds': { label: 'Rig builds', href: '/rig-builds', ld: 'Article' },
   'camping-gear': { label: 'Camping gear', href: '/camping-gear', ld: 'Article' },
   comparisons: { label: 'Product comparisons', href: '/comparisons', ld: 'Article' },

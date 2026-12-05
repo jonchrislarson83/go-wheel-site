@@ -5,7 +5,7 @@ export const navRow1 = [
   { href: '/trails', title: 'Trail reviews' },
   { href: '/rig-builds', title: 'Rig builds' },
   { href: '/build-a-rig', title: 'Build a rig' },
-  { href: '/wrenching', title: 'Wrenching' },
+  { href: '/technical', title: 'Tech articles' },
   { href: '/camping-gear', title: 'Camping gear' },
   { href: '/death-wobble', title: 'Death wobble' },
 ];
@@ -25,7 +25,7 @@ export const navRow2 = [
 export const sections = {
   'rig-builds': { title: 'Rig builds', blurb: 'Build write-ups for the rigs.' },
   'build-a-rig': { title: 'Build a rig', blurb: 'How to build a capable trail rig without wasting money.' },
-  wrenching: { title: 'Wrenching', blurb: 'Fixes, repairs and upgrades.' },
+  wrenching: { title: 'Tech articles', blurb: 'Technical guides, repairs and installations.' },
   'camping-gear': { title: 'Camping gear', blurb: 'Trip gear logs and gear that works.' },
   'death-wobble': { title: 'Death wobble', blurb: 'Diagnosing and fixing death wobble.' },
   news: { title: 'Weekly offroad news', blurb: 'A weekly roundup of trail news, public land access and off-road YouTube.' },

@@ -29,10 +29,10 @@ export const vehicleList = [
   { id: 'xj', label: 'Jeep Cherokee XJ' },
   { id: 'tj', label: 'Jeep Wrangler TJ' },
   { id: 'jk', label: 'Jeep Wrangler JK' },
-  { id: 'jlur', label: 'Jeep Wrangler JLUR' },
+  { id: 'jlur', label: 'Jeep Wrangler JL/JLU' },
   { id: 'wagoneer', label: 'Jeep Wagoneer' },
   { id: 'raptor', label: 'Ford Ranger Raptor' },
-  { id: 'universal', label: 'Any vehicle' },
+  { id: 'universal', label: 'Universal' },
 ] as const;
 export type VehicleId = typeof vehicleList[number]['id'];
 export const vehicleIds = vehicleList.map(v => v.id) as unknown as [VehicleId, ...VehicleId[]];
@@ -44,7 +44,7 @@ export const difficultyLabel: Record<string, string> = { beginner: 'Beginner', i
 // Content types. "folder" is the top folder inside src/content. "section" feeds the older listing pages.
 export const contentTypes = {
   'technical-article': { folder: 'technical', section: 'technical', label: 'Technical article', ld: 'TechArticle' },
-  'installation-guide': { folder: 'guides', section: 'wrenching', label: 'Wrenching and installation guide', ld: 'TechArticle' },
+  'installation-guide': { folder: 'guides', section: 'wrenching', label: 'Installation guide', ld: 'TechArticle' },
   'vehicle-build': { folder: 'rig-builds', section: 'rig-builds', label: 'Rig build', ld: 'Article' },
   'trail-review': { folder: 'trail-reviews', section: 'trail-reviews', label: 'Trail review', ld: 'Article' },
   'gear-review': { folder: 'camping-gear', section: 'camping-gear', label: 'Camping gear review', ld: 'Article' },
@@ -71,4 +71,4 @@ export function urlFor(type: ContentType, slug: string, o: { category?: string; 
 }
 
 /** Pages that exist without any article. Used to check internal links in articles. */
-export const staticPaths = ['/', '/videos', '/trails', '/trails/newbie-plan', '/map', '/rig-builds', '/wrenching', '/build-a-rig', '/camping-gear', '/news', '/death-wobble', '/tools', '/resources', '/events', '/comparisons', '/about', '/contact', '/privacy', '/affiliate-disclosure', '/search', '/technical', '/tags', '/vehicles'];
+export const staticPaths = ['/', '/videos', '/trails', '/trails/newbie-plan', '/map', '/rig-builds', '/build-a-rig', '/camping-gear', '/news', '/death-wobble', '/tools', '/resources', '/events', '/comparisons', '/about', '/contact', '/privacy', '/affiliate-disclosure', '/search', '/technical', '/tags', '/vehicles'];
