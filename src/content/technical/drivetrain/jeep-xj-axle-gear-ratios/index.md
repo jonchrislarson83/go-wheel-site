@@ -16,7 +16,7 @@ sources:
   - { title: "NAXJA, XJ axle identification and commonly encountered factory ratios (community reference; historical gear availability is not a current manufacturer catalog)", url: "https://naxja.org/threads/what-axles-do-i-have.101249/" }
   - { title: "Jeepers Needs, Revolution gear package listings for XJ Dana 30, Dana 35 and Chrysler 8.25 (retailer catalog, not an exhaustive fitment database)", url: "https://jeepersneeds.com/collections/gear-packages" }
   - { title: "Yukon Gear & Axle, gear installation and break-in manual", url: "https://www.yukongear.com/web_images/pages/Install%20Manuals/YukonKitInstallManual_Complete.pdf" }
-related: ["technical/drivetrain/jeep-jlur-axle-gear-ratios"]
+related: ["technical/drivetrain/jeep-jlur-axle-gear-ratios", "technical/driveshafts/diagnosing-driveshaft-vibrations"]
 calculators: [rpm, crawl, gear]
 ---
 
@@ -899,3 +899,7 @@ You don't need one-ton axles and 40-inch tires to build an extremely capable Che
 For many people, 35s, appropriate gearing and a well-built axle combination offer a better overall balance.
 
 *Personal experience and vehicle configurations are from Jon Larson, Go Wheel with Jon. Calculated values are theoretical and use nominal tire diameters. The editorial recommendations are starting points, not manufacturer-approved combinations.*
+
+## Related Reading
+
+- [Diagnosing Driveshaft Vibrations on Lifted Jeeps](/technical/driveshafts/diagnosing-driveshaft-vibrations)

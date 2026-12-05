@@ -1,18 +1,18 @@
 // One entry per trail. Fill in the "null" fields as you write each review.
-// difficulty: 'Beginner' | 'Intermediate' | 'Advanced'   status: 'Open' | 'Seasonal' | 'Check conditions'
+// difficulty: 'Easy' | 'Moderate' | 'Hard' | 'Extreme' (older 'Beginner' | 'Intermediate' | 'Advanced' still work)   status: 'Open' | 'Seasonal' | 'Check conditions'
 export type Trail = {
   slug: string; name: string; where: string;
   videos: { id: string; label: string }[];
-  difficulty: 'Beginner' | 'Intermediate' | 'Advanced' | null;
+  difficulty: 'Easy' | 'Moderate' | 'Hard' | 'Extreme' | 'Beginner' | 'Intermediate' | 'Advanced' | null;
   status: 'Open' | 'Seasonal' | 'Check conditions';
   bestSeason: string | null; length: string | null; vehicleFit: string | null;
   obstacles: string | null; camping: string | null;
   manager: { name: string; url: string } | null;   // land manager if you know it
   updated: string | null;                          // 'YYYY-MM-DD'
   note?: string;
-  // Offroad University (optional, fill in as you go)
+  // Optional trail notes (fill in as you go)
   level?: number;        // 0 (easiest) to 10 (hardest)
-  unlockXp?: number;     // XP a driver needs before this class opens (skipping classes is fine if XP is earned elsewhere)
+  unlockXp?: number;
   points?: number;       // seat-time points this trail is worth (for example 0.5, 2, 5, 10)
   seatHours?: number;    // seat hours (time driving) to log before moving on
   wrenchHours?: number;  // wrench hours (time in the garage) to log before moving on

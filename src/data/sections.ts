@@ -3,6 +3,7 @@ export const navRow1 = [
   { href: '/', title: 'Home' },
   { href: '/videos', title: 'Videos' },
   { href: '/trails', title: 'Trail reviews' },
+  { href: '/off-road-101', title: 'Off-Road 101' },
   { href: '/rig-builds', title: 'Rig builds' },
   { href: '/build-a-rig', title: 'Build a rig' },
   { href: '/technical', title: 'Tech articles' },

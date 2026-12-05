@@ -77,7 +77,7 @@ const techList = [
   <div class="htext">
     <h1>{HEADLINE.map((l, i) => <>{l}{i < HEADLINE.length - 1 && <br />}</>)}</h1>
     <p>Real-world Jeep builds, trail reviews, technical advice and camping gear backed by over {YEARS} years of off-road experience.</p>
-    <div class="row hbtn"><a class="btn" href="/trails/newbie-plan">Explore Offroad University</a><a class="btn ghost" href="/map">Find Your Next Trail</a><a class="btn ghost" href={CHANNEL_URL}>Watch on YouTube</a></div>
+    <div class="row hbtn"><a class="btn" href="/off-road-101">Explore Off-Road 101</a><a class="btn ghost" href="/map">Find Your Next Trail</a><a class="btn ghost" href={CHANNEL_URL}>Watch on YouTube</a></div>
   </div>
   <div class="hshow" aria-roledescription="carousel" aria-label="Photos of Jon's rigs">
     <div class="slides"><div class="track" id="slides">{heroList.map((s, i) => <Pic p={s.p} alt={s.alt} pos={s.pos ?? '50% 50%'} eager={true} high={i === 0} sizes="(min-width:850px) 60vw, 100vw" />)}</div></div>

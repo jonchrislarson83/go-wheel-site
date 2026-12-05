@@ -1,0 +1,18 @@
+---
+import Thumb from '../../../components/Thumb.astro';
+import Base from '../../../layouts/Base.astro';
+import { trails } from '../../../data/trails';
+import { difficulties } from '../../../data/offroad101';
+export function getStaticPaths() { return difficulties.map(d => ({ params: { level: d.id }, props: { d } })); }
+const { d } = Astro.props;
+const list = trails.filter(t => t.difficulty && d.match.includes(t.difficulty));
+---
+<Base title={`${d.title} | Go Wheel with Jon`} description={`${d.title} from the Go Wheel with Jon trail reviews, rated by Jon.`}>
+<h1>{d.title}</h1>
+<p class="lede">Trails I've rated {d.label}. Ratings are my own opinion, and conditions change, so check current reports before you go.</p>
+<div class="row">{difficulties.map(x => <a class={x.id === d.id ? 'btn' : 'btn ghost'} href={`/trails/difficulty/${x.id}`}>{x.label}</a>)}</div>
+{list.length > 0
+  ? <div class="grid">{list.map(t => <a class="card" href={`/trails/${t.slug}`}>{t.videos.length > 0 ? <Thumb id={t.videos[0].id} /> : <div class="ph">Video coming soon</div>}<div><h3>{t.name}</h3><p>{t.where}</p></div></a>)}</div>
+  : <p>I haven't rated any trails {d.label} yet. You can read every review on the <a href="/trails">trail reviews</a> page.</p>}
+<p><a href="/off-road-101">Back to Off-Road 101</a></p>
+</Base>

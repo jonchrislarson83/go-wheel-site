@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/content';
+import { topics, difficulties } from '../../data/offroad101';
+import { trails } from '../../data/trails';
+const posts = await getPosts();
+// A topic links to the newest published article tagged 101-<topic id>.
+const linked = topics.map(t => ({ ...t, post: posts.find(p => (p.data.tags ?? []).includes(`101-${t.id}`)) }));
+const counts = Object.fromEntries(difficulties.map(d => [d.id, trails.filter(t => t.difficulty && d.match.includes(t.difficulty)).length]));
+---
+<Base title="Off-Road 101 | Go Wheel with Jon" description="Beginner-friendly answers to common off-roading questions: getting started, 4WD and lockers, trails, airing down, recovery, etiquette and more.">
+<article>
+<h1>Off-Road 101</h1>
+<p class="lede">Practical answers to the questions new off-roaders ask most. Find your topic, read what you need, and get back to the trail.</p>
+<h2>Topics</h2>
+<ul class="o101">{linked.map(t => <li>{t.post ? <a class="card" href={t.post.url}><div><h3>{t.title}</h3><p>{t.ask}</p></div></a> : <div class="card soon"><div><h3>{t.title}</h3><p>{t.ask}</p><p class="meta">Coming soon</p></div></div>}</li>)}</ul>
+<h2>Trails by difficulty</h2>
+<p>Difficulty ratings are my own opinion from running these trails. Conditions change, so check current reports before you go.</p>
+<div class="row">{difficulties.map(d => <a class="btn ghost" href={`/trails/difficulty/${d.id}`}>{d.title}</a>)}</div>
+<h2>Before every trip</h2>
+<ul><li>Go with someone who has more experience, or at least a second vehicle.</li><li>Carry recovery gear, water, a first aid kit and a spare.</li><li>Check the <a href="/resources">MVUM, fire restrictions and conditions</a>.</li><li>Tell someone where you're going.</li></ul>
+<h2>Looking for something more technical?</h2>
+<p>Repairs, installs, gearing, axles and other mechanical topics are in <a href="/technical">Tech articles</a>. You can also browse <a href="/trails">trail reviews</a> and <a href="/rig-builds">rig builds</a>.</p>
+</article>
+<style>
+.o101{list-style:none;margin:1rem 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.o101 li{margin:0}
+.o101 .card{height:100%;display:block}
+.o101 .card.soon{opacity:.7}
+.o101 h3{margin:0 0 .3rem}
+.o101 p{margin:.2rem 0}
+</style>
+</Base>

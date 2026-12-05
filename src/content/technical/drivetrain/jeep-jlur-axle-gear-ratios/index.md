@@ -18,7 +18,7 @@ sources:
   - { title: "Stellantis, 2024 Wrangler 4xe specifications", url: "https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2024_JP_Wrangler_4xe_SP.pdf" }
   - { title: "Revolution Gear & Axle, JL/JT gear package availability", url: "https://revolutiongear.com/jeep-jl-jt-regear/" }
   - { title: "Yukon Gear & Axle, gear installation and break-in manual", url: "https://www.yukongear.com/web_images/pages/Install%20Manuals/YukonKitInstallManual_Complete.pdf" }
-related: ["technical/drivetrain/jeep-xj-axle-gear-ratios"]
+related: ["technical/drivetrain/jeep-xj-axle-gear-ratios", "technical/driveshafts/diagnosing-driveshaft-vibrations"]
 calculators: [rpm, crawl, gear]
 ---
 
@@ -727,3 +727,7 @@ The eight-speed automatic is a major advantage of the JL platform, and its abili
 Ultimately, the best gear ratio is the one that matches your entire vehicle and how you actually use it.
 
 *Personal experience and editorial recommendations are provided by Jon Larson. Calculated values are theoretical and use nominal tire diameters.*
+
+## Related Reading
+
+- [Diagnosing Driveshaft Vibrations on Lifted Jeeps](/technical/driveshafts/diagnosing-driveshaft-vibrations)

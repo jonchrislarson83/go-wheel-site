@@ -8,6 +8,6 @@ export async function GET() {
     u: p.url }));
   const t = trails.map(x => ({ t: x.name, d: `Trail review. ${x.where}`, u: `/trails/${x.slug}` }));
   const ev = (await getEventItems()).filter(e => e.post && !e.post.data.draft).map(e => ({ t: e.title, d: `Event. ${e.note}`, u: `/events/${e.slug}` }));
-  const pages = [['Videos','/videos'],['Trail reviews','/trails'],['Rig builds','/rig-builds'],['Tech Articles','/technical'],['Camping gear','/camping-gear'],['Weekly offroad news','/news'],['Death wobble','/death-wobble'],['Offroad calculators','/tools'],['Resources','/resources'],['California offroad event calendar','/events'],['About','/about'],['Contact','/contact']].map(([t,u]) => ({ t, d: '', u }));
+  const pages = [['Videos','/videos'],['Trail reviews','/trails'],['Off-Road 101','/off-road-101'],['Rig builds','/rig-builds'],['Tech Articles','/technical'],['Camping gear','/camping-gear'],['Weekly offroad news','/news'],['Death wobble','/death-wobble'],['Offroad calculators','/tools'],['Resources','/resources'],['California offroad event calendar','/events'],['About','/about'],['Contact','/contact']].map(([t,u]) => ({ t, d: '', u }));
   return new Response(JSON.stringify([...pages, ...t, ...ev, ...posts]), { headers: { 'Content-Type': 'application/json' } });
 }

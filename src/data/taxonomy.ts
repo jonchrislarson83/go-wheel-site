@@ -71,4 +71,4 @@ export function urlFor(type: ContentType, slug: string, o: { category?: string; 
 }
 
 /** Pages that exist without any article. Used to check internal links in articles. */
-export const staticPaths = ['/', '/videos', '/trails', '/trails/newbie-plan', '/map', '/rig-builds', '/build-a-rig', '/camping-gear', '/news', '/death-wobble', '/tools', '/resources', '/events', '/comparisons', '/about', '/contact', '/privacy', '/affiliate-disclosure', '/search', '/technical', '/tags', '/vehicles'];
+export const staticPaths = ['/', '/videos', '/trails', '/off-road-101', '/trails/difficulty/easy', '/trails/difficulty/moderate', '/trails/difficulty/hard', '/trails/difficulty/extreme', '/map', '/rig-builds', '/build-a-rig', '/camping-gear', '/news', '/death-wobble', '/tools', '/resources', '/events', '/comparisons', '/about', '/contact', '/privacy', '/affiliate-disclosure', '/search', '/technical', '/tags', '/vehicles'];

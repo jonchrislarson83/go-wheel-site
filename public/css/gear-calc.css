@@ -45,3 +45,12 @@ noscript .gc-ns{color:var(--muted)}
 .chart-leg{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin:.4rem 0 0;padding:0;list-style:none;font-size:.85rem}
 .chart-leg li{margin:0!important;display:flex;align-items:center;gap:.4rem}
 .chart-leg i{display:inline-block;width:.9rem;height:.9rem;border-radius:2px}
+/* diagrams */
+.diagram .dg-k{stroke:var(--text);stroke-width:3;fill:none;stroke-linecap:round}
+.diagram .dg-a{stroke:var(--accent);stroke-width:3.5;fill:none;stroke-linecap:round}
+.diagram .dg-c{stroke:#4cc3d9;stroke-width:3.5;fill:none;stroke-linecap:round}
+.diagram .dg-m{stroke:var(--muted);stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+.diagram .dg-t{stroke:var(--muted);stroke-width:1.5;fill:none}
+.diagram .dg-f{fill:var(--bg);stroke:var(--text);stroke-width:2}
+.diagram .dg-fa{fill:var(--accent);stroke:none}
+.diagram .dg-body{fill:var(--bg);stroke:var(--muted);stroke-width:2}

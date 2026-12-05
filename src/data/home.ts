@@ -20,7 +20,7 @@ export const startCards: { key: string; href: string; title: string; desc: strin
   { key: 'rig-builds', href: '/rig-builds', title: 'Rig builds', desc: 'Real-world builds, upgrades and modifications.', icon: 'rig', photo: '/images/rigs/jlur.webp', pos: '85% 55%' },
   { key: 'death-wobble', href: '/death-wobble', title: 'Death wobble', desc: 'Diagnose, repair and prevent steering problems.', icon: 'wobble' },
   { key: 'camping-gear', href: '/camping-gear', title: 'Camping gear', desc: 'Trail-tested equipment and recommendations.', icon: 'camp' },
-  { key: 'offroad-university', href: '/trails/newbie-plan', title: 'Offroad University', desc: 'Guides, calculators and off-road education.', icon: 'uni' },
+  { key: 'offroad-university', href: '/off-road-101', title: 'Off-Road 101', desc: 'Beginner-friendly answers to common off-roading questions.', icon: 'guide' },
   { key: 'weekly-news', href: '/news', title: 'Weekly offroad news', desc: 'Public land access, trail updates and advocacy.', icon: 'news' },
 ];
 
@@ -51,7 +51,7 @@ export const icons: Record<string, string> = {
   rig: '<path d="M3 15l1.5-5h15L21 15M3 15v3h3m15-3v3h-3M3 15h18"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="16.5" cy="18" r="1.8"/>',
   wobble: '<path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L3 18l3 3 6.3-6.3a4 4 0 0 0 5.2-5.2l-2.5 2.5-2.3-.7-.7-2.3z"/>',
   camp: '<path d="M2 20L12 4l10 16zM12 4v16M8 20l4-7 4 7"/>',
-  uni: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5"/>',
+  guide: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   news: '<path d="M4 5h13v14H5a1 1 0 0 1-1-1zM17 9h3v9a1 1 0 0 1-1 1h-2M7 9h7M7 12h7M7 15h4"/>',
   gear: '<path d="M18.97 9.84 L21.64 10.25 L21.64 13.75 L18.97 14.16 L18.46 15.41 L20.06 17.58 L17.58 20.06 L15.41 18.46 L14.16 18.97 L13.75 21.64 L10.25 21.64 L9.84 18.97 L8.59 18.46 L6.42 20.06 L3.94 17.58 L5.54 15.41 L5.03 14.16 L2.36 13.75 L2.36 10.25 L5.03 9.84 L5.54 8.59 L3.94 6.42 L6.42 3.94 L8.59 5.54 L9.84 5.03 L10.25 2.36 L13.75 2.36 L14.16 5.03 L15.41 5.54 L17.58 3.94 L20.06 6.42 L18.46 8.59Z"/><circle cx="12" cy="12" r="3"/>',
   calc: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2"/>',
