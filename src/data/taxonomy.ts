@@ -50,6 +50,7 @@ export const contentTypes = {
   'gear-review': { folder: 'camping-gear', section: 'camping-gear', label: 'Camping gear review', ld: 'Article' },
   comparison: { folder: 'comparisons', section: 'comparisons', label: 'Product comparison', ld: 'Article' },
   'news-report': { folder: 'news', section: 'news', label: 'Weekly off-road news', ld: 'Article' },
+  'off-road-101': { folder: 'off-road-101', section: 'off-road-101', label: 'Off-Road 101 article', ld: 'Article' },
   event: { folder: 'events', section: 'events', label: 'Off-road event', ld: 'Event' },
 } as const;
 export type ContentType = keyof typeof contentTypes;
@@ -66,9 +67,10 @@ export function urlFor(type: ContentType, slug: string, o: { category?: string; 
     case 'gear-review': return `/camping-gear/${slug}`;
     case 'comparison': return `/comparisons/${slug}`;
     case 'news-report': return `/news/${slug}`;
+    case 'off-road-101': return `/off-road-101/${o.category}/${slug}`;
     case 'event': return `/events/${slug}`;
   }
 }
 
 /** Pages that exist without any article. Used to check internal links in articles. */
-export const staticPaths = ['/', '/videos', '/trails', '/off-road-101', '/trails/difficulty/easy', '/trails/difficulty/moderate', '/trails/difficulty/hard', '/trails/difficulty/extreme', '/map', '/rig-builds', '/build-a-rig', '/camping-gear', '/news', '/death-wobble', '/tools', '/resources', '/events', '/comparisons', '/about', '/contact', '/privacy', '/affiliate-disclosure', '/search', '/technical', '/tags', '/vehicles'];
+export const staticPaths = ['/', '/videos', '/trails', '/off-road-101', '/off-road-101/getting-started', '/off-road-101/know-your-vehicle', '/off-road-101/find-your-first-trail', '/off-road-101/essential-equipment', '/off-road-101/driving-techniques', '/off-road-101/getting-unstuck', '/off-road-101/trip-planning', '/off-road-101/safety-etiquette', '/off-road-101/find-people', '/off-road-101/vehicle-modifications', '/trails/difficulty/easy', '/trails/difficulty/moderate', '/trails/difficulty/hard', '/trails/difficulty/extreme', '/map', '/rig-builds', '/build-a-rig', '/camping-gear', '/news', '/death-wobble', '/tools', '/resources', '/events', '/comparisons', '/about', '/contact', '/privacy', '/affiliate-disclosure', '/technical', '/tags', '/vehicles'];

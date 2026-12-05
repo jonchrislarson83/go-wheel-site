@@ -1,16 +1,22 @@
 // Settings you may need to change. Everything else on the site reads from here.
-export const SITE_URL = 'https://go-wheel-site.pages.dev';
+// The website address lives in site.config.mjs at the top of the project (one place for the whole site).
+import { SITE_URL as CONFIGURED_SITE_URL } from '../../site.config.mjs';
+export const SITE_URL: string = CONFIGURED_SITE_URL;
 export const SITE_NAME = 'Go Wheel with Jon';
 
 // LAUNCH SWITCHES. While false, search engines are told to skip the site. Set INDEXABLE to true at launch.
 export const INDEXABLE = false;
 // Build stamp in the footer. Set SHOW_BUILD to false at launch to hide it.
 export const SHOW_BUILD = true;
-export const BUILD_LABEL = 'Build v38, Dec 4, 2026';
+export const BUILD_LABEL = 'Build v40, Dec 5, 2026';
 // Google Search Console: paste the verification code (the content="..." part) here when you set it up at launch. Blank means off.
 export const GSC_VERIFICATION = '';
 // Social sharing image (1200x630 is ideal). Put the file in public/images. Falls back to the logo until you add it.
 export const SOCIAL_IMAGE = '/images/logo600.png';
+// Default 1200 x 630 sharing image. When you have it, save it as public/images/social-default.jpg (or .png or .webp).
+// The site uses it automatically and says it is 1200 x 630. Until then the logo above is used, with no size claimed.
+export const SOCIAL_DEFAULT_SIZE = { width: 1200, height: 630 };
+export const SOCIAL_IMAGE_ALT = 'Go Wheel with Jon';
 
 // Contact form: free key from web3forms.com (you enter your email THERE, it never appears on the site).
 export const WEB3FORMS_KEY = 'PASTE_YOUR_WEB3FORMS_KEY_HERE';

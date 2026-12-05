@@ -1,3 +1,4 @@
+import { categories } from '../data/offroad101';
 import { getPublicPosts, getEventItems, hasOwnPage, categoryLabel, vehicleLabel, tagLabel } from '../lib/content';
 import { trails } from '../data/trails';
 // Drafts never appear in search: getPublicPosts() leaves them out in every kind of build.
@@ -9,5 +10,6 @@ export async function GET() {
   const t = trails.map(x => ({ t: x.name, d: `Trail review. ${x.where}`, u: `/trails/${x.slug}` }));
   const ev = (await getEventItems()).filter(e => e.post && !e.post.data.draft).map(e => ({ t: e.title, d: `Event. ${e.note}`, u: `/events/${e.slug}` }));
   const pages = [['Videos','/videos'],['Trail reviews','/trails'],['Off-Road 101','/off-road-101'],['Rig builds','/rig-builds'],['Tech Articles','/technical'],['Camping gear','/camping-gear'],['Weekly offroad news','/news'],['Death wobble','/death-wobble'],['Offroad calculators','/tools'],['Resources','/resources'],['California offroad event calendar','/events'],['About','/about'],['Contact','/contact']].map(([t,u]) => ({ t, d: '', u }));
-  return new Response(JSON.stringify([...pages, ...t, ...ev, ...posts]), { headers: { 'Content-Type': 'application/json' } });
+  const o101 = categories.map(c => ({ t: `Off-Road 101: ${c.title}`, d: c.blurb, u: `/off-road-101/${c.id}` }));
+  return new Response(JSON.stringify([...pages, ...o101, ...t, ...ev, ...posts]), { headers: { 'Content-Type': 'application/json' } });
 }

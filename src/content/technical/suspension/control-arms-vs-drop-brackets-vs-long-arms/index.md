@@ -1,6 +1,6 @@
 ---
 title: "Adjustable Control Arms vs. Drop Brackets vs. Long-Arm Suspensions"
-description: "**SEO description:** Compare adjustable control arms, geometry correction drop brackets and long-arm suspensions for lifted Jeeps. Learn the differences in ride quality, caster adjustment, suspension geometry, ground clearance, cost and off-road performance."
+description: "Compare adjustable control arms, geometry correction drop brackets and long-arm suspensions for lifted Jeeps. Learn the differences in ride quality, caster adjustment, suspension geometry, ground clearance, cost and off-road performance."
 date: 2026-12-04
 draft: false
 category: suspension

@@ -36,7 +36,7 @@ const dateInTitle = news ? news.data.title.includes(fmt(news.data.date)) : false
 // New posts show up here and in "From the Garage" by themselves. featured: true in a post's front matter puts it first.
 const techPosts = all.filter(p => ['technical', 'wrenching'].includes(p.data.section) || p.data.tags.includes('build-a-rig')).sort((a, b) => (+b.data.featured - +a.data.featured) || (+b.data.date - +a.data.date)).slice(0, 8);
 const buildHref = (key?: string) => { const b = key ? all.find(p => p.data.section === 'rig-builds' && p.data.rig === key) : undefined; return b ? postUrl(b) : undefined; };
-const posts = all.filter(p => !['news', 'technical', 'wrenching', 'trail-reviews', 'events'].includes(p.data.section) && !p.data.tags.includes('build-a-rig')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
+const posts = all.filter(p => !['news', 'technical', 'wrenching', 'trail-reviews', 'events', 'off-road-101'].includes(p.data.section) && !p.data.tags.includes('build-a-rig')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
 
 const today = new Date().toISOString().slice(0, 10);
 const events = await getEventItems();

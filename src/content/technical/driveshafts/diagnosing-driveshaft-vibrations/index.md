@@ -1,6 +1,6 @@
 ---
 title: "Diagnosing Driveshaft Vibrations on Lifted Jeeps"
-description: "**SEO description:** Learn how to diagnose driveshaft vibrations on lifted Jeep Cherokee XJ and Wrangler TJ, JK and JL models, including U-joint angles, driveshaft balance, pinion geometry and slip-joint problems."
+description: "Learn how to diagnose driveshaft vibrations on lifted Jeep Cherokee XJ and Wrangler TJ, JK and JL models, including U-joint angles, driveshaft balance, pinion geometry and slip-joint problems."
 date: 2026-12-04
 draft: false
 category: driveshafts

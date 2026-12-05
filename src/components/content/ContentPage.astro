@@ -4,7 +4,8 @@
 import Base from '../../layouts/Base.astro';
 import Pic from '../Pic.astro';
 import { calculators as allCalcs } from '../../data/calculators';
-import { fmtDate, breadcrumbLd, articleLd, type Crumb } from '../../lib/content';
+import { fmtDate, breadcrumbLd, articleLd, videoLd, type Crumb } from '../../lib/content';
+import { getVideos } from '../../lib/videos';
 import type { Pic as PicT } from '../../lib/photos';
 
 export interface Props {
@@ -32,14 +33,18 @@ const { title, description, path, crumbs, published, updated, author = 'Jon Lars
 const calcs = calculators.map(id => allCalcs.find(c => c.id === id)).filter(Boolean) as typeof allCalcs;
 const ytOk = (id: string) => /^[\w-]{11}$/.test(id);
 const vids = videos.filter(v => ytOk(v.id));
+// VideoObject only for the lead video, and only when YouTube's own feed gives its title and upload date. Nothing is guessed.
+const feed = vids.length > 0 ? await getVideos() : [];
+const leadVideo = videoLd(feed.find(v => v.id === vids[0]?.id), description, path);
 const showUpdated = updated && (!published || +updated !== +published);
 const ld = [
   ...(published ? [articleLd({ type: ldType, title, description, path, published, updated, author: author ?? 'Jon Larson', image: image?.src, keywords, section, citations: sources.map(x => x.url).filter(Boolean) as string[] })] : []),
   breadcrumbLd([...crumbs, { name: title }], path),
+  ...(leadVideo ? [leadVideo] : []),
   ...extraLd,
 ];
 ---
-<Base title={`${title} | Go Wheel with Jon`} description={description} image={image?.src} extraJsonLd={ld}
+<Base title={`${title} | Go Wheel with Jon`} description={description} image={image?.src} imageWidth={image?.width} imageHeight={image?.height} imageAlt={image?.alt ?? title} extraJsonLd={ld}
   noindex={draft} ogType={published ? 'article' : 'website'} published={published?.toISOString()} modified={(updated ?? published)?.toISOString()}>
 <article class="cp">
   {draft && <p class="cp-draft"><strong>DRAFT.</strong> This article is not published. You can see it only in a local or preview build. Set <code>draft: false</code> to publish it.</p>}

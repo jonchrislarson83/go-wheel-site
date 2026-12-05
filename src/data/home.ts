@@ -16,11 +16,11 @@ export const HEADLINE = ['Explore More.'];
 // Where to start cards. photo = a file in public/images, yt = a YouTube video id to borrow its thumbnail,
 // pos = focal point. With neither photo nor yt the card shows its icon.
 export const startCards: { key: string; href: string; title: string; desc: string; icon: string; photo?: string; yt?: string; pos?: string }[] = [
+  { key: 'offroad-university', href: '/off-road-101', title: 'Off-Road 101', desc: 'Beginner-friendly answers to common off-roading questions.', icon: 'guide' },
   { key: 'trail-reviews', href: '/trails', title: 'Trail reviews', desc: 'Explore trails, terrain and vehicle requirements.', icon: 'trail', yt: '750QmmC_9lg' },
   { key: 'rig-builds', href: '/rig-builds', title: 'Rig builds', desc: 'Real-world builds, upgrades and modifications.', icon: 'rig', photo: '/images/rigs/jlur.webp', pos: '85% 55%' },
-  { key: 'death-wobble', href: '/death-wobble', title: 'Death wobble', desc: 'Diagnose, repair and prevent steering problems.', icon: 'wobble' },
   { key: 'camping-gear', href: '/camping-gear', title: 'Camping gear', desc: 'Trail-tested equipment and recommendations.', icon: 'camp' },
-  { key: 'offroad-university', href: '/off-road-101', title: 'Off-Road 101', desc: 'Beginner-friendly answers to common off-roading questions.', icon: 'guide' },
+  { key: 'death-wobble', href: '/death-wobble', title: 'Death wobble', desc: 'Diagnose, repair and prevent steering problems.', icon: 'wobble' },
   { key: 'weekly-news', href: '/news', title: 'Weekly offroad news', desc: 'Public land access, trail updates and advocacy.', icon: 'news' },
 ];
 

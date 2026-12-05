@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleGrid from '../../components/content/ArticleGrid.astro';
+import { getPosts, breadcrumbLd } from '../../lib/content';
+import { categories, tagsFor } from '../../data/offroad101';
+export function getStaticPaths() { return categories.map(c => ({ params: { category: c.id }, props: { c } })); }
+const { c } = Astro.props;
+const tags = tagsFor(c);
+const list = (await getPosts()).filter(p => (p.data.tags ?? []).some(t => tags.includes(t)));
+---
+<Base title={`${c.title} | Off-Road 101 | Go Wheel with Jon`} description={`Off-Road 101: ${c.blurb}`} extraJsonLd={[breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Off-Road 101', href: '/off-road-101' }, { name: c.title }], `/off-road-101/${c.id}`)]}>
+<p class="crumb"><a href="/off-road-101">Off-Road 101</a></p>
+<h1 class="o-h1">{c.title}</h1>
+<p class="lede">{c.blurb}</p>
+{list.length > 0
+  ? <><ArticleGrid posts={list} /></>
+  : <div class="empty"><p><strong>No articles in this category yet.</strong></p><p>I'm writing guides for {c.title.toLowerCase()} now, and they will show up here when they are published.</p><p>In the meantime, browse the <a href="/off-road-101">other Off-Road 101 topics</a>, the <a href="/trails">trail reviews</a> or the <a href="/technical">Tech articles</a>.</p></div>}
+<h2 class="o-h2">What this category will cover</h2>
+<ul>{c.topics.map(t => <li><strong>{t.title}</strong>: {t.ask}</li>)}</ul>
+<nav class="pn" aria-label="Off-Road 101 categories">{categories.map(x => <a href={`/off-road-101/${x.id}`} aria-current={x.id === c.id ? 'page' : undefined}>{x.title}</a>)}</nav>
+<style>
+.o-h1{font-size:clamp(2.4rem,6vw,3.6rem);margin:1.5rem 0 .5rem}
+.o-h2{margin:2.4rem 0 .8rem}
+.crumb{margin:2rem 0 0;font-size:.95rem}
+.empty{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;padding:1rem 1.2rem;margin:1.2rem 0;max-width:60ch}
+.empty p{margin:.4rem 0}
+.pn{display:flex;flex-wrap:wrap;gap:.5rem;margin:2.2rem 0 0}
+.pn a{border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;font-size:.9rem;color:var(--text);text-decoration:none}
+.pn a:hover,.pn a[aria-current]{border-color:var(--accent);color:var(--accent)}
+</style>
+</Base>

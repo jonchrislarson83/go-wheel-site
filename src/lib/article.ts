@@ -1,6 +1,7 @@
 import { getPhoto, type Pic } from './photos';
 import { coverPic, galleryPics, relatedCards, sectionInfo, categoryLabel, vehicleLabel, tagLabel, type Post, type Crumb } from './content';
 import { difficultyLabel } from '../data/taxonomy';
+import { categories101 } from '../data/offroad101';
 
 type Heading = { depth: number; slug: string; text: string };
 
@@ -15,11 +16,15 @@ export async function articleProps(post: Post, all: Post[], headings: Heading[],
   const h2 = headings.filter(h => h.depth === 2);
   const toc = d.toc && h2.length >= (d.type === 'news-report' ? 2 : 3) ? headings.filter(h => h.depth === 2 || h.depth === 3).map(h => ({ text: h.text, slug: h.slug, depth: h.depth })) : [];
   const crumbs: Crumb[] = o.crumbs ?? [{ name: 'Home', href: '/' }, { name: info.label, href: info.href },
-    ...(d.type === 'technical-article' && d.category ? [{ name: categoryLabel(d.category), href: `/technical/${d.category}` }] : [])];
+    ...(d.type === 'technical-article' && d.category ? [{ name: categoryLabel(d.category), href: `/technical/${d.category}` }] : []),
+    ...(d.type === 'off-road-101' ? (() => { const c = categories101.find(x => x.id === post.url.split('/')[2]); return c ? [{ name: c.title, href: `/off-road-101/${c.id}` }] : []; })() : [])];
+  const pub = d.tags.filter(t => !t.startsWith('101-'));
+  const c101 = d.type === 'off-road-101' ? categories101.find(x => x.id === post.url.split('/')[2]) : undefined;
   const chips = [
     ...(d.category ? [{ label: categoryLabel(d.category), href: d.type === 'technical-article' ? `/technical/${d.category}` : undefined }] : []),
     ...d.vehicles.map(v => ({ label: vehicleLabel(v), href: `/vehicles/${v}` })),
-    ...d.tags.map(t => ({ label: '#' + tagLabel(t), href: `/tags/${t}` })),
+    ...(c101 ? [{ label: c101.title, href: `/off-road-101/${c101.id}` }] : []),
+    ...pub.map(t => ({ label: '#' + tagLabel(t), href: `/tags/${t}` })),
   ];
   return {
     title: d.title, description: d.description, path: post.url, crumbs,
@@ -30,6 +35,6 @@ export async function articleProps(post: Post, all: Post[], headings: Heading[],
     related: relatedCards(post, all), toc, tocTitle: o.tocTitle ?? 'On this page',
     draft: d.draft, readingTime: ['news-report', 'event'].includes(d.type) ? undefined : d.readingTime,
     difficulty: d.difficulty ? difficultyLabel[d.difficulty] : undefined, chips,
-    sources: d.sources, affiliate: d.affiliate, keywords: d.tags.map(tagLabel), section: info.label,
+    sources: d.sources, affiliate: d.affiliate, keywords: pub.map(tagLabel), section: info.label,
   };
 }

@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import remarkCallouts from './scripts/remark-callouts.mjs';
+import { SITE_URL } from './site.config.mjs';
 export default defineConfig({
-  site: 'https://go-wheel-site.pages.dev',
+  site: SITE_URL,
   markdown: { remarkPlugins: [remarkCallouts] },
 });

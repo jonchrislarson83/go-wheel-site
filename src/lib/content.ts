@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { SITE_URL, SITE_NAME } from '../data/site';
+import { SITE_URL, SITE_NAME, social } from '../data/site';
+import { categories101 } from '../data/offroad101';
 import { categoryLabel, vehicleLabel, contentTypes, typeForFolder, urlFor, staticPaths, categories, vehicleList, type ContentType } from '../data/taxonomy';
 import { trails } from '../data/trails';
 import { jonsRigs, friendsRigs } from '../data/rigs';
@@ -35,6 +36,7 @@ export const sectionInfo: Record<string, { label: string; href: string; ld: stri
   'rig-builds': { label: 'Rig builds', href: '/rig-builds', ld: 'Article' },
   'camping-gear': { label: 'Camping gear', href: '/camping-gear', ld: 'Article' },
   comparisons: { label: 'Product comparisons', href: '/comparisons', ld: 'Article' },
+  'off-road-101': { label: 'Off-Road 101', href: '/off-road-101', ld: 'Article' },
   'trail-reviews': { label: 'Trail reviews', href: '/trails', ld: 'Article' },
   news: { label: 'Weekly offroad news', href: '/news', ld: 'Article' },
   events: { label: 'CA offroad event calendar', href: '/events', ld: 'Event' },
@@ -103,6 +105,7 @@ function build(entry: CollectionEntry<'articles'>, issues: Issue[]): Post | null
   for (const s of segs) if (!SLUG_OK.test(s)) err(`Folder or file name "${s}" must use only lowercase letters, numbers and single hyphens (no spaces, capitals or underscores)`);
 
   let category: string | undefined = raw.category ?? undefined;
+  let o101: string | undefined;
   const catIds = categories.map(c => c.id as string);
   if (type === 'technical-article') {
     if (mid.length !== 1) err(`Technical articles go in technical/<category>/<article-name>/index.md (found ${segs.join('/')})`);
@@ -111,6 +114,11 @@ function build(entry: CollectionEntry<'articles'>, issues: Issue[]): Post | null
   } else if (type === 'installation-guide') {
     if (mid.length > 1) err(`Guides go in guides/<article-name>/ or guides/<category>/<article-name>/ (found ${segs.join('/')})`);
     else if (mid.length === 1) { if (!catIds.includes(mid[0])) err(`Category folder "${mid[0]}" is not a known category. Known: ${catIds.join(', ')}`); else category = mid[0]; }
+  } else if (type === 'off-road-101') {
+    const ids101 = categories101.map(c => c.id as string);
+    if (mid.length !== 1) err(`Off-Road 101 articles go in off-road-101/<category>/<article-name>/index.md (found ${segs.join('/')})`);
+    else if (!ids101.includes(mid[0])) err(`Folder "${mid[0]}" is not an Off-Road 101 category. Known: ${ids101.join(', ')}`);
+    else o101 = mid[0];
   } else if (mid.length > 0) err(`Put this in ${segs[0]}/<article-name>/index.md (found ${segs.join('/')})`);
 
   // dates
@@ -149,6 +157,11 @@ function build(entry: CollectionEntry<'articles'>, issues: Issue[]): Post | null
 
   // tags
   const tags: string[] = [...new Set<string>((raw.tags ?? []).map((t: string) => slugify(String(t))).filter(Boolean))];
+  if (o101) {
+    const other = tags.filter(t => categories101.some(c => `101-${c.id}` === t) && t !== `101-${o101}`);
+    if (other.length) err(`tag ${other.join(', ')} does not match the folder "${o101}". An Off-Road 101 article belongs to one category`);
+    if (!tags.includes(`101-${o101}`)) tags.unshift(`101-${o101}`);
+  }
   if ((raw.tags ?? []).length !== tags.length) warn('some tags were empty or repeated and were cleaned up');
 
   // body checks
@@ -169,12 +182,15 @@ function build(entry: CollectionEntry<'articles'>, issues: Issue[]): Post | null
   // Leftovers from a template or an AI draft that still need a human
   const leftover = [raw.title, raw.description, body].join('\n').match(/\[(?:CONFIRM|TODO|TBD|FILL|ADD)[^\]\n]*\]|\[(?:Article title|Product name|Rig name|Trail name|Event name|One or two sentences)[^\]\n]*\]/i);
   if (leftover) soft(`still contains placeholder text: ${leftover[0].slice(0, 60)}`);
+  // Notes meant for the editor or the AI that must never reach readers
+  const notes = [raw.title, raw.description, body].join('\n').match(/\*\*(?:SEO description|Category|Tags|Vehicles|Meta description|Slug|File path|URL):\*\*|^#{1,3}\s*(?:Article \d+ Implementation|Implementation Instructions|Technical References)\b|\bImplementation (?:Instructions|notes)\b|\b(?:ChatGPT|Claude|Anthropic)\b|\b(?:verify|confirm) before (?:publish|publication)\b|\bcandidate (?:technical )?reference/im);
+  if (notes) soft(`contains a note that looks meant for the editor, not readers: "${notes[0].slice(0, 60)}". Remove it or move it out of the article`);
   const specsOk = (raw.specs ?? []);
   const cmp = raw.comparison ?? undefined;
   if (cmp) for (const r of cmp.rows) if (r.values.length !== cmp.columns.length) soft(`comparison row "${r.label}" has ${r.values.length} values but there are ${cmp.columns.length} columns`);
 
   const affiliate = !!(raw.affiliateDisclosure || (raw.products ?? []).length || /\]\([^)]*#aff\)/.test(body));
-  const url = urlFor(type, slug, { category, trail: raw.trail ?? undefined });
+  const url = urlFor(type, slug, { category: o101 ?? category, trail: raw.trail ?? undefined });
   const data: PostData = {
     title: raw.title, description: raw.description, summary: raw.description, date, updated, author: raw.author ?? 'Jon Larson',
     type, section: contentTypes[type].section, draft, featured: !!raw.featured,
@@ -231,6 +247,22 @@ export function getAllPosts(): Promise<Post[]> {
       for (const m of p.body.matchAll(/\]\((\.{0,2}\/?[^)\s:]+\.md)\)/g)) issues.push({ id: p.id, level: 'warn', msg: `link ${m[1]} points at a .md file. Link to the page address instead, such as /technical/steering/other-article` });
     }
 
+    // Advisory search-result checks (warnings only, nothing is blocked)
+    const live = posts.filter(p => !p.data.draft);
+    for (const p of live) {
+      const full = `${p.data.title} | ${SITE_NAME}`;
+      if (full.length > 65) issues.push({ id: p.id, level: 'warn', msg: `page title is ${full.length} characters ("${full}"). Search results usually cut titles at about 60` });
+      if (p.data.description.length < 70) issues.push({ id: p.id, level: 'warn', msg: `description is only ${p.data.description.length} characters. About 70 to 160 works best in search results` });
+      if (p.data.description.length > 160) issues.push({ id: p.id, level: 'warn', msg: `description is ${p.data.description.length} characters. Search results usually cut it at about 160` });
+    }
+    for (const field of ['title', 'description'] as const) {
+      const seen = new Map<string, string>();
+      for (const p of live) {
+        const k = p.data[field].trim().toLowerCase();
+        if (seen.has(k)) issues.push({ id: p.id, level: 'warn', msg: `${field} is the same as ${seen.get(k)}. Each page should have its own ${field}` });
+        else seen.set(k, p.id);
+      }
+    }
     const warns = issues.filter(i => i.level === 'warn'), errs = issues.filter(i => i.level === 'error');
     const fmt = (i: Issue) => `  - ${i.id}: ${i.msg}`;
     if (warns.length) console.warn(`\n[content] ${warns.length} warning(s):\n${warns.map(fmt).join('\n')}\n`);
@@ -271,7 +303,7 @@ export const vehiclesWithCounts = (posts: Post[]) => {
   const c = countBy(posts, p => p.data.vehicles);
   return vehicleList.filter(x => c.has(x.id)).map(x => ({ ...x, count: c.get(x.id)! }));
 };
-export const tagsWithCounts = (posts: Post[]) => [...countBy(posts, p => p.data.tags)].map(([id, count]) => ({ id, label: tagLabel(id), count })).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
+export const tagsWithCounts = (posts: Post[]) => [...countBy(posts, p => p.data.tags.filter(t => !t.startsWith('101-')))].map(([id, count]) => ({ id, label: tagLabel(id), count })).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
 
 /** Related articles: the ones named in front matter first, then the best matches by category, vehicle and tags, then the newest of the same type. */
 export function relatedPosts(post: Post, all: Post[], max = 3): Post[] {
@@ -324,13 +356,22 @@ export function articleLd(o: { type: string; title: string; description: string;
     '@context': 'https://schema.org', '@type': o.type, headline: o.title, description: o.description,
     ...(o.published ? { datePublished: o.published.toISOString() } : {}),
     ...(o.updated || o.published ? { dateModified: (o.updated ?? o.published)!.toISOString() } : {}),
-    author: { '@type': 'Person', name: o.author, url: abs('/about') },
+    author: { '@type': 'Person', name: o.author, url: abs('/about'), ...(o.author === 'Jon Larson' ? { sameAs: [social.youtube, social.instagram, social.facebook].filter(Boolean) } : {}) },
     publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: abs('/images/logo600.png') } },
     mainEntityOfPage: abs(o.path),
     ...(o.image ? { image: [abs(o.image)] } : {}),
     ...(o.keywords?.length ? { keywords: o.keywords.join(', ') } : {}),
     ...(o.section ? { articleSection: o.section } : {}),
     ...(o.citations?.length ? { citation: o.citations } : {}),
+  };
+}
+/** VideoObject for a YouTube video whose title and upload date come from YouTube's own feed. Returns null when they are not known: nothing is guessed. */
+export function videoLd(v: { id: string; title: string; date: Date } | undefined, pageDescription: string, path: string) {
+  if (!v || !v.title || isNaN(+v.date)) return null;
+  return {
+    '@context': 'https://schema.org', '@type': 'VideoObject', name: v.title, description: pageDescription,
+    thumbnailUrl: [`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`], uploadDate: v.date.toISOString(),
+    embedUrl: `https://www.youtube.com/embed/${v.id}`, url: abs(path),
   };
 }
 export { categoryLabel, vehicleLabel };

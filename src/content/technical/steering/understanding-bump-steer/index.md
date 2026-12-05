@@ -1,6 +1,6 @@
 ---
 title: "Understanding and Correcting Bump Steer on Lifted Jeeps"
-description: "**SEO description:** Learn what causes bump steer on lifted solid-axle Jeeps, how track bar and drag link geometry interact, and how to diagnose and correct steering changes through suspension travel."
+description: "Learn what causes bump steer on lifted solid-axle Jeeps, how track bar and drag link geometry interact, and how to diagnose and correct steering changes through suspension travel."
 date: 2026-12-04
 draft: false
 category: steering

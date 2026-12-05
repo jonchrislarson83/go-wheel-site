@@ -1,0 +1,13 @@
+---
+// Trail difficulty symbol: green circle, blue square, black diamond, red double diamond.
+// Every shape has a white outline so it reads on dark backgrounds. The label travels with the symbol.
+const { id } = Astro.props as { id: 'easy' | 'moderate' | 'hard' | 'extreme' };
+const d = 'M12 3l8 9-8 9-8-9z';
+---
+<svg class="dmark" viewBox="0 0 28 24" aria-hidden="true" focusable="false">
+  {id === 'easy' && <circle cx="14" cy="12" r="8.5" fill="#2f9e4f" stroke="#fff" stroke-width="2" />}
+  {id === 'moderate' && <rect x="5.5" y="3.5" width="17" height="17" rx="1.5" fill="#2b6fd6" stroke="#fff" stroke-width="2" />}
+  {id === 'hard' && <path d="M14 1.5l10 10.5-10 10.5L4 12z" fill="#000" stroke="#fff" stroke-width="2" stroke-linejoin="round" />}
+  {id === 'extreme' && <><path d="M8 3l7 9-7 9-7-9z" fill="#d63a2f" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" /><path d="M20 3l7 9-7 9-7-9z" fill="#d63a2f" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" /></>}
+</svg>
+<style>.dmark{width:2.1rem;height:1.8rem;display:block;flex:none}</style>

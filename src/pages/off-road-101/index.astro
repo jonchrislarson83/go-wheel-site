@@ -1,33 +1,59 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getPosts } from '../../lib/content';
-import { topics, difficulties } from '../../data/offroad101';
+import Pic from '../../components/Pic.astro';
+import DiffMark from '../../components/DiffMark.astro';
+import { getPosts, breadcrumbLd } from '../../lib/content';
+import { getPhoto } from '../../lib/photos';
+import { categories, difficulties, tagsFor } from '../../data/offroad101';
 import { trails } from '../../data/trails';
 const posts = await getPosts();
-// A topic links to the newest published article tagged 101-<topic id>.
-const linked = topics.map(t => ({ ...t, post: posts.find(p => (p.data.tags ?? []).includes(`101-${t.id}`)) }));
-const counts = Object.fromEntries(difficulties.map(d => [d.id, trails.filter(t => t.difficulty && d.match.includes(t.difficulty)).length]));
+const cats = categories.map(c => ({ ...c, count: posts.filter(p => (p.data.tags ?? []).some(t => tagsFor(c).includes(t))).length }));
+const diffs = await Promise.all(difficulties.map(async d => ({ ...d, pic: await getPhoto(d.photo[0], d.photo[1], 800), count: trails.filter(t => t.difficulty && d.match.includes(t.difficulty)).length })));
 ---
-<Base title="Off-Road 101 | Go Wheel with Jon" description="Beginner-friendly answers to common off-roading questions: getting started, 4WD and lockers, trails, airing down, recovery, etiquette and more.">
-<article>
-<h1>Off-Road 101</h1>
-<p class="lede">Practical answers to the questions new off-roaders ask most. Find your topic, read what you need, and get back to the trail.</p>
-<h2>Topics</h2>
-<ul class="o101">{linked.map(t => <li>{t.post ? <a class="card" href={t.post.url}><div><h3>{t.title}</h3><p>{t.ask}</p></div></a> : <div class="card soon"><div><h3>{t.title}</h3><p>{t.ask}</p><p class="meta">Coming soon</p></div></div>}</li>)}</ul>
-<h2>Trails by difficulty</h2>
-<p>Difficulty ratings are my own opinion from running these trails. Conditions change, so check current reports before you go.</p>
-<div class="row">{difficulties.map(d => <a class="btn ghost" href={`/trails/difficulty/${d.id}`}>{d.title}</a>)}</div>
-<h2>Before every trip</h2>
+<Base title="Off-Road 101 | Go Wheel with Jon" description="Beginner-friendly off-roading help: trails sorted by difficulty, plus guides on getting started, your vehicle, equipment, driving, recovery, trip planning and safety." extraJsonLd={[breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Off-Road 101' }], '/off-road-101')]}>
+<h1 class="o-h1">Off-Road 101</h1>
+<p class="lede">Practical answers to the questions new off-roaders ask most. Pick a trail level or a topic, read what you need, and get back to the trail.</p>
+
+<h2 class="o-h2" id="trails-by-difficulty">Trails by difficulty</h2>
+<p class="lede">Difficulty ratings are my own opinion from running these trails. Conditions change, so check current reports before you go.</p>
+<div class="dg4">{diffs.map(d => <a class={`dc dc-${d.id}`} href={`/trails/difficulty/${d.id}`} style={`--pos:${d.pos}`}>
+  {d.pic ? <Pic p={d.pic} sizes="(min-width:980px) 24vw, 48vw" /> : <div class="dph" />}
+  <div class="ov"><div class="dh"><DiffMark id={d.id} /><h3>{d.label}</h3></div><p>{d.blurb}</p></div></a>)}</div>
+
+<h2 class="o-h2" id="learn-the-basics">Learn the basics</h2>
+<p class="lede">Ten topic areas. New articles appear under their category as they are published.</p>
+<div class="cg">{cats.map(c => <a class="cc" href={`/off-road-101/${c.id}`}>
+  <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={c.icon} /></span></div>
+  <h3>{c.title}</h3><p>{c.blurb}</p>
+  <p class="cm">{c.count > 0 ? `${c.count} ${c.count === 1 ? 'article' : 'articles'}` : c.topics.map(t => t.title).join(' · ')}</p></a>)}</div>
+
+<h2 class="o-h2">Before every trip</h2>
 <ul><li>Go with someone who has more experience, or at least a second vehicle.</li><li>Carry recovery gear, water, a first aid kit and a spare.</li><li>Check the <a href="/resources">MVUM, fire restrictions and conditions</a>.</li><li>Tell someone where you're going.</li></ul>
-<h2>Looking for something more technical?</h2>
+<h2 class="o-h2">Looking for something more technical?</h2>
 <p>Repairs, installs, gearing, axles and other mechanical topics are in <a href="/technical">Tech articles</a>. You can also browse <a href="/trails">trail reviews</a> and <a href="/rig-builds">rig builds</a>.</p>
-</article>
 <style>
-.o101{list-style:none;margin:1rem 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
-.o101 li{margin:0}
-.o101 .card{height:100%;display:block}
-.o101 .card.soon{opacity:.7}
-.o101 h3{margin:0 0 .3rem}
-.o101 p{margin:.2rem 0}
+.o-h1{font-size:clamp(2.6rem,6vw,4rem);margin:3rem 0 .5rem}
+.o-h2{margin:2.4rem 0 .8rem}
+.dg4{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin:1rem 0}
+.dc{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:3px;background:#1c2220;color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
+.dc:hover{border-color:var(--accent);color:var(--text);transform:translateY(-2px)}
+.dc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);display:block}
+.dc .ov{position:absolute;left:0;right:0;bottom:0;padding:2.6rem .8rem .7rem;background:linear-gradient(to bottom,rgba(8,10,9,0),rgba(8,10,9,.86) 38%,rgba(8,10,9,.97) 70%)}
+.dc .dh{display:flex;align-items:center;gap:.55rem}
+.dc h3{font-size:1.5rem;margin:0;color:#fff;text-shadow:0 1px 4px #000}
+.dc p{margin:.2rem 0 0;color:#f1f2ea;font-size:.88rem;line-height:1.3;text-shadow:0 1px 3px #000}
+.dph{position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 80% 20%,#1c2220 0 14px,#202725 14px 15px)}
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1rem 0}
+.cc{display:block;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem 1.1rem;color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
+.cc:hover{border-color:var(--accent);color:var(--text);transform:translateY(-2px)}
+.cc .ct{display:flex;align-items:center;margin-bottom:.6rem}
+.cc .ic{width:2.6rem;height:2.6rem;border:1px solid var(--line);border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.cc .ic svg{width:1.5rem;height:1.5rem;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cc h3{margin:0 0 .3rem;font-size:1.35rem}
+.cc p{margin:.15rem 0;color:var(--text);font-size:1rem}
+.cc .cm{color:var(--muted);font-size:.85rem;margin-top:.6rem}
+@media(max-width:980px){.dg4{grid-template-columns:repeat(2,1fr)}.cg{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.dc .ov{padding:2rem .55rem .5rem}.dc h3{font-size:1.15rem}.dc p{font-size:.78rem}.dmark{width:1.7rem!important;height:1.5rem!important}.cg{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.dc,.cc{transition:none!important}}
 </style>
 </Base>

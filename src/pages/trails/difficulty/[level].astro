@@ -2,13 +2,15 @@
 import Thumb from '../../../components/Thumb.astro';
 import Base from '../../../layouts/Base.astro';
 import { trails } from '../../../data/trails';
+import { breadcrumbLd } from '../../../lib/content';
+import DiffMark from '../../../components/DiffMark.astro';
 import { difficulties } from '../../../data/offroad101';
 export function getStaticPaths() { return difficulties.map(d => ({ params: { level: d.id }, props: { d } })); }
 const { d } = Astro.props;
 const list = trails.filter(t => t.difficulty && d.match.includes(t.difficulty));
 ---
-<Base title={`${d.title} | Go Wheel with Jon`} description={`${d.title} from the Go Wheel with Jon trail reviews, rated by Jon.`}>
-<h1>{d.title}</h1>
+<Base title={`${d.title} | Go Wheel with Jon`} description={`${d.title} from the Go Wheel with Jon trail reviews, rated by Jon.`} extraJsonLd={[breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Off-Road 101', href: '/off-road-101' }, { name: d.title }], `/trails/difficulty/${d.id}`)]}>
+<h1 style="display:flex;align-items:center;gap:.7rem"><DiffMark id={d.id} />{d.title}</h1>
 <p class="lede">Trails I've rated {d.label}. Ratings are my own opinion, and conditions change, so check current reports before you go.</p>
 <div class="row">{difficulties.map(x => <a class={x.id === d.id ? 'btn' : 'btn ghost'} href={`/trails/difficulty/${x.id}`}>{x.label}</a>)}</div>
 {list.length > 0

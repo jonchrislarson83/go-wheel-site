@@ -1,6 +1,6 @@
 ---
 title: "Single Cardan vs. Double Cardan Driveshafts"
-description: "**SEO description:** Understand the differences between single-cardan, double-cardan and Rzeppa driveshafts, correct pinion angles, U-joint geometry and lifted Jeep applications."
+description: "Understand the differences between single-cardan, double-cardan and Rzeppa driveshafts, correct pinion angles, U-joint geometry and lifted Jeep applications."
 date: 2026-12-04
 draft: false
 category: driveshafts

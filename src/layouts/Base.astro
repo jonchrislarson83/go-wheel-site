@@ -1,9 +1,17 @@
 ---
+import fs from 'node:fs';
 import { navRow1, navRow2 } from '../data/sections';
-import { social, SITE_URL, SITE_NAME, BUTTONDOWN_USER, CF_ANALYTICS_TOKEN, GSC_VERIFICATION, INDEXABLE, SHOW_BUILD, BUILD_LABEL, SOCIAL_IMAGE } from '../data/site';
-const { title = SITE_NAME, description = 'Jeep builds, wrenching, trail reviews and camping gear from Jon in Colfax, California.', image = SOCIAL_IMAGE, extraJsonLd = [], ogType = 'website', published, modified, noindex = false } = Astro.props;
+import { social, SITE_URL, SITE_NAME, BUTTONDOWN_USER, CF_ANALYTICS_TOKEN, GSC_VERIFICATION, INDEXABLE, SHOW_BUILD, BUILD_LABEL, SOCIAL_IMAGE, SOCIAL_DEFAULT_SIZE, SOCIAL_IMAGE_ALT } from '../data/site';
+const { title = SITE_NAME, description = 'Jeep builds, wrenching, trail reviews and camping gear from Jon in Colfax, California.', image, imageWidth, imageHeight, imageAlt, extraJsonLd = [], ogType = 'website', published, modified, noindex = false } = Astro.props;
 const path = Astro.url.pathname;
 const active = (h: string) => { const base = h.split('#')[0]; if (h.includes('#')) return false; return base === '/' ? path === '/' : path.startsWith(base); };
+// Sharing image: the page's own photo, else public/images/social-default.(jpg|png|webp) when it exists, else the logo.
+let defaultSocial: string | undefined;
+try { defaultSocial = ['jpg', 'png', 'webp'].map(e => `/images/social-default.${e}`).find(p => fs.existsSync(`public${p}`)); } catch { defaultSocial = undefined; }
+const ogImage: string = image ?? defaultSocial ?? SOCIAL_IMAGE;
+const ogW: number | undefined = image ? imageWidth : defaultSocial ? SOCIAL_DEFAULT_SIZE.width : undefined;
+const ogH: number | undefined = image ? imageHeight : defaultSocial ? SOCIAL_DEFAULT_SIZE.height : undefined;
+const ogAlt: string = image ? (imageAlt || title) : defaultSocial ? SOCIAL_IMAGE_ALT : SOCIAL_IMAGE_ALT + ' logo';
 const abs = (p: string) => p.startsWith('http') ? p : SITE_URL + p;
 const canonical = SITE_URL + (path === '/' ? '/' : path.replace(/\/$/, ''));
 const jsonld = path === '/' ? [
@@ -16,8 +24,8 @@ const jsonld = path === '/' ? [
 <title>{title}</title>
 <link rel="icon" href="/images/favicon.png"><meta name="description" content={description}>
 <meta property="og:title" content={title}><meta property="og:description" content={description}>
-<meta property="og:image" content={abs(image)}><meta property="og:type" content={ogType}><meta property="og:site_name" content={SITE_NAME}><meta property="og:url" content={canonical}>
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content={title}><meta name="twitter:description" content={description}><meta name="twitter:image" content={abs(image)}>
+<meta property="og:image" content={abs(ogImage)}>{ogW && ogH && <><meta property="og:image:width" content={String(ogW)}><meta property="og:image:height" content={String(ogH)}></>}<meta property="og:image:alt" content={ogAlt}><meta property="og:type" content={ogType}><meta property="og:site_name" content={SITE_NAME}><meta property="og:url" content={canonical}>
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content={title}><meta name="twitter:description" content={description}><meta name="twitter:image" content={abs(ogImage)}><meta name="twitter:image:alt" content={ogAlt}>
 <link rel="canonical" href={canonical}>
 <script type="application/ld+json" set:html={JSON.stringify(jsonld)}></script>
 {GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
