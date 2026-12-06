@@ -45,10 +45,11 @@ export const tagsFor = (c: Category) => [`101-${c.id}`, ...c.topics.map(t => `10
 
 // Trail difficulty groups. Trails go into a group when their "difficulty" in src/data/trails.ts says so.
 // photo = a file in src/assets/photos/<folder> (no extension). Swap these any time.
-export const difficulties: { id: 'easy' | 'moderate' | 'hard' | 'extreme'; label: string; title: string; match: string[]; blurb: string; photo: [string, string]; pos: string }[] = [
-  { id: 'easy', label: 'Easy', title: 'Easy Trails', match: ['Easy', 'Beginner'], blurb: 'Good first trails for stock and lightly modified vehicles.', photo: ['hero', 'hero-2'], pos: '30% 55%' },
-  { id: 'moderate', label: 'Moderate', title: 'Moderate Trails', match: ['Moderate', 'Intermediate'], blurb: 'Rocks, ruts and climbs that call for some experience.', photo: ['hero', 'hero-3'], pos: '50% 55%' },
-  { id: 'hard', label: 'Hard', title: 'Hard Trails', match: ['Hard', 'Advanced'], blurb: 'Technical terrain. Skill, lockers and good tires help.', photo: ['home', 'trail-reviews'], pos: '40% 45%' },
-  { id: 'extreme', label: 'Extreme', title: 'Extreme Trails', match: ['Extreme'], blurb: 'Serious obstacles for built rigs and experienced drivers.', photo: ['hero', 'hero-4'], pos: '40% 50%' },
+// range = the official 0 to 10 rating range for the group (defined in Understanding Trail Difficulty).
+export const difficulties: { id: 'easy' | 'moderate' | 'hard' | 'extreme'; label: string; range: string; title: string; match: string[]; blurb: string; photo: [string, string]; pos: string }[] = [
+  { id: 'easy', label: 'Easy', range: '0–2', title: 'Easy Trails', match: ['Easy', 'Beginner'], blurb: 'Good first trails for stock and lightly modified vehicles.', photo: ['hero', 'hero-2'], pos: '30% 55%' },
+  { id: 'moderate', label: 'Moderate', range: '3–6', title: 'Moderate Trails', match: ['Moderate', 'Intermediate'], blurb: 'Rocks, ruts and climbs that call for some experience.', photo: ['hero', 'hero-3'], pos: '50% 55%' },
+  { id: 'hard', label: 'Hard', range: '7–8', title: 'Hard Trails', match: ['Hard', 'Advanced'], blurb: 'Technical terrain. Skill, lockers and good tires help.', photo: ['home', 'trail-reviews'], pos: '40% 45%' },
+  { id: 'extreme', label: 'Extreme', range: '9–10', title: 'Extreme Trails', match: ['Extreme'], blurb: 'Serious obstacles for built rigs and experienced drivers.', photo: ['hero', 'hero-4'], pos: '40% 50%' },
 ];
 export const categories101 = categories;

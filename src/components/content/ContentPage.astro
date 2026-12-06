@@ -101,6 +101,8 @@ const ld = [
 
 <style is:global>
 article.cp{max-width:76ch}
+.diff-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:1.2rem 0}.diff-photos figure{margin:0}.diff-photos img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:4px;display:block}.diff-photos figcaption{color:var(--muted);font-size:.9rem;margin-top:.3rem}
+@media(max-width:520px){.diff-photos{grid-template-columns:minmax(0,1fr)}}
 .cp-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:2rem;align-items:start}
 .cp-layout>article.cp{min-width:0;max-width:none}
 .cp-layout>article.cp .cp-body,.cp-layout>article.cp>p,.cp-layout>article.cp>h1{max-width:76ch}

@@ -8,7 +8,7 @@ export const SITE_NAME = 'Go Wheel with Jon';
 export const INDEXABLE = false;
 // Build stamp in the footer. Set SHOW_BUILD to false at launch to hide it.
 export const SHOW_BUILD = true;
-export const BUILD_LABEL = 'Build v42, Dec 5, 2026';
+export const BUILD_LABEL = 'Build v43, Dec 6, 2026';
 // Google Search Console: paste the verification code (the content="..." part) here when you set it up at launch. Blank means off.
 export const GSC_VERIFICATION = '';
 // Social sharing image (1200x630 is ideal). Put the file in public/images. Falls back to the logo until you add it.

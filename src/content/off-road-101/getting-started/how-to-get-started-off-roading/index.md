@@ -86,7 +86,7 @@ It doesn't matter if you're driving a stock Wrangler or a fully built Jeep on 37
 
 There's absolutely nothing wrong with taking a rig on 35s and lockers down an easy trail to learn how it behaves.
 
-Using a 0–10 trail difficulty scale, here's how I recommend progressing:
+Using a [0–10 trail difficulty scale](/off-road-101/find-your-first-trail/understanding-trail-difficulty), here's how I recommend progressing:
 
 | Trail Rating | Recommended Progression |
 |---|---|
