@@ -3,6 +3,7 @@ import ContentPage from '../../../components/content/ContentPage.astro';
 import { render } from 'astro:content';
 import { getPosts } from '../../../lib/content';
 import { articleProps } from '../../../lib/article';
+import OffRoad101Side from '../../../components/OffRoad101Side.astro';
 // Off-Road 101 articles live in src/content/off-road-101/<category>/<article-name>/index.md
 export async function getStaticPaths() {
   return (await getPosts()).filter(p => p.data.type === 'off-road-101').map(post => ({ params: { category: post.url.split('/')[2], slug: post.slug }, props: { post } }));
@@ -11,4 +12,4 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post.entry);
 const props = await articleProps(post, await getPosts(), headings);
 ---
-<ContentPage {...props}><Content /></ContentPage>
+<ContentPage {...props}><Content /><OffRoad101Side slot="side" active={post.url.split('/')[2]} /></ContentPage>

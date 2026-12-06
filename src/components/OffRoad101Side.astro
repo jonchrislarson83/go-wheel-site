@@ -1,0 +1,20 @@
+---
+// The Off-Road 101 topics list shown beside Off-Road 101 articles. "active" is the category id to highlight.
+import { categories } from '../data/offroad101';
+const { active } = Astro.props;
+---
+<aside class="o101-side" aria-label="Off-Road 101 topics">
+  <h2>Off-Road 101 Topics</h2>
+  <ul>{categories.map(x => <li><a href={`/off-road-101/${x.id}`} aria-current={x.id === active ? 'page' : undefined}>{x.title}</a></li>)}</ul>
+  <p class="back"><a href="/off-road-101">All of Off-Road 101</a></p>
+</aside>
+<style>
+.o101-side{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1rem;margin-top:1.4rem}
+.o101-side h2{font-size:1.4rem;margin:0 0 .7rem}
+.o101-side ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem}
+.o101-side li{margin:0}
+.o101-side li a{display:block;width:100%;box-sizing:border-box;padding:.55rem .8rem;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--text);text-decoration:none;font-weight:500;font-size:.98rem;line-height:1.25}
+.o101-side li a:hover{border-color:var(--accent);color:var(--accent)}
+.o101-side li a[aria-current]{background:var(--accent);border-color:var(--accent);color:#181c1b;font-weight:700}
+.o101-side .back{margin:.9rem 0 0;font-size:.9rem}
+</style>
