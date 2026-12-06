@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import { breadcrumbLd } from '../lib/content';
+import { shopsIntro, shopsCallout, shopGroups } from '../data/recommendedShops';
+const title = 'Recommended Off-Road Shops & Parts Suppliers | Go Wheel with Jon';
+const description = 'My personally recommended off-road shops, Jeep parts retailers, fabrication suppliers and manufacturers based on years of building and wheeling my rigs.';
+const crumbs = breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Recommended Shops & Parts Suppliers' }], '/recommended-shops');
+const tel = (p: string) => 'tel:+1' + p.replace(/\D/g, '');
+const directions = (a: string) => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(a);
+---
+<Base title={title} description={description} extraJsonLd={[crumbs]}>
+<p class="crumb"><a href="/">Home</a></p>
+<h1>Recommended Shops &amp; Parts Suppliers</h1>
+{shopsIntro.map(p => <p class="lede">{p}</p>)}
+<p class="shop-callout"><strong>{shopsCallout}</strong></p>
+{shopGroups.map(g => (
+  <section class="shop-group" aria-labelledby={g.id}>
+    <h2 id={g.id}>{g.title}</h2>
+    {g.intro && <p class="shop-intro">{g.intro}</p>}
+    <div class="shop-grid">
+      {g.shops.map(s => (
+        <div class="shop-card">
+          <h3>{s.name}</h3>
+          {s.location && <p class="shop-loc">{s.location}</p>}
+          {s.recommendedFor && <p class="shop-for"><strong>Recommended for:</strong> {s.recommendedFor}.</p>}
+          {s.note && <p class="shop-note">{s.note}</p>}
+          {(s.street || s.phone) && <div class="shop-contact">
+            {s.street && <p>{s.street}</p>}
+            {s.phone && <p><a href={tel(s.phone)}>{s.phone}</a></p>}
+          </div>}
+          <div class="shop-links">
+            <a class="shop-link" href={s.url} target="_blank" rel="noopener noreferrer">Visit website<span class="sr"> for {s.name} (opens in a new tab)</span> &rarr;</a>
+            {s.street && <a class="shop-link" href={directions(s.street)} target="_blank" rel="noopener noreferrer">Get directions<span class="sr"> to {s.name} (opens in Google Maps in a new tab)</span> &rarr;</a>}
+          </div>
+        </div>
+      ))}
+    </div>
+    {g.footnote && <p class="shop-foot">{g.footnote}</p>}
+  </section>
+))}
+<p class="meta">Contact details are copied from each business's own website. If a detail is missing from a card, the business does not list it there. This is a personal recommendations page, not a complete business directory. Some links on this site may be affiliate links; see the <a href="/affiliate-disclosure">affiliate disclosure</a>.</p>
+</Base>
+<style>
+  .crumb{margin:2rem 0 0;font-size:.95rem}
+  .shop-callout{font-size:1.25rem;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:.9rem 1.1rem;margin:1.25rem 0 .5rem;max-width:60rem}
+  .shop-group{margin-top:2.2rem}
+  .shop-intro,.shop-foot{color:var(--muted);max-width:60rem}
+  .shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin-top:1rem}
+  .shop-card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1.1rem 1.2rem;display:flex;flex-direction:column}
+  .shop-card h3{font-size:1.5rem;margin:0 0 .2rem}
+  .shop-card p{margin:.45rem 0 0;font-size:.97rem}
+  .shop-loc{color:var(--accent);font-weight:600;font-size:.9rem !important}
+  .shop-note{color:var(--muted)}
+  .shop-contact{margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--line)} .shop-contact p{margin:.15rem 0 0;font-size:.95rem}
+  .shop-links{margin-top:auto;padding-top:.9rem;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem}
+  .shop-link{font-weight:600;text-decoration:none}
+  .shop-link:hover{text-decoration:underline}
+  @media (max-width:980px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:620px){.shop-grid{grid-template-columns:minmax(0,1fr)}}
+</style>

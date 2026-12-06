@@ -14,6 +14,7 @@ export const navRow2 = [
   { href: '/news', title: 'Weekly offroad news' },
   { href: '/map', title: 'Trail review map' },
   { href: '/tools', title: 'Calculators' },
+  { href: '/recommended-shops', title: 'Recommended Shops & Parts' },
   { href: '/resources#forests', title: 'National forests' },
   { href: '/resources', title: 'Resources' },
   { href: '/events', title: 'CA offroad event calendar' },
