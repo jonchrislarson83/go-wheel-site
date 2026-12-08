@@ -22,7 +22,7 @@ export const categories: Category[] = [
     topics: [{ id: 'essential-equipment', title: 'Essential Off-Road Equipment', ask: 'What do I really need to carry?' }] },
   { id: 'driving-techniques', title: 'Driving Techniques', blurb: 'Rocks, ruts, hills, mud, and airing down your tires.',
     icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M4 15.5l6-2M20 15.5l-6-2"/>',
-    topics: [{ id: 'driving-techniques', title: 'Off-Road Driving Techniques', ask: 'How do I drive rocks, ruts, hills and mud?' }, { id: 'airing-down', title: 'Airing Down Your Tires', ask: 'Why, how much, and how do I air back up?' }] },
+    topics: [{ id: 'driving-techniques', title: 'Off-Road Driving Techniques', ask: 'How do I drive rocks, ruts, hills and mud?' }] },
   { id: 'getting-unstuck', title: 'Getting Unstuck', blurb: 'What to do first, and how to use recovery gear safely.',
     icon: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 12h7M13 9.5l2.5 2.5-2.5 2.5"/>',
     topics: [{ id: 'getting-unstuck', title: 'What to Do If You Get Stuck', ask: 'What do I do first?' }, { id: 'recovery-safety', title: 'Recovery Equipment and Safety', ask: 'What recovery gear works, and how do I use it safely?' }] },
