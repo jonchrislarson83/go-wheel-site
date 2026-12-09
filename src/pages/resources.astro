@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { forests, fireLinks, orgs, tools, CHECKED } from '../data/resources';
+import { forests, fireLinks, orgs, tools, CHECKED, communities } from '../data/resources';
 ---
 <Base title="Resources | Go Wheel with Jon" description="National forest websites, MVUM, fire restrictions, off-road organizations, weather and road conditions.">
 <h2>Resources</h2>
@@ -20,4 +20,32 @@ import { forests, fireLinks, orgs, tools, CHECKED } from '../data/resources';
 <ul>{tools.map(l => <li><a href={l.url}>{l.name}</a></li>)}</ul>
 <h2>Off-road organizations</h2>
 <ul>{orgs.map(l => <li><a href={l.url}>{l.name}</a></li>)}</ul>
+<h2 id="find-clubs">Find Local 4x4 Clubs &amp; Wheeling Communities</h2>
+<p>New to wheeling, or new to the area? Clubs, forums and Facebook groups are the best way to find people to go wheeling with. Read my article <a href="/off-road-101/find-people/finding-people-to-go-wheeling-with">Finding People to Go Wheeling With</a> for how I would start.</p>
+<a class="res-feature" href="https://cal4wheel.org/club-directory" target="_blank" rel="noopener noreferrer"><strong>Cal4Wheel Local Club Directory</strong><span>Find California four-wheel-drive clubs by name, area and district. Reach out to a few clubs, go to a meeting and ask to join a trail run before you become a member.</span><span class="res-go">Open the club directory (opens in a new tab) &rarr;</span></a>
+<h3>Forums</h3>
+<div class="res-cards">{communities.map(c => <a class="res-card" href={c.url} target="_blank" rel="noopener noreferrer"><strong>{c.name}</strong><span>{c.note}</span></a>)}</div>
+<h3>Facebook Groups</h3>
+<p>Search Facebook for the kind of group you want, then read the rules and recent posts before you join:</p>
+<ul>
+<li><strong>Local:</strong> your town or county plus "off-road", "4x4" or "Jeep".</li>
+<li><strong>Regional:</strong> your area or state, such as "Northern California off-road".</li>
+<li><strong>Vehicle-specific:</strong> your make and model, such as "Jeep Wrangler JL" or "Cherokee XJ".</li>
+<li><strong>Trail-specific:</strong> the trail you want to run, such as "Rubicon Trail".</li>
+</ul>
+<p>Introduce yourself, say what rig you have and how much experience you have, and ask about upcoming runs and trail conditions.</p>
+<h3>Events</h3>
+<p>Poker runs, jamborees and club runs are a good way to meet people. See the <a href="/events">California Off-Road Event Calendar</a>.</p>
+<style>
+.res-feature{display:block;background:var(--surface);border:1px solid var(--accent);border-left-width:4px;border-radius:4px;padding:1rem 1.2rem;margin:1rem 0;color:var(--text);text-decoration:none}
+.res-feature:hover{background:#2a312f;color:var(--text)}
+.res-feature strong{display:block;font:700 1.6rem 'Barlow Condensed',sans-serif;color:var(--accent)}
+.res-feature span{display:block;color:var(--muted)}
+.res-feature .res-go{color:var(--accent);margin-top:.4rem;font-weight:600}
+.res-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.8rem;margin:.6rem 0 1rem}
+.res-card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.8rem 1rem;color:var(--text);text-decoration:none}
+.res-card:hover{border-color:var(--accent);color:var(--text)}
+.res-card strong{display:block;font:700 1.3rem 'Barlow Condensed',sans-serif}
+.res-card span{display:block;color:var(--muted);font-size:.92rem;line-height:1.4}
+</style>
 </Base>

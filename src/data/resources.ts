@@ -114,3 +114,12 @@ export const tools = [
   { name: 'Roads: Caltrans QuickMap', url: 'https://quickmap.dot.ca.gov/' },
   { name: 'Rubicon trail conditions: Rubicon Trail Foundation', url: 'https://www.rubicontrailfoundation.org/' },
 ];
+
+// Forums for finding people to wheel with (Resources page, "Find Local 4x4 Clubs & Wheeling Communities").
+export const communities = [
+  { name: 'NAXJA', url: 'https://naxja.org/', note: 'Jeep Cherokee and Comanche community.' },
+  { name: 'Pirate4x4', url: 'https://www.pirate4x4.com/', note: 'Fabrication, rock crawling and technical discussions.' },
+  { name: 'JeepForum', url: 'https://www.jeepforum.com/', note: 'General Jeep community.' },
+  { name: 'JL Wrangler Forums', url: 'https://www.jlwranglerforums.com/', note: 'Jeep Wrangler JL community.' },
+  { name: 'IH8MUD', url: 'https://forum.ih8mud.com/', note: 'Toyota Land Cruiser and Toyota 4x4 community.' },
+];

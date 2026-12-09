@@ -22,7 +22,9 @@ Big Red represents years of wheeling, fabrication, repairs, upgrades and lessons
 
 Unlike a more traditional lifted Jeep Cherokee, this XJ incorporates heavy-duty drivetrain components, custom fabrication, hydraulic-assist steering, extensive unibody reinforcement and a full roll cage.
 
-<p><a class="btn" href="https://naxja.org/threads/yet-another-build-thread-for-an-xj-on-40s-and-one-tons-in-norcal.1121498/" target="_blank" rel="noopener">Read the original NAXJA build thread</a></p>
+<p><a class="btn" href="https://naxja.org/threads/yet-another-build-thread-for-an-xj-on-40s-and-one-tons-in-norcal.1121498/" target="_blank" rel="noopener">Read My Original NAXJA Build Thread</a></p>
+
+The thread was started in June 2015 and has approximately 146,000 views, 842 replies and 43 pages. These statistics are approximate as of December 2026.
 
 **Big Red XJ video walkthrough**
 

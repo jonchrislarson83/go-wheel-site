@@ -1,20 +1,204 @@
 ---
 import Base from '../layouts/Base.astro';
+import Pic from '../components/Pic.astro';
 import { social } from '../data/site';
+import { getPhoto } from '../lib/photos';
+import { fromMeta } from '../lib/photos';
+import bigRedCover from '../content/rig-builds/big-red-xj/cover.webp';
+import jlurCover from '../content/rig-builds/2020-jeep-wrangler-jlur/cover.webp';
+const title = 'About Jon Larson | 30+ Years of Off-Road Experience | Go Wheel with Jon';
+const description = 'Meet Jon Larson, an off-road enthusiast with 30+ years of experience, 50+ Jeep Cherokee XJs owned, and decades of vehicle building, trail stewardship and camping experience.';
+const NAXJA_THREAD = 'https://naxja.org/threads/yet-another-build-thread-for-an-xj-on-40s-and-one-tons-in-norcal.1121498/';
+const jon = await getPhoto('about', 'jon', 900);
+const bigRed = await fromMeta(bigRedCover as any, { alt: "Jon's red Jeep Cherokee XJ on a rock obstacle", pos: '50% 30%', maxW: 900 });
+const jlur = await fromMeta(jlurCover as any, { alt: "Jon's 2020 Jeep Wrangler Unlimited Rubicon on the trail", pos: '85% 55%', maxW: 900 });
+const wagoneer = await getPhoto('rigs', 'green-wagoneer', 900);
+const raptor = await getPhoto('rigs', 'raptor', 900);
+const highlights = [
+  { big: '30+ Years', small: 'Off-road and camping experience' },
+  { big: '24 Years', small: 'Building and wheeling Jeep Cherokee XJs' },
+  { big: '50+ XJs', small: 'Personally owned' },
+  { big: '~146,000 Views', small: 'Original NAXJA XJ build thread' },
+  { big: '20+ Years', small: 'Steering, suspension and death wobble troubleshooting' },
+  { big: '2,000 Hours', small: 'Jeep Wagoneer restoration' },
+  { big: 'Former NAXJA President', small: '' },
+  { big: 'Current RTF Director', small: 'Rubicon Trail Foundation' },
+];
+const rigs = [
+  { h: 'Jeep Cherokee XJ — Big Red', pic: bigRed, href: '/rig-builds/big-red-xj', link: 'See the Big Red XJ build', p: [
+    "The Jeep Cherokee XJ is the platform I know best. After owning more than 50 of them and spending 24 years building and wheeling them, I've experienced just about every level of Cherokee build.",
+    'My current built XJ runs one-ton axles, an Atlas transfer case, 40-inch tires and a full cage.',
+    'Building XJs has taught me an incredible amount about suspension geometry, steering, drivetrain strength, fabrication, gearing, reliability and what it takes to build a capable rock crawler.',
+    'Much of my experience with these vehicles is documented through my original NAXJA build thread, YouTube videos and technical articles.'] },
+  { h: '2020 Jeep Wrangler Unlimited Rubicon', pic: jlur, href: '/rig-builds/2020-jeep-wrangler-jlur', link: 'See the JLUR build', p: [
+    'I love my JLUR for camping, exploring and wheeling the Rubicon Trail.',
+    "As much as I love this Jeep, it's been a nightmare at times when it comes to steering wander and death wobble. Luckily, I've been diagnosing and repairing steering and suspension problems for over 20 years.",
+    "I've spent countless hours researching, measuring, testing and experimenting with suspension and steering components.",
+    'Much of what I’ve learned while troubleshooting this Jeep is shared through my technical articles and YouTube videos, with the goal of helping other owners diagnose their problems without unnecessarily throwing money at parts.'], extra: { href: '/death-wobble', label: 'Death wobble resource' } },
+  { h: '1983 Jeep Wagoneer', pic: wagoneer, href: '/rig-builds/1983-jeep-wagoneer', link: 'See the Wagoneer build', p: [
+    'One of my favorite vehicles is my classic FSJ Wagoneer.',
+    "I've invested approximately 2,000 hours restoring it over the last five-plus years. It's been a long project, but it's also been incredibly rewarding.",
+    "She's almost too pretty to wheel, which is probably why she hasn't made it onto the trail yet.",
+    'I enjoy working on older vehicles just as much as I enjoy building modern off-road rigs.'] },
+  { h: '2024 Ford Ranger Raptor', pic: raptor, href: '/rig-builds/2024-ford-ranger-raptor', link: 'See the Ranger Raptor build', p: [
+    'The Ranger Raptor is one of the newest additions to my fleet.',
+    'After spending decades primarily building and wheeling Jeeps, the Ranger Raptor gives me an opportunity to experience a different off-road platform and share my ownership experiences, modifications and lessons learned.'] },
+];
 ---
-<Base title="About | Go Wheel with Jon" description="Jon Larson: over 30 years of building and wheeling, from Colfax, California.">
-<article>
+<Base title={title} description={description} image={jon?.src} imageAlt={jon?.alt}>
+<article class="about">
 <h1>About Jon</h1>
-<p>I've been wheeling for over 30 years. I live in Colfax, California, and I started the Go Wheel with Jon channel a couple of years ago to share the builds, the fixes and the trips.</p>
-<h2>Wheeling history</h2>
+
+<ul class="hl" aria-label="Experience highlights">{highlights.map(h => <li><strong>{h.big}</strong>{h.small && <span>{h.small}</span>}</li>)}</ul>
+
+<div class="intro">
+  {jon && <figure class="jon"><Pic p={jon} sizes="(min-width:800px) 300px, 100vw" /></figure>}
+  <div>
+    <p>I'm Jon Larson, a lifelong off-road enthusiast with over 30 years of experience wheeling, camping, exploring and working on vehicles.</p>
+    <p>I've spent 24 years building, modifying, repairing and wheeling Jeep Cherokee XJs, and I've personally owned more than 50 XJs over the years. I know XJs front to back, from their engines, transmissions and transfer cases to their electrical systems, steering, suspension and axles.</p>
+    <p>I've built and wheeled everything from mildly modified Cherokees running Dana 30 and Dana 44 axles to dedicated rock crawlers running one-ton axles, Atlas transfer cases, 40-inch tires and full cages.</p>
+    <p>Over the years, I've also owned Jeep Comanche MJs, a 1959 Jeep CJ-5, an International Harvester Scout 800A, a Scout II and several other rigs.</p>
+    <p>I've learned what works, what breaks, what's worth upgrading and what's a complete waste of money. Much of that knowledge comes from decades of wrenching in my own garage, experimenting with different setups, breaking parts and fixing things on the trail.</p>
+  </div>
+</div>
+
+<h2>Over a Decade of Publicly Documented XJ Builds</h2>
+<p>Long before starting my YouTube channel, I was documenting my vehicle builds, sharing technical knowledge and participating in discussions within the <a href="https://naxja.org/" target="_blank" rel="noopener">NAXJA</a> community.</p>
+<p>My original XJ build thread, started in June 2015, has accumulated approximately:</p>
 <ul>
-  <li>Former NAXJA board member, 12+ years</li>
-  <li>Rubicon Trail Foundation board member, 5+ years and current</li>
-  <li class="todo">Jon: add the rest. When you started, your first rig, your first Rubicon run, clubs, trail work.</li>
+  <li>146,000 views</li>
+  <li>842 replies</li>
+  <li>43 pages of build documentation and technical discussion</li>
+  <li>Over 11 years of build history</li>
 </ul>
+<p>The thread documents the evolution of my XJ on one-ton axles and 40-inch tires, including fabrication, suspension, steering, drivetrain modifications, trail experiences, failures and lessons learned along the way.</p>
+<p class="thread"><a class="btn" href={NAXJA_THREAD} target="_blank" rel="noopener">Read My Original NAXJA Build Thread</a></p>
+<p class="meta">Thread statistics are approximate as of December 2026.</p>
+
+<h2>My Rigs</h2>
+{rigs.map(r => (
+  <section class="rig">
+    <h3>{r.h}</h3>
+    <div class="rigbody">
+      <figure><a href={r.href}>{r.pic && <Pic p={r.pic} sizes="(min-width:800px) 320px, 100vw" />}</a></figure>
+      <div>
+        {r.p.map(t => <p>{t}</p>)}
+        <p class="links"><a href={r.href}>{r.link} &rarr;</a>{r.extra && <> · <a href={r.extra.href}>{r.extra.label} &rarr;</a></>}</p>
+      </div>
+    </div>
+  </section>
+))}
+<p>You can see them all on my <a href="/rig-builds">rig builds</a> page, and learn how to build your own in <a href="/build-a-rig">Build a Rig</a>.</p>
+
+<h2>Camping Without Breaking the Bank</h2>
+<p>I'm obsessed with camping gear, but not necessarily the fancy, expensive equipment you see all over social media.</p>
+<p>I enjoy researching, testing and finding affordable camping equipment that actually works. I'm interested in real-world performance, reliability and value rather than simply buying the most expensive products available.</p>
+<p>Some of my favorite camping equipment comes from ordinary retailers like Walmart, Costco and Amazon.</p>
+<p>I track my gear for every camping trip, maintain equipment checklists and use Excel spreadsheets to plan my meals and organize my trips.</p>
+<p>I'm constantly refining what I bring, figuring out what I actually use, what I don't need and what could make camping easier.</p>
+<p>I'm a big believer that you don't need a $100,000 overland build, a rooftop tent, an expensive drawer system or thousands of dollars in camping accessories to get outside and have a great time.</p>
+<p>A good ground tent, reliable equipment, proper preparation and a group of friends can make for an incredible camping trip.</p>
+<p>My camping gear recommendations are based on actual experience, not simply product descriptions or what's popular on social media.</p>
+<p class="links"><a href="/camping-gear">Camping gear</a> · <a href="/trip-planner">Free Excel Trip Planner</a> · <a href="/free-downloads">Free downloads &amp; checklists</a></p>
+
+<h2>Off-Road Community Leadership &amp; Trail Stewardship</h2>
+<p>I've spent many years volunteering, serving in leadership positions and giving back to the off-road community.</p>
+<div class="org">
+  <section>
+    <h3><a href="https://www.rubicontrailfoundation.org/" target="_blank" rel="noopener">Rubicon Trail Foundation (RTF)</a></h3>
+    <ul>
+      <li>Director — 5+ years, currently serving</li>
+      <li>Social Media Committee Chairman</li>
+      <li>Organized and ran Cantina for the Con for one year</li>
+      <li>Trail stewardship and maintenance</li>
+      <li>Fundraising and community outreach</li>
+      <li>Public education and responsible recreation</li>
+      <li>Protecting motorized access to the Rubicon Trail</li>
+    </ul>
+  </section>
+  <section>
+    <h3><a href="https://naxja.org/" target="_blank" rel="noopener">North American XJ Association (NAXJA)</a></h3>
+    <ul>
+      <li>Board member — 12+ years</li>
+      <li>Former President</li>
+      <li>Former Vice President</li>
+      <li>Former Treasurer</li>
+      <li>Sponsorship Coordinator</li>
+    </ul>
+  </section>
+</div>
+<p>My involvement with these organizations has given me experience beyond simply building vehicles and going wheeling.</p>
+<p>Protecting our public lands, maintaining our trails and ensuring responsible motorized access are extremely important to me.</p>
+<p>We all have a responsibility to take care of the trails and forests we enjoy, educate new wheelers and help ensure these opportunities remain available for future generations.</p>
+
+<h2>Why I Built This Website</h2>
+<p>I created Go Wheel with Jon to share my experiences, document my builds, review trails, test camping equipment and help others learn about off-roading.</p>
+<p>This website is an extension of my <a href={social.youtube} target="_blank" rel="noopener">YouTube channel</a> and a place to bring decades of firsthand experience together into one useful resource.</p>
+<p>There's a lot of information available online, but it can be difficult to figure out what's actually necessary, what's worth spending money on and what works in real-world conditions.</p>
+<p>My goal is to provide practical, experience-based information, including:</p>
+<ul>
+  <li><a href="/off-road-101">Off-Road 101</a> educational articles</li>
+  <li>Jeep Cherokee XJ <a href="/technical">technical information</a></li>
+  <li>Steering and suspension troubleshooting</li>
+  <li><a href="/death-wobble">Death wobble diagnosis</a></li>
+  <li>Vehicle builds and modifications (<a href="/rig-builds">rig builds</a>, <a href="/build-a-rig">Build a Rig</a>)</li>
+  <li><a href="/trails">Trail reviews</a></li>
+  <li>Interactive <a href="/map">trail map</a></li>
+  <li>Affordable <a href="/camping-gear">camping gear</a> recommendations</li>
+  <li>Real-world equipment testing</li>
+  <li><a href="/tools">Off-road calculators</a></li>
+  <li>Free downloadable <a href="/free-downloads">checklists</a></li>
+  <li>Excel trip planners and meal planners (<a href="/trip-planner">Free Excel Trip Planner</a>)</li>
+  <li>Weekly <a href="/news">off-road news</a></li>
+  <li>California <a href="/events">off-road events</a></li>
+  <li>Local 4x4 clubs and <a href="/resources#find-clubs">community resources</a></li>
+  <li>National Forest information (<a href="/resources#forests">national forests</a>)</li>
+  <li>Trail stewardship and land-use information (<a href="/resources">resources</a>)</li>
+</ul>
+<p>I'm not here to tell you that you need the most expensive equipment, the biggest tires or the fanciest rig.</p>
+<p>I want to help people make informed decisions, avoid wasting money, build capable and reliable vehicles and spend more time enjoying the outdoors.</p>
+
+<h2>I'm Still a Fan of Off-Roading</h2>
+<p>I'm also a huge fan of the off-road community and enjoy watching other YouTube creators, including:</p>
+<ul>
+  <li>The Dirt Head Shed</li>
+  <li>Fred Williams — 4xFredWilliams</li>
+  <li>4WD Adventure Crew</li>
+</ul>
+<p>I enjoy seeing what other people build, how they approach problems, where they go wheeling and what they learn along the way.</p>
+<p>Even after more than 30 years, I'm still learning, experimenting, breaking things, fixing things and finding new places to explore.</p>
+<p>Whether you're building your first Cherokee, troubleshooting death wobble, planning a Rubicon Trail trip or simply looking for affordable camping equipment, hopefully you'll find something useful here.</p>
+<p>See you on the trail!</p>
+<p class="sign">— Jon Larson</p>
+
 <h2>Follow along</h2>
 <div class="row"><a class="btn" href={social.youtube}>YouTube</a><a class="btn ghost" href={social.instagram}>Instagram</a><a class="btn ghost" href={social.facebook}>Facebook</a>{social.tiktok && <a class="btn ghost" href={social.tiktok}>TikTok</a>}</div>
 <h2>Get in touch</h2>
 <p>Questions, collabs or a trail you think I should run? <a href="/contact">Send me a message.</a></p>
 </article>
+<style>
+.about{max-width:none}
+.about h1{margin-top:1.5rem}
+.hl{list-style:none;padding:0;margin:1rem 0 1.8rem;display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+.hl li{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:4px;padding:.6rem .8rem}
+.hl strong{display:block;font:700 1.45rem/1.1 'Barlow Condensed',sans-serif;color:var(--accent)}
+.hl span{display:block;color:var(--muted);font-size:.85rem;line-height:1.3;margin-top:.15rem}
+@media(max-width:900px){.hl{grid-template-columns:repeat(2,1fr)}}
+.about>p,.about>ul,.intro>div,.rigbody>div,.org{max-width:70ch}
+.intro{display:flex;gap:1.5rem;align-items:flex-start}
+.jon{flex:0 0 300px;margin:0}
+.jon img,.rigbody img{width:100%;height:auto;border-radius:4px;display:block;object-fit:cover;object-position:var(--pos,50% 50%)}
+.rig{margin:1.5rem 0}
+.rig h3{font-size:1.6rem;margin:0 0 .6rem}
+.rigbody{display:flex;gap:1.5rem;align-items:flex-start}
+.rigbody figure{flex:0 0 320px;margin:0}
+.rigbody img{aspect-ratio:4/3}
+.org{display:grid;grid-template-columns:1fr 1fr;gap:1rem;max-width:none}
+.org section{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:.8rem 1.1rem}
+.org h3{margin:0 0 .4rem;font-size:1.5rem}
+.org ul{margin:0;padding-left:1.2rem}
+.thread{margin:1rem 0 .3rem}
+.sign{font-weight:600}
+@media(max-width:800px){.intro,.rigbody{flex-direction:column}.jon,.rigbody figure{flex:none;width:100%}.org{grid-template-columns:1fr}}
+</style>
 </Base>

@@ -8,7 +8,7 @@ export const heroSlides: { src: string; alt: string; pos?: string }[] = [
 ];
 
 // Facts shown in the About box and hero text
-export const YEARS = 35; // years of experience. The hero text and About box both use it
+export const YEARS = 30; // years of experience. The hero text and About box both use it
 
 // Hero headline, one string per line
 export const HEADLINE = ['Explore More.'];
