@@ -9,10 +9,10 @@ const files = import.meta.glob<ImageMetadata>('/src/assets/photos/**/*.{jpg,jpeg
 export type Pic = { src: string; srcset?: string; width?: number; height?: number; alt?: string; pos?: string; name?: string };
 const SIZES = [480, 800, 1280, 1920];
 
-async function make(meta: ImageMetadata, key: string, maxW: number): Promise<Pic> {
+async function make(meta: ImageMetadata, key: string, maxW: number, quality = 78): Promise<Pic> {
   const widths = SIZES.filter(w => w <= Math.min(meta.width, maxW));
   if (widths.length === 0) widths.push(Math.min(meta.width, maxW));
-  const imgs = await Promise.all(widths.map(w => getImage({ src: meta, width: w, format: 'webp' })));
+  const imgs = await Promise.all(widths.map(w => getImage({ src: meta, width: w, format: 'webp', quality })));
   const last = imgs[imgs.length - 1];
   const info = photoInfo[key] ?? {};
   return {
@@ -35,8 +35,8 @@ export async function getPhoto(folder: string, name: string, maxW = 1280): Promi
   return e ? make(e.meta, `${folder}/${e.name}`, maxW) : null;
 }
 /** Every photo in a folder, in file name order. With a prefix such as 'my-post/', only that sub-folder, and name is the file name without the prefix. */
-export async function getFolder(folder: string, maxW = 1920, prefix = ''): Promise<Pic[]> {
-  return Promise.all(entries(folder, prefix).map(async e => ({ ...(await make(e.meta, `${folder}/${e.name}`, maxW)), name: e.name.slice(prefix.length) })));
+export async function getFolder(folder: string, maxW = 1920, prefix = '', quality = 78): Promise<Pic[]> {
+  return Promise.all(entries(folder, prefix).map(async e => ({ ...(await make(e.meta, `${folder}/${e.name}`, maxW, quality)), name: e.name.slice(prefix.length) })));
 }
 
 /** A Pic from an image that sits inside an article folder (cover.webp, gallery photos). SVG diagrams are used as they are. */

@@ -15,7 +15,7 @@ import { heroSlides, HEADLINE, trailShort, startCards, YEARS, stewardPhoto, abou
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 const videos = (await getVideos()).slice(0, 3);
 // Photos dropped into src/assets/photos/<folder> override the placeholders below.
-const heroFolder = await getFolder('hero', 1280);
+const heroFolder = await getFolder('hero', 1280, '', 68);
 // Photos from the hero folder come first. Until there are at least 4, the older placeholder photos fill in after them.
 const heroOwn = heroFolder.map(p => ({ p, alt: p.alt ?? 'Off-road photo from Jon', pos: p.pos }));
 const heroFill = heroSlides.map(sl => ({ p: { src: sl.src } as any, alt: sl.alt, pos: sl.pos }));
@@ -106,7 +106,7 @@ const techList = [
     <p class="more"><a href="/tools">View All Calculators &rarr;</a></p></section>
   <section class="panel"><h2>My Rig Builds</h2>
     <div class="rigs2">{jonsRigs.map(r => <a class="rigmini" href={buildHref(r.key) ?? r.href ?? '/rig-builds'}>
-      <div class="media" style={`--pos:${r.pos ?? '50% 50%'}`}>{rigPics[r.name] ? <Pic p={rigPics[r.name]} alt={r.name} sizes="(min-width:1000px) 15vw, 45vw" /> : r.photo ? <img src={r.photo} alt={r.name} loading="lazy" width="320" height="200" /> : <div class="iconbox"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.rig} /></div>}</div>
+      <div class="media" style={`--pos:${r.pos ?? '50% 50%'}`}>{rigPics[r.name] ? <Pic p={rigPics[r.name]} alt={r.name} sizes="(min-width:1000px) 15vw, 45vw" /> : r.photo ? <img src={r.photo.replace(/\.webp$/, '-480.webp')} srcset={`${r.photo.replace(/\.webp$/, '-480.webp')} 480w, ${r.photo.replace(/\.webp$/, '-800.webp')} 800w`} sizes="(min-width:1000px) 15vw, 45vw" alt={r.name} loading="lazy" decoding="async" width="480" height="300" /> : <div class="iconbox"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.rig} /></div>}</div>
       <div class="rt"><h3>{r.name}</h3><p>{r.short ?? r.what}</p></div></a>)}</div>
     <p class="more"><a href="/rig-builds">See all rig builds &rarr;</a></p></section>
 </div>
@@ -181,9 +181,11 @@ h2.sec{margin:1.6rem 0 .7rem}
 .hshow .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(24,28,27,.6);color:var(--text);border:1px solid var(--line);width:2.4rem;height:3.2rem;font-size:2rem;line-height:1;cursor:pointer;padding:0}
 .hshow .nav:hover{background:var(--accent);color:#181c1b}
 .hshow .prev{left:.4rem}.hshow .next{right:.4rem}
-.dots{position:absolute;left:0;right:0;bottom:.6rem;display:flex;gap:.5rem;justify-content:center}
-.dots button{width:.7rem;height:.7rem;border-radius:50%;border:1px solid var(--text);background:transparent;padding:0;cursor:pointer}
-.dots button.on{background:var(--accent);border-color:var(--accent)}
+.dots{position:absolute;left:0;right:0;bottom:.1rem;display:flex;gap:0;justify-content:center}
+/* Each dot is a 1.5rem tap area (the visible dot is the small circle inside it), so fingers can hit the right one. */
+.dots button{position:relative;width:1.5rem;height:1.5rem;border:0;background:transparent;padding:0;cursor:pointer}
+.dots button::after{content:'';position:absolute;inset:.4rem;border-radius:50%;border:1px solid var(--text);background:transparent}
+.dots button.on::after{background:var(--accent);border-color:var(--accent)}
 @media(max-width:850px){.hero2{grid-template-columns:1fr}.hshow{-webkit-mask-image:none;mask-image:none}.slides img{height:260px;aspect-ratio:auto;max-height:none}}
 @media(prefers-reduced-motion:reduce){.track{transition:none}.wc,.tile,.trow,.rigmini,.vcard,.gtile{transition:none!important}}
 svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -219,7 +221,7 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 .cols.d{grid-template-columns:1fr 1fr;align-items:start}
 .rcol{display:flex;flex-direction:column;gap:1rem}
 @media(max-width:1000px){.cols.a,.cols.b,.cols.c,.cols.d{grid-template-columns:1fr}}
-.more{margin:.8rem 0 0;font-size:.9rem}.more a:not(.btn){font-weight:600}
+.more{margin:.8rem 0 0;font-size:.9rem}.more a:not(.btn){font-weight:600;display:inline-block;padding:.3rem 0}
 .intro{margin:-.3rem 0 .8rem;font-size:.9rem}
 /* calculators */
 .calcgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
@@ -287,7 +289,7 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 .side p{margin:.2rem 0 .6rem;font-size:.95rem}
 .side .push{margin-top:auto;margin-bottom:0}
 .chips{list-style:none;padding:0;margin:.2rem 0 .6rem;display:flex;flex-wrap:wrap;gap:.4rem}
-.chips a{display:block;border:1px solid var(--line);border-radius:99px;padding:.12rem .7rem;font-size:.85rem;text-decoration:none}
+.chips a{display:block;border:1px solid var(--line);border-radius:99px;padding:.25rem .7rem;font-size:.85rem;text-decoration:none}
 .chips a:hover{border-color:var(--accent)}
 .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin:.2rem 0 .8rem}
 .facts strong{display:block;font:700 1.9rem/1 'Barlow Condensed',sans-serif;color:var(--accent)}.facts span{color:#c2c6ba;font-size:.8rem;line-height:1.25;display:block;margin-top:.15rem}

@@ -1,5 +1,8 @@
 ---
-// YouTube thumbnail in true 16:9 (no black bars). Falls back to the smaller 16:9 size if the big one is missing.
+// YouTube thumbnail in true 16:9 (no black bars). Cards show it at about 150 to 330 px wide, so we load YouTube's 320x180 size
+// (WebP where the browser supports it, JPG otherwise) instead of the 1280x720 file. Falls back to the JPG if the WebP is missing.
 const { id, alt = '', eager = false } = Astro.props;
+const jpg = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const webp = `https://i.ytimg.com/vi_webp/${id}/mqdefault.webp`;
 ---
-<img class="thumb" src={`https://i.ytimg.com/vi/${id}/hq720.jpg`} alt={alt} width="1280" height="720" loading={eager ? 'eager' : 'lazy'} onerror={`this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/mqdefault.jpg'`} />
+<picture><source type="image/webp" srcset={webp} /><img class="thumb" src={jpg} alt={alt} width="320" height="180" loading={eager ? 'eager' : 'lazy'} decoding="async" /></picture>

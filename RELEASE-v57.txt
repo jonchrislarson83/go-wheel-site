@@ -1,0 +1,32 @@
+GO WHEEL WITH JON - BUILD v57 (targeted performance and accessibility fixes)
+IMPORTANT: The Astro build could NOT be run here (no network, no node_modules). Nothing is build-tested, and the PageSpeed numbers below are NOT measured. Watch the Cloudflare build log. If it fails, send me the log.
+
+INSTALL
+Upload the zip contents over the repo (same folders). Nothing needs deleting. New binary files are included (rig card WebPs, logo-header.webp).
+
+WHAT CHANGED
+1. YouTube thumbnails (components/Thumb.astro, used by every video card): 320x180 WebP (JPG fallback) instead of 1280x720. The click-to-play players in articles and map popups are unchanged.
+2. Rig cards: new small copies public/images/rigs/big-red-xj-480/800.webp and jlur-480/800.webp used on the homepage and Rig Builds page. Full-size originals and build pages untouched.
+3. Header and footer logo: new public/images/logo-header.webp (12 KB vs 305 KB). logo600.png and favicon.png untouched (still used for structured data and sharing).
+4. Hero photos: encoded at quality 68 (was 78) via a new quality option in lib/photos.ts; same sizes, first slide still eager and preloaded, others still load after page load.
+5. Layout shift (CLS 0.127): most likely cause was the fixed header. Its height was measured after first paint, and the page content (padded by that height) jumped. The header is now position: sticky (same look, no padding needed), so its height can't push the page. Fonts: see 6.
+6. Fonts: scripts/fetch-fonts.mjs (npm prebuild) downloads Barlow Condensed and IBM Plex Sans (SIL Open Font License) at build time into public/fonts with hashed names; Base.astro inlines @font-face and preloads the two main files. If the download fails, the site falls back to a normal Google Fonts stylesheet (the original v55 way, no longer delayed). Build log will say "fetch-fonts: saved 5 font files" or "fetch-fonts: skipped".
+7. Accessibility: footer column titles were h4 and skipped heading levels; now styled paragraphs (same look). Card titles directly under a page H1 now carry aria-level 2 (same look). Carousel dots now have a 24px tap area (same visible dot). Homepage "more" links, topic chips and social icons got a little padding for tap size. Calculators untouched, so heading order on /tools may still be flagged.
+8. Caching: /images/* cached 7 days (names don't change when a photo is replaced, so not a year). /_astro and /fonts still immutable. HTML not cached long. Third-party files (YouTube, Google) can't be changed by us.
+9. Sample article removed from the build entirely (lib/content.ts skips it, even on draft-preview builds). The folder remains in the repo; you may delete src/content/technical/maintenance/sample-how-publishing-works in GitHub if you want it gone.
+10. Build label v57; SEO-SETUP.md updated.
+Unchanged: contact form, affiliate disclosures, calculators, noindex, Analytics off, logo600.png, favicon, original photos.
+
+NOT FIXED / UNKNOWN
+- Mobile best practices 96 and agentic browsing 1/2: I don't have the failing audit names. One possible v56 cause I fixed anyway: the footer logo had mismatched width/height (44x44 on a non-square image). Send me the exact failing items.
+- Mobile 90+ and LCP 2.5s: expected to improve (smaller hero, thumbnails, logo, no layout jump) but unmeasured. Hero photos remain the biggest item; the first slide may need more shrinking if LCP stays high.
+- Touch target and heading order fixes are based on reading the code; PageSpeed did not tell me which elements failed. Send the element list if either still fails.
+- Cache lifetime: remaining flags will be third-party.
+
+TRAFFIC LIGHT
+GREEN (coded, untested): thumbnails, rig/logo variants, header fix, heading/aria fixes, tap targets, cache headers, sample article hidden.
+YELLOW: font download at build (has automatic fallback), CLS/LCP/score targets (unmeasured), best practices and agentic items (cause unknown).
+RED: none known. Build not run.
+
+POST-DEPLOY
+Cloudflare log: look for fetch-fonts line. Footer shows Build v57. View source: noindex still present. Homepage: logo crisp, rig cards look the same, carousel dots work, swipe works. Videos page and trail cards show thumbnails. /technical has no sample article. Re-run PageSpeed mobile (twice) and send CLS, LCP, and the failing items.

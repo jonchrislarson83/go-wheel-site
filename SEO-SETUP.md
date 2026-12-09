@@ -89,8 +89,13 @@ Alternative already built in: Cloudflare Web Analytics (`CF_ANALYTICS_TOKEN`), w
 - Photos in `src/assets` are resized and converted to WebP automatically by the build.
 - Homepage: only the first hero slide loads at once; the rest load after the page finishes loading.
 
-**Fonts (not yet self-hosted)**
-Fonts still come from Google Fonts, now loaded without blocking the first paint. To self-host: download Barlow Condensed 600/700 and IBM Plex Sans 400/500/600 as woff2, put them in `public/fonts/`, add `@font-face` rules with `font-display: swap` in Base.astro, preload the two most used, and remove the Google Fonts links. `_headers` already caches `/fonts/*` for a year.
+**Fonts (self-hosted at build time, v57)**
+`scripts/fetch-fonts.mjs` runs before every build (npm `prebuild`). It downloads Barlow Condensed and IBM Plex Sans (free, SIL Open Font License) from Google Fonts into `public/fonts/` with a hash in each file name, and writes `src/data/fonts.generated.json`. Base.astro then inlines the `@font-face` rules and preloads the two main files. If the download fails for any reason, the script exits quietly and the site loads fonts from Google exactly like before. Check the Cloudflare build log for the line `fetch-fonts: saved 5 font files` (success) or `fetch-fonts: skipped` (fallback). To change fonts, edit CSS_URL in the script.
+
+**Image variants (v57)**
+- YouTube thumbnails in cards use `components/Thumb.astro`: 320x180 WebP with JPG fallback.
+- Rig card photos: `public/images/rigs/<name>-480.webp` and `-800.webp` are small copies for cards. The full-size files are untouched for build pages. Add the same two sizes when you add a new rig photo to `data/rigs.ts`.
+- Header and footer logo: `public/images/logo-header.webp` (small copy). The original `logo600.png` stays for structured data and social sharing.
 
 **Caching**
-`public/_headers` caches `/_astro/*` and `/fonts/*` as immutable. HTML is not cached long.
+`public/_headers` caches `/_astro/*` and `/fonts/*` as immutable (their names change with content), and `/images/*` for 7 days. HTML is not cached long.

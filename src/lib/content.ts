@@ -223,7 +223,8 @@ let loaded: Promise<Post[]> | undefined;
 export function getAllPosts(): Promise<Post[]> {
   loaded ??= (async () => {
     const issues: Issue[] = [];
-    const entries = await getCollection('articles');
+    // The publishing sample is a how-to for Jon, not site content. It is kept in the repo but never built, even on preview builds that show drafts.
+    const entries = (await getCollection('articles')).filter(e => !e.id.includes('sample-how-publishing-works'));
     const posts = entries.map(e => build(e, issues)).filter((p): p is Post => !!p);
 
     // duplicate web addresses

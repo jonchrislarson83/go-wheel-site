@@ -14,7 +14,7 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
   <div class="am">{pic ? <Pic p={pic} alt="" sizes="(min-width:900px) 320px, 90vw" /> : <div class="afb"><span>{categoryLabel(p.data.category) || contentTypes[p.data.type].label}</span></div>}</div>
   <div class="ab">
     <p class="ak">{p.data.draft && <b class="dr">DRAFT</b>}{p.data.featured && <b class="ft">Featured</b>}{categoryLabel(p.data.category) || contentTypes[p.data.type].label}</p>
-    <h3>{p.data.title}</h3>
+    <h3 role="heading" aria-level="2">{p.data.title}</h3>
     <p>{p.data.description}</p>
     {p.data.vehicles.length > 0 && <p class="av">{p.data.vehicles.map(vehicleLabel).join(' · ')}</p>}
     <p class="meta">{fmtDate(p.data.date)}{p.data.updated && +p.data.updated !== +p.data.date ? ` · updated ${fmtDate(p.data.updated)}` : ''}{!['news-report', 'event'].includes(p.data.type) ? ` · ${p.data.readingTime} min read` : ''}</p>

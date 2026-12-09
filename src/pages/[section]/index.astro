@@ -12,5 +12,5 @@ const posts = (await getPosts()).filter(p => section === 'comparisons' ? p.data.
 <Base title={`${info.title} | Go Wheel with Jon`} description={info.blurb} collection={true}>
 <h1 class="pt">{info.title}</h1><p class="lede">{info.blurb}</p>
 {posts.length === 0 ? <p class="meta">Nothing here yet.</p> :
-<div class="grid">{posts.map(p => <a class="card" href={postUrl(p)}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div>}
+<div class="grid">{posts.map(p => <a class="card" href={postUrl(p)}><div><h3 role="heading" aria-level="2">{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div>}
 </Base>
