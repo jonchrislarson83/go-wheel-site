@@ -3,6 +3,9 @@
 // weekly news, trail reviews and events. Every part is optional: it only shows when the data is there.
 import Base from '../../layouts/Base.astro';
 import Pic from '../Pic.astro';
+import AffiliateNotice from '../AffiliateNotice.astro';
+import SponsorNotice from '../SponsorNotice.astro';
+import Disclaimer from '../Disclaimer.astro';
 import { calculators as allCalcs } from '../../data/calculators';
 import { fmtDate, breadcrumbLd, articleLd, videoLd, type Crumb } from '../../lib/content';
 import { getVideos } from '../../lib/videos';
@@ -24,12 +27,13 @@ export interface Props {
   draft?: boolean; readingTime?: number; difficulty?: string; caption?: string;
   chips?: { label: string; href?: string }[];
   sources?: { title: string; url?: string }[];
-  affiliate?: boolean; keywords?: string[]; section?: string;
+  affiliate?: boolean; keywords?: string[]; section?: string; authorBox?: boolean;
+  sponsorship?: { sponsor?: string; provided?: boolean; discounted?: boolean }; visited?: Date; disclaimer?: 'trail' | 'technical'; hasCalc?: boolean;
 }
 const { title, description, path, crumbs, published, updated, author = 'Jon Larson', ldType = 'Article', extraLd = [],
   image = null, gallery = [], videos = [], specs = [], specsTitle = 'Specifications', comparison, products = [],
   calculators = [], related = [], toc = [], tocTitle = 'On this page', kicker,
-  draft = false, readingTime, difficulty, caption, chips = [], sources = [], affiliate = false, keywords = [], section } = Astro.props;
+  draft = false, readingTime, difficulty, caption, chips = [], sources = [], affiliate = false, keywords = [], section, authorBox = false, sponsorship, visited, disclaimer, hasCalc = false } = Astro.props;
 const calcs = calculators.map(id => allCalcs.find(c => c.id === id)).filter(Boolean) as typeof allCalcs;
 const ytOk = (id: string) => /^[\w-]{11}$/.test(id);
 const vids = videos.filter(v => ytOk(v.id));
@@ -63,11 +67,15 @@ const ld = [
     {readingTime && <> · {readingTime} min read</>}
   </p>}
   {(chips.length > 0 || difficulty) && <p class="cp-chips">{difficulty && <span class="tag">{difficulty}</span>}{chips.map(c => c.href ? <a class="tag" href={c.href}>{c.label}</a> : <span class="tag">{c.label}</span>)}</p>}
+  {sponsorship && <SponsorNotice sponsor={sponsorship.sponsor} provided={sponsorship.provided} discounted={sponsorship.discounted} />}
+  {affiliate && <AffiliateNotice />}
   <slot name="top" />
   {image && <figure class="cp-feat"><Pic p={image} alt={image.alt ?? title} eager={true} sizes="(min-width:900px) 800px, 100vw" />{caption && <figcaption>{caption}</figcaption>}</figure>}
-  {vids.map((v, i) => <figure class="cp-vid"><iframe class="video" loading={i === 0 && !image ? 'eager' : 'lazy'} src={`https://www.youtube-nocookie.com/embed/${v.id}`} title={v.title ?? title} allowfullscreen></iframe>{v.title && <figcaption>{v.title}</figcaption>}</figure>)}
+  {vids.map((v, i) => <figure class="cp-vid"><div class="yt" data-yt={v.id} data-title={v.title ?? title}><a class="yt-play" href={`https://www.youtube.com/watch?v=${v.id}`} aria-label={`Play video: ${v.title ?? title}`}><img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" width="480" height="360" loading={i === 0 && !image ? 'eager' : 'lazy'} decoding="async"><span class="yt-btn" aria-hidden="true"></span></a></div>{v.title && <figcaption>{v.title}</figcaption>}</figure>)}
   {toc.length > 0 && <nav class="toc" aria-label={tocTitle}><strong>{tocTitle}</strong><ol>{toc.map(h => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>}
   <div class="cp-body"><slot /></div>
+  {disclaimer && <Disclaimer kind={disclaimer} visited={visited ? fmtDate(visited) : undefined} />}
+  {hasCalc && <Disclaimer kind="calculator" />}
 
   {specs.length > 0 && <section class="cp-sec"><h2 id="specs">{specsTitle}</h2>
     <table class="cp-table"><tbody>{specs.map(s => <tr><th scope="row">{s.label}</th><td>{s.value}</td></tr>)}</tbody></table></section>}
@@ -83,17 +91,17 @@ const ld = [
     <ol class="cp-src">{sources.map(x => <li>{x.url ? <a href={x.url} rel="noopener" target="_blank">{x.title}</a> : x.title}</li>)}</ol></section>}
 
   {products.length > 0 && <section class="cp-sec"><h2 id="gear">Gear and links</h2>
-    <ul class="cp-prod">{products.map(p => <li><a href={p.url} rel="sponsored nofollow noopener" target="_blank">{p.name}</a>{p.price && <span class="price"> · {p.price}</span>}{p.note && <span class="note">{p.note}</span>}</li>)}</ul>
+    <ul class="cp-prod">{products.map(p => <li><a href={p.url} rel="sponsored nofollow noopener" target="_blank">{p.name}</a><span class="aff-label"> (affiliate link)</span>{p.price && <span class="price"> · {p.price}</span>}{p.note && <span class="note">{p.note}</span>}</li>)}</ul>
     </section>}
-  {affiliate && <p class="cp-aff"><strong>Affiliate disclosure:</strong> <strong>As an Amazon Associate, I earn from qualifying purchases.</strong> Some links in this article are affiliate links. If you buy through them I may earn a small commission at no extra cost to you. See the <a href="/affiliate-disclosure">affiliate disclosure</a>.</p>}
 
   {calcs.length > 0 && <section class="cp-sec"><h2 id="calculators">Related calculators</h2>
     <div class="cp-rel">{calcs.map(c => <a href={c.href}><strong>{c.title}</strong><span>{c.desc}</span></a>)}</div></section>}
 
   {related.length > 0 && <section class="cp-sec"><h2 id="related">Related</h2>
     <div class="cp-rel">{related.map(r => <a href={r.href}><strong>{r.title}</strong>{r.summary && <span>{r.summary}</span>}</a>)}</div></section>}
+  {authorBox && <aside class="cp-author" aria-label="About the author"><h2>Written by <a href="/about">Jon Larson</a></h2>
+    <p>Jon has more than 30 years of off-road and camping experience, has owned more than 50 Jeep Cherokee XJs, and has spent over 20 years diagnosing steering, suspension and death wobble problems. He is a current Rubicon Trail Foundation director and a former NAXJA president. These are his own views and experience. This site is independent and is not officially endorsed by NAXJA or the Rubicon Trail Foundation. <a href="/about">More about Jon</a></p></aside>}
   <slot name="after" />
-  {published && author === 'Jon Larson' && <aside class="cp-author"><strong>About the author</strong><p>Jon Larson wheels and wrenches in Colfax, California, and shares it on the Go Wheel with Jon YouTube channel. <a href="/about">More about Jon</a>.</p></aside>}
 </article>
 {hasSide && <slot name="side" />}
 </div>
@@ -117,6 +125,9 @@ article.cp{max-width:76ch}
 .cp .kicker{margin:.8rem 0 0;color:var(--accent);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.85rem}
 .cp .byline{margin:.2rem 0 1rem}
 .cp-feat{margin:1.2rem 0}.cp-feat img{width:100%;height:auto;border-radius:4px;display:block}
+.aff-label{color:var(--muted);font-size:.8em;white-space:nowrap}
+.cp-author{margin:2rem 0 1rem;padding:1rem 1.2rem;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px}.cp-author h2{font-size:1.4rem;margin:0 0 .4rem}.cp-author p{margin:0;font-size:.95rem;color:var(--muted)}
+.yt{position:relative;aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden}.yt img,.yt iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}.yt-play{display:block;width:100%;height:100%}.yt-btn{position:absolute;left:50%;top:50%;width:68px;height:48px;margin:-24px 0 0 -34px;background:#e3b505;border-radius:12px}.yt-btn::after{content:'';position:absolute;left:27px;top:14px;border-style:solid;border-width:10px 0 10px 18px;border-color:transparent transparent transparent #181c1b}.yt-play:hover .yt-btn,.yt-play:focus-visible .yt-btn{background:#fff}
 .cp-vid{margin:1.4rem 0}.cp-vid .video{margin:0}.cp-vid figcaption,.cp-gal figcaption{color:var(--muted);font-size:.88rem;margin-top:.3rem}
 .cp-body img{max-width:100%;height:auto;border-radius:4px}
 .cp-body table,.cp-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.95rem}
@@ -150,5 +161,5 @@ article.cp{max-width:76ch}
 .cp-body aside.callout-tip{border-left-color:#5cb85c;background:#14231a}
 .cp-src{padding-left:1.2rem}.cp-src li{margin:.3rem 0;overflow-wrap:anywhere}
 .cp-aff{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);padding-top:.8rem;margin-top:2rem}
-.cp-author{margin-top:2.2rem;border-top:1px solid var(--line);padding-top:1rem}.cp-author p{margin:.3rem 0;color:var(--muted)}
 </style>
+

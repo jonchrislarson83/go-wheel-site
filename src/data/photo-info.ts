@@ -24,7 +24,7 @@ export const photoInfo: Record<string, { pos?: string; alt?: string }> = {
   'gear/chairs': { pos: '45% 60%', alt: 'Friends eating dinner in folding camp chairs around a fire ring in the pines' },
   'gear/air-mattress': { pos: '35% 65%', alt: 'An air mattress with a green sleeping bag inside a tent, with a portable power station in the corner' },
   'gear/sleeping-bags': { pos: '30% 55%', alt: 'A sleeping bag and pillow on a green air mattress in a tent, with a folding side table beside it' },
-  'about/jon': { pos: '35% 40%', alt: 'Jon Larson, Go Wheel with Jon, at a creekside campsite with his Jeep in the background' },
+  'about/jon': { pos: '50% 22%', alt: 'Jon Larson in a Rubicon Trail Foundation work shirt' },
   'home/weekly-news': { pos: '40% 50%', alt: "Jon's black Jeep Wrangler Rubicon on a granite overlook at sunset above a forested Sierra valley" },
   'gear/solar-battery': { pos: '50% 70%', alt: 'A folding solar panel connected to a portable power station and a camp fridge at a trailside camp' },
 };

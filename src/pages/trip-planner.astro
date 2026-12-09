@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import Disclaimer from '../components/Disclaimer.astro';
 import { breadcrumbLd } from '../lib/content';
-const title = 'Free Off-Road Trip Planner (Excel) | Go Wheel with Jon';
-const description = 'Free downloadable Excel off-road trip planner with seven worksheets: trip itinerary, camping gear, tools and recovery, vehicle inspection, meal planner, grocery list and last-minute checklist.';
+const title = 'Free Off-Road & Camping Trip Planner | Excel Download';
+const description = 'Download a free Excel off-road trip planner with camping checklists, recovery equipment, vehicle inspections, meal planning and grocery lists.';
 const crumbs = breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Off-Road Trip Planner' }], '/trip-planner');
 const file = '/downloads/go-wheel-with-jon-off-road-trip-planner.xlsx';
 const sheets = [
@@ -21,6 +22,7 @@ const sheets = [
 <p class="lede">A free Excel workbook to plan an off-road or camping trip, pack your gear, inspect your rig and plan your meals. No signup and no email required.</p>
 <p class="tp-cta"><a class="btn" href={file} download>Download Free Off-Road Trip Planner (Excel)</a></p>
 <p class="meta">Excel (.xlsx) version only for now.</p>
+<Disclaimer kind="download" />
 <h2>What's included: seven worksheets</h2>
 <ol class="tp-list">
   {sheets.map(s => <li><h3>{s.name}</h3><p>{s.text}</p></li>)}

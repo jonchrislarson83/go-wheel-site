@@ -9,7 +9,7 @@ const posts = (await getPosts()).filter(p => p.data.section === 'rig-builds');
 // A rig card links to its build write-up automatically when a post has rig: <key> in its front matter.
 const buildOf = (key?: string) => key ? posts.find(p => p.data.rig === key) : undefined;
 ---
-<Base title="Rig builds | Go Wheel with Jon" description="Jon's rigs and friends' rigs: XJ, Wagoneer, JLUR, Raptor, TJs and more.">
+<Base title="Jeep & Off-Road Rig Builds | Go Wheel with Jon" collection={true} description="Jeep and off-road rig builds from Jon and friends: Cherokee XJ, Wagoneer, Wrangler JLUR, Raptor, TJ and more, with specs, photos and technical write-ups.">
 <h2>Rig builds</h2><p class="lede">The rigs in the stable, and some friends' rigs too.</p>
 <h2>Jon's rigs</h2>
 <div class="grid">{jonsRigs.map(r => <div class="card">{pics[r.name] ? <div class="rigphoto"><Pic p={pics[r.name]} alt={r.name} sizes="(min-width:900px) 30vw, 100vw" /></div> : r.photo ? <img class="rigimg" src={r.photo} alt={`${r.name}`} loading="lazy" /> : <div class="ph">Photo coming soon</div>}<div><h3>{r.name}</h3><p class="meta">{r.what}</p><p>{r.blurb}</p>{r.ext && <p><a href={r.ext.url} target="_blank" rel="noopener">{r.ext.label} &rarr;</a></p>}{buildOf(r.key) && <p><a href={buildOf(r.key)!.url}>Read the build write-up &rarr;</a></p>}</div></div>)}</div>

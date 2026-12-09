@@ -1,0 +1,9 @@
+---
+const { links } = Astro.props;
+---
+<ul class="rl">{links.map((l) => <li><a href={l.url} target="_blank" rel="noopener noreferrer">{l.name}</a><span> &ndash; {l.note}</span></li>)}</ul>
+<style>
+.rl{list-style:none;padding:0;margin:.5rem 0 1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.5rem}
+.rl li{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.55rem .8rem;line-height:1.35;font-size:.95rem}
+.rl a{font-weight:600}.rl span{color:var(--muted)}
+</style>

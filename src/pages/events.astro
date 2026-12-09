@@ -40,9 +40,9 @@ const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map
   return { key, cells };
 });
 ---
-<Base title="California offroad event calendar | Go Wheel with Jon" description="Upcoming off-road events and public meetings, by month, with a calendar.">
+<Base title="California Off-Road Event Calendar | Go Wheel with Jon" description="Upcoming California 4x4 and off-road events, club runs and public meetings by month, with a calendar, official links and confirmed or tentative status." collection={true}>
 <h2>California offroad event calendar</h2>
-<p class="lede">Off-road events, club meetings and public meetings that matter to wheelers. Dates change, so check with the organizer before you travel.</p>
+<p class="lede">Off-road events, club meetings and public meetings that matter to wheelers. Dates change, so check with the organizer before you travel. Looking for people to wheel with? See <a href="/find-a-club">Find a Local 4x4 Club</a> and the <a href="/trails">trail reviews</a>.</p>
 
 <h2>Calendar</h2>
 <div class="cals">{cals.map(c => <div class="cal">
@@ -60,6 +60,7 @@ const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map
   <div class="grid">{m.items.map(e => <div class="card" id={e.id}><div>
     <h3>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</h3>
     <p class="meta">{e.end ? `${dayLabel(e.date)} to ${dayLabel(e.end)}` : dayLabel(e.date)}</p>
+    {e.status && <p><span class={`tag ${e.status === 'confirmed' ? 'good' : 'warn'}`}>{e.status === 'confirmed' ? 'Dates confirmed with the organizer' : 'Dates tentative: confirm with the organizer'}</span></p>}
     {e.note && <p>{e.note}</p>}
     <p class="meta"><a href={`/events/${e.slug}`}>Event page</a></p>
   </div></div>)}</div>

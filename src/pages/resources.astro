@@ -2,17 +2,18 @@
 import Base from '../layouts/Base.astro';
 import { forests, fireLinks, orgs, tools, CHECKED, communities } from '../data/resources';
 ---
-<Base title="Resources | Go Wheel with Jon" description="National forest websites, MVUM, fire restrictions, off-road organizations, weather and road conditions.">
+<Base title="California Off-Road Resources | Go Wheel with Jon" description="Directory of national forest contacts, MVUM links, fire restrictions, weather, road conditions, off-road organizations and 4x4 clubs for California." collection={true}>
 <h2>Resources</h2>
 <p class="lede">Check these before every trip. Closures, fire restrictions and road conditions change often.</p>
 <p class="box" style="margin:1rem 0"><strong>Free Excel Trip Planner.</strong> Plan your trip, gear, vehicle inspection and meals with a free seven-worksheet workbook, no signup. <a class="btn" href="/downloads/go-wheel-with-jon-off-road-trip-planner.xlsx" download>Download Free Off-Road Trip Planner (Excel)</a> <a href="/trip-planner">See what is included</a> · <a href="/free-downloads">All free downloads &amp; checklists</a></p>
+<p class="box" style="margin:1rem 0"><strong>New:</strong> <a href="/permits-and-conditions">Permits, Regulations &amp; Trail Conditions</a> (free campfire permit, fire restrictions, OHV registration, road and snow conditions, Rubicon) and <a href="/find-a-club">Find a Local 4x4 Club</a>.</p>
 <h2 id="forests">National forests</h2>
 <p>Each forest website has its Motor Vehicle Use Map (MVUM), alerts and fire restrictions. Find "Maps" and "Alerts" on each site.</p>
 <div class="grid">{forests.map(f => <div class="card"><div><h3><a href={f.url}>{f.name}</a></h3>
 {f.offices ? <><p class="meta" style="margin:.5rem 0 0">Contact info</p><ul style="margin:.5rem 0 0;padding-left:1.1rem">{f.offices.map(o => <li>{o.name}: {o.phone}</li>)}</ul></> : <p>{f.phone ? <>Contact info: {f.phone}</> : <span class="todo">Contact info: check the forest website</span>}</p>}</div></div>)}</div>
 {CHECKED && <p class="meta">Contact info last checked {CHECKED} for the forests that list it. The rest say to check the forest website.</p>}
 <h2>MVUM (Motor Vehicle Use Maps)</h2>
-<p>Every national forest publishes an MVUM showing which roads and trails are open to which vehicles. Start at the <a href="https://www.fs.usda.gov/">Forest Service website</a>, pick the forest, then look for its MVUM page. The official maps are free.</p>
+<p>Every national forest publishes an MVUM showing which roads and trails are open to which vehicles. Start with the <a href="https://www.fs.usda.gov/visit/maps/mvum-faq">Forest Service MVUM guide</a>, or pick your forest above and look for its MVUM page. See <a href="/permits-and-conditions#access">Permits, Regulations &amp; Trail Conditions</a> for more. The official maps are free.</p>
 <h2>Fire restrictions and incidents</h2>
 <p><strong>Call the national forest office for current fire restrictions before you go.</strong> Restrictions change fast and the website can lag. Contact info for each forest is listed above.</p>
 <ul>{fireLinks.map(l => <li><a href={l.url}>{l.name}</a></li>)}<li>Your forest's own alerts page (linked above)</li></ul>
@@ -22,6 +23,7 @@ import { forests, fireLinks, orgs, tools, CHECKED, communities } from '../data/r
 <ul>{orgs.map(l => <li><a href={l.url}>{l.name}</a></li>)}</ul>
 <h2 id="find-clubs">Find Local 4x4 Clubs &amp; Wheeling Communities</h2>
 <p>New to wheeling, or new to the area? Clubs, forums and Facebook groups are the best way to find people to go wheeling with. Read my article <a href="/off-road-101/find-people/finding-people-to-go-wheeling-with">Finding People to Go Wheeling With</a> for how I would start.</p>
+<p><a href="/find-a-club">See the full Find a Local 4x4 Club page</a>.</p>
 <a class="res-feature" href="https://cal4wheel.org/club-directory" target="_blank" rel="noopener noreferrer"><strong>Cal4Wheel Local Club Directory</strong><span>Find California four-wheel-drive clubs by name, area and district. Reach out to a few clubs, go to a meeting and ask to join a trail run before you become a member.</span><span class="res-go">Open the club directory (opens in a new tab) &rarr;</span></a>
 <h3>Forums</h3>
 <div class="res-cards">{communities.map(c => <a class="res-card" href={c.url} target="_blank" rel="noopener noreferrer"><strong>{c.name}</strong><span>{c.note}</span></a>)}</div>

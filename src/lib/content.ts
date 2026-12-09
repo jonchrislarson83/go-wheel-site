@@ -22,6 +22,7 @@ export type PostData = {
   specs: { label: string; value: string }[]; specsTitle?: string;
   comparison?: { columns: string[]; rows: { label: string; values: string[] }[] };
   products: { name: string; url: string; note?: string; price?: string }[];
+  sponsoredBy?: string; productProvided?: boolean; productDiscounted?: boolean; visited?: Date;
   affiliate: boolean; sources: { title: string; url?: string }[];
   calculators: string[]; related: string[]; toc: boolean;
   rig?: string; trail?: string; season?: string; kind?: string;
@@ -133,6 +134,7 @@ function build(entry: CollectionEntry<'articles'>, issues: Issue[]): Post | null
   if (raw.cover && !raw.coverAlt) soft('cover needs coverAlt (a short description of the picture for screen readers and Google)');
   if (raw.coverAlt && !raw.cover) warn('coverAlt is set but cover is not');
   for (const g of raw.gallery ?? []) if (!g.alt?.trim()) soft('every gallery photo needs alt text');
+  if (/!\[\s*\]\(/.test(entry.body ?? "")) warn('a picture in the article text has empty alt text. Write a short description inside the square brackets, ![like this](./photo.webp). Only a purely decorative picture should have none');
 
   // videos
   const videos: Video[] = [];
@@ -200,6 +202,7 @@ function build(entry: CollectionEntry<'articles'>, issues: Issue[]): Post | null
     gallery: (raw.gallery ?? []).map((g: any) => ({ image: g.image, alt: g.alt, caption: g.caption ?? undefined })), videos,
     specs: specsOk, specsTitle: raw.specsTitle ?? undefined, comparison: cmp,
     products: (raw.products ?? []).map((p: any) => ({ name: p.name, url: p.url, note: p.note ?? undefined, price: p.price ?? undefined })),
+    sponsoredBy: raw.sponsoredBy ?? undefined, productProvided: !!raw.productProvided, productDiscounted: !!raw.productDiscounted, visited: raw.visited ?? undefined,
     affiliate, sources: (raw.sources ?? []).map((s: any) => ({ title: s.title, url: s.url ?? undefined })),
     calculators: raw.calculators ?? [], related: raw.related ?? [], toc: raw.toc ?? true,
     rig: raw.rig ?? undefined, trail: raw.trail ?? undefined, season: raw.season ?? undefined,
@@ -333,7 +336,7 @@ export async function galleryPics(p: Post, maxW = 1280): Promise<(Pic & { captio
 // ---------------------------------------------------------------------------------------------
 // Events: the list in src/data/events.ts plus event articles in src/content/events/
 // ---------------------------------------------------------------------------------------------
-export type EventItem = { date: string; end?: string; title: string; note: string; url: string; where?: string; time?: string; details?: string; slug: string; post?: Post };
+export type EventItem = { date: string; end?: string; title: string; note: string; url: string; where?: string; time?: string; details?: string; status?: 'confirmed' | 'tentative'; slug: string; post?: Post };
 export async function getEventItems(): Promise<EventItem[]> {
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   const files = (await getPosts()).filter(p => p.data.type === 'event' && p.data.eventDate).map<EventItem>(p => ({

@@ -38,12 +38,13 @@ export default function remarkCallouts() {
       if (node.type === 'paragraph' && node.children?.length === 1 && node.children[0].type === 'text' && parent) {
         const m = node.children[0].value.trim().match(/^::youtube\[([^\]]*)\]$/);
         const id = m && ytId(m[1]);
-        if (id) parent.children[index] = { type: 'html', value: `<figure class="cp-vid inline"><iframe class="video" loading="lazy" src="https://www.youtube-nocookie.com/embed/${id}" title="YouTube video" allowfullscreen></iframe></figure>` };
+        if (id) parent.children[index] = { type: 'html', value: `<figure class="cp-vid inline"><div class="yt" data-yt="${id}" data-title="YouTube video"><a class="yt-play" href="https://www.youtube.com/watch?v=${id}" aria-label="Play YouTube video"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="yt-btn" aria-hidden="true"></span></a></div></figure>` };
       }
       // affiliate links
       if (node.type === 'link' && typeof node.url === 'string' && node.url.endsWith('#aff')) {
         node.url = node.url.slice(0, -4);
         node.data = { hProperties: { rel: 'sponsored nofollow noopener', target: '_blank' } };
+        if (parent && !node.__labeled) { node.__labeled = true; parent.children.splice(index + 1, 0, { type: 'html', value: '<span class="aff-label"> (affiliate link)</span>' }); }
       }
     });
   };

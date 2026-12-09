@@ -1,13 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Pic from '../components/Pic.astro';
-import { social } from '../data/site';
+import { social, SITE_URL } from '../data/site';
 import { getPhoto } from '../lib/photos';
 import { fromMeta } from '../lib/photos';
 import bigRedCover from '../content/rig-builds/big-red-xj/cover.webp';
 import jlurCover from '../content/rig-builds/2020-jeep-wrangler-jlur/cover.webp';
-const title = 'About Jon Larson | 30+ Years of Off-Road Experience | Go Wheel with Jon';
-const description = 'Meet Jon Larson, an off-road enthusiast with 30+ years of experience, 50+ Jeep Cherokee XJs owned, and decades of vehicle building, trail stewardship and camping experience.';
+const title = 'About Jon Larson | 30+ Years of Off-Road Experience';
+const description = 'Meet Jon Larson, an off-road enthusiast with 30+ years of experience, 50+ Jeep Cherokee XJs owned and decades of technical and trail stewardship experience.';
 const NAXJA_THREAD = 'https://naxja.org/threads/yet-another-build-thread-for-an-xj-on-40s-and-one-tons-in-norcal.1121498/';
 const jon = await getPhoto('about', 'jon', 900);
 const bigRed = await fromMeta(bigRedCover as any, { alt: "Jon's red Jeep Cherokee XJ on a rock obstacle", pos: '50% 30%', maxW: 900 });
@@ -45,7 +45,7 @@ const rigs = [
     'After spending decades primarily building and wheeling Jeeps, the Ranger Raptor gives me an opportunity to experience a different off-road platform and share my ownership experiences, modifications and lessons learned.'] },
 ];
 ---
-<Base title={title} description={description} image={jon?.src} imageAlt={jon?.alt}>
+<Base title={title} description={description} extraJsonLd={[{ '@context': 'https://schema.org', '@type': 'ProfilePage', name: title, url: SITE_URL + '/about', mainEntity: { '@type': 'Person', name: 'Jon Larson', url: SITE_URL + '/about', sameAs: [social.youtube, social.instagram, social.facebook].filter(Boolean) } }]}>
 <article class="about">
 <h1>About Jon</h1>
 

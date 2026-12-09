@@ -8,7 +8,7 @@ export const SITE_NAME = 'Go Wheel with Jon';
 export const INDEXABLE = false;
 // Build stamp in the footer. Set SHOW_BUILD to false at launch to hide it.
 export const SHOW_BUILD = true;
-export const BUILD_LABEL = 'Build v51, Dec 8, 2026';
+export const BUILD_LABEL = 'Build v55, Dec 8, 2026';
 // Google Search Console: paste the verification code (the content="..." part) here when you set it up at launch. Blank means off.
 export const GSC_VERIFICATION = '';
 // Social sharing image (1200x630 is ideal). Put the file in public/images. Falls back to the logo until you add it.
@@ -23,6 +23,10 @@ export const WEB3FORMS_KEY = 'PASTE_YOUR_WEB3FORMS_KEY_HERE';
 
 // Email signup: your Buttondown username (buttondown.com). Leave blank to hide the signup box.
 export const BUTTONDOWN_USER = '';
+
+// Google Analytics 4 measurement ID (looks like G-XXXXXXXXXX). Blank means off. It only loads when INDEXABLE is true,
+// so development and preview sites never send analytics. Add it at launch, after you decide on a cookie/consent notice.
+export const GA_MEASUREMENT_ID = '';
 
 // Cloudflare Web Analytics token (Cloudflare dashboard > Web Analytics). Leave blank to turn off.
 export const CF_ANALYTICS_TOKEN = '';

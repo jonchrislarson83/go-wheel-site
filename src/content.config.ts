@@ -41,6 +41,10 @@ const articles = defineCollection({
     specsTitle: z.string().nullish(),
     comparison: z.object({ columns: z.array(z.string()), rows: z.array(z.object({ label: z.string(), values: z.array(z.string()) }).strict()) }).strict().nullish(),
     products: z.array(z.object({ name: z.string(), url: z.string().url(), note: z.string().nullish(), price: z.string().nullish() }).strict()).nullish(),
+    sponsoredBy: z.string().nullish(),                  // company name: shows 'This article is sponsored by ...' (only set this when it is true)
+    productProvided: z.boolean().nullish(),             // true: shows 'The manufacturer provided this product for review.'
+    productDiscounted: z.boolean().nullish(),           // true: shows a discounted-product notice
+    visited: z.coerce.date().nullish(),                 // trail reviews: the date you actually visited (shown as 'Last visited')
     affiliateDisclosure: z.boolean().nullish(),         // shown automatically when there are products or #aff links
     sources: z.array(z.object({ title: z.string(), url: z.string().url().nullish() }).strict()).nullish(),
     calculators: z.array(z.string()).nullish(),         // ids from src/data/calculators.ts

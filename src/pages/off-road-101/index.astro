@@ -10,7 +10,7 @@ const posts = await getPosts();
 const cats = categories.map(c => ({ ...c, count: posts.filter(p => (p.data.tags ?? []).some(t => tagsFor(c).includes(t))).length }));
 const diffs = await Promise.all(difficulties.map(async d => ({ ...d, pic: await getPhoto(d.photo[0], d.photo[1], 800), count: trails.filter(t => t.difficulty && d.match.includes(t.difficulty)).length })));
 ---
-<Base title="Off-Road 101 | Go Wheel with Jon" description="Beginner-friendly off-roading help: trails sorted by difficulty, plus guides on getting started, your vehicle, equipment, driving, recovery, trip planning and safety." extraJsonLd={[breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Off-Road 101' }], '/off-road-101')]}>
+<Base title="Off-Road 101: Beginner 4x4 Guides | Go Wheel with Jon" collection={true} description="Beginner-friendly off-roading help: trails sorted by difficulty, plus guides on getting started, your vehicle, equipment, driving, recovery, trip planning and safety." extraJsonLd={[breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Off-Road 101' }], '/off-road-101')]}>
 <h1 class="o-h1">Off-Road 101</h1>
 <p class="lede">Practical answers to the questions new off-roaders ask most. Pick a trail level or a topic, read what you need, and get back to the trail.</p>
 

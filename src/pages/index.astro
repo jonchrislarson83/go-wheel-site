@@ -80,7 +80,7 @@ const techList = [
   ...techPosts.map(p => ({ title: p.data.title, href: postUrl(p) })),
 ].slice(0, 7).concat([{ title: 'All technical articles', href: '/technical' }]);
 ---
-<Base title="Go Wheel with Jon | Jeep builds, trail reviews, offroad calculators and camping gear" description={`Real-world Jeep builds, trail reviews, technical advice, offroad calculators and camping gear from Jon in Colfax, California, backed by over ${YEARS} years of off-road experience.`}>
+<Base title="Go Wheel with Jon | Off-Road Trails, Tech & Camping" description="Explore Northern California off-road trails, Jeep technical articles, vehicle builds, camping gear, interactive maps and free trip planning resources.">
 <section class="hero2">
   <div class="htext">
     <h1>{HEADLINE.map((l, i) => <>{l}{i < HEADLINE.length - 1 && <br />}</>)}</h1>
@@ -156,7 +156,7 @@ const techList = [
     <p>Trails stay open when people take care of them. Stay on the route, pack out your trash, check closures before you go, and show up for work parties when you can.</p>
     <ul class="chips">{stewardLinks.map(o => <li><a href={o.url}>{shortName(o.name)}</a></li>)}</ul>
     <p class="push"><a class="btn ghost" href="/resources">Get Involved &rarr;</a></p></div></section>
-  <section class="panel side">{(aboutPic || aboutPhoto) && <figure class="sfig sq">{aboutPic ? <Pic p={aboutPic} alt="Jon on the trail" sizes="(min-width:1000px) 17vw, 100vw" /> : <img src={aboutPhoto} alt="Jon on the trail" loading="lazy" />}</figure>}
+  <section class="panel side">{(aboutPic || aboutPhoto) && <figure class="sfig sq">{aboutPic ? <Pic p={aboutPic} alt="Jon Larson" sizes="(min-width:1000px) 17vw, 100vw" /> : <img src={aboutPhoto} alt="Jon Larson" loading="lazy" />}</figure>}
     <div class="sbody"><h2>About Go Wheel with Jon</h2>
     <p>I've spent over {YEARS} years wheeling, camping, building and repairing off-road vehicles. Based in Colfax, California, I share real-world experience, practical technical advice and a passion for keeping our trails open.</p>
     <div class="facts">{aboutFacts.map(f => <div><strong>{f.big}</strong><span>{f.small}</span></div>)}</div>

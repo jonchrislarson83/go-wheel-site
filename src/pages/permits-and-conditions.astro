@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import ResLinks from '../components/ResLinks.astro';
+import { permitGroups, svra, forestSlugs } from '../data/permitResources';
+import { forests } from '../data/resources';
+const title = 'Permits, Regulations & Trail Conditions | Go Wheel with Jon';
+const description = 'Official links for the free California campfire permit, fire restrictions, forest and BLM maps, OHV registration, road and snow conditions, and the Rubicon Trail.';
+---
+<Base title={title} description={description} collection={true}>
+<p class="crumb"><a href="/resources">Resources</a> / Permits, Regulations &amp; Trail Conditions</p>
+<h1>Permits, Regulations &amp; Trail Conditions</h1>
+<p class="lede">Official sources to check before you go. Rules, closures and restrictions change often, so this page links to the agencies instead of copying their rules.</p>
+<p class="box"><strong>Always verify first.</strong> Confirm current closures, fire restrictions and permit requirements with the land management agency before every trip. Jump to: {permitGroups.map(g => <><a href={`#${g.id}`}>{g.title.split(' &')[0].split(',')[0]}</a> · </>)}<a href="#report">Report a broken link</a></p>
+
+{permitGroups.map(g => <>
+<h2 id={g.id}>{g.title}</h2>
+{g.id === 'campfire' && <div class="permit-hero"><div><strong>California Campfire Permit &ndash; FREE</strong><p>A free permit is required for campfires and stoves on much of California's public land. It does not override fire restrictions or stove restrictions, so check with the agency for the area you are visiting.</p></div><a class="btn" href="https://readyforwildfire.org/permits/" target="_blank" rel="noopener noreferrer">Get Your Free Campfire Permit</a></div>}
+{g.intro && <p>{g.intro}</p>}
+<ResLinks links={g.links} />
+{g.id === 'access' && <>
+<h3>Northern California national forests</h3>
+<p>Each forest site has its MVUM, alerts and contacts. Contact phone numbers are on the <a href="/resources#forests">National Forests directory</a>.</p>
+<ul class="chips">{forestSlugs.map(([n, s]) => <li><a href={`https://www.fs.usda.gov/r05/${s}`} target="_blank" rel="noopener noreferrer">{n}</a></li>)}</ul></>}
+{g.after === 'svra' && <><h3>State Vehicular Recreation Areas</h3><ResLinks links={svra} /></>}
+{g.id === 'camping' && <p>Plan with the <a href="/trip-planner">Excel Trip Planner</a>, the <a href="/free-downloads">Camping Gear Checklist</a>, <a href="/camping-gear">Camping Gear</a>, <a href="/off-road-101/trip-planning/planning-your-first-off-road-trip">Planning Your First Off-Road Trip</a>, the <a href="/map">Interactive Trail Map</a> and <a href="/off-road-101/safety-etiquette/trail-etiquette-and-responsible-recreation">Trail Etiquette and Responsible Recreation</a>.</p>}
+</>)}
+
+<h2 id="report">Report a Broken Link</h2>
+<p>Found a link that no longer works or points to the wrong page? <a class="btn" href="/contact">Report a Broken Link</a> Use the contact form and tell me the page and the link.</p>
+<style>
+.permit-hero{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--accent);border-left-width:4px;border-radius:4px;padding:1rem 1.2rem;margin:.6rem 0 1rem}
+.permit-hero div{flex:1 1 300px}.permit-hero strong{font:700 1.6rem 'Barlow Condensed',sans-serif;color:var(--accent)}
+.permit-hero p{margin:.3rem 0 0;color:var(--muted)}
+.chips{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.chips li a{display:block;border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:.3rem .65rem}
+</style>
+</Base>

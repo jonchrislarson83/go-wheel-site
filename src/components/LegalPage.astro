@@ -1,0 +1,18 @@
+---
+// Shared wrapper for the legal pages: heading, last-updated date, readable width, dark theme.
+import Base from '../layouts/Base.astro';
+import { LEGAL_UPDATED, LEGAL_UPDATED_ISO } from '../data/legal';
+const { title, heading, description } = Astro.props as { title: string; heading: string; description: string };
+---
+<Base title={title} description={description}>
+<article class="legal">
+  <h1>{heading}</h1>
+  <p class="meta">Last updated: <time datetime={LEGAL_UPDATED_ISO}>{LEGAL_UPDATED}</time></p>
+  <slot />
+  <p class="legal-nav">Related: <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a> · <a href="/affiliate-disclosure">Affiliate &amp; Sponsorship Disclosure</a> · <a href="/off-road-disclaimer">Off-Road &amp; Technical Disclaimer</a> · <a href="/contact">Contact</a></p>
+</article>
+</Base>
+<style is:global>
+.legal{max-width:46rem;margin:0 auto}.legal h2{font-size:1.6rem;margin:1.8rem 0 .4rem}.legal ul{padding-left:1.2rem}.legal li{margin:.15rem 0}
+.legal-nav{margin-top:2.2rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.92rem;color:var(--muted)}
+</style>

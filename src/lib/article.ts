@@ -35,6 +35,9 @@ export async function articleProps(post: Post, all: Post[], headings: Heading[],
     related: relatedCards(post, all), toc, tocTitle: o.tocTitle ?? 'On this page',
     draft: d.draft, readingTime: ['news-report', 'event'].includes(d.type) ? undefined : d.readingTime,
     difficulty: d.difficulty ? difficultyLabel[d.difficulty] : undefined, chips,
-    sources: d.sources, affiliate: d.affiliate, keywords: pub.map(tagLabel), section: info.label,
+    authorBox: !['news-report', 'event'].includes(d.type) && (d.author ?? 'Jon Larson') === 'Jon Larson', sources: d.sources, affiliate: d.affiliate,
+    sponsorship: { sponsor: d.sponsoredBy, provided: d.productProvided, discounted: d.productDiscounted }, visited: d.visited,
+    disclaimer: ['technical-article', 'installation-guide'].includes(d.type) ? 'technical' as const : undefined,
+    hasCalc: /(gear-calc|tech-calc)\.js/.test(post.body), keywords: pub.map(tagLabel), section: info.label,
   };
 }

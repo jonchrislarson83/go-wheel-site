@@ -9,7 +9,7 @@ const info = sections[section];
 // Build a rig lists articles tagged build-a-rig. Comparisons lists product comparisons.
 const posts = (await getPosts()).filter(p => section === 'comparisons' ? p.data.type === 'comparison' : p.data.tags.includes(section));
 ---
-<Base title={`${info.title} | Go Wheel with Jon`} description={info.blurb}>
+<Base title={`${info.title} | Go Wheel with Jon`} description={info.blurb} collection={true}>
 <h2>{info.title}</h2><p class="lede">{info.blurb}</p>
 {posts.length === 0 ? <p class="meta">Nothing here yet.</p> :
 <div class="grid">{posts.map(p => <a class="card" href={postUrl(p)}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div>}

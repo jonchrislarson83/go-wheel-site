@@ -10,7 +10,7 @@ const cats = categoriesWithCounts(posts), vehs = vehiclesWithCounts(posts), tags
 const allCats = categories.map(c => ({ id: c.id, label: c.label, count: cats.find(x => x.id === c.id)?.count ?? 0 }));
 const allVehs = vehicleList.map(v => ({ id: v.id, label: v.label, count: vehs.find(x => x.id === v.id)?.count ?? 0 }));
 ---
-<Base title="Tech Articles | Go Wheel with Jon" description="Technical guides, mechanical upgrades, suspension geometry, diagnostics, repairs and installations for off-road vehicles.">
+<Base title="Jeep & Off-Road Tech Articles | Go Wheel with Jon" collection={true} description="Technical guides for Jeep Cherokee XJ, Wrangler JL and other off-road vehicles: suspension geometry, steering, driveshafts, axles, diagnostics and repairs.">
 <h2>Tech Articles</h2>
 <p class="lede">Technical guides, mechanical upgrades, suspension geometry, diagnostics, repairs and installations for off-road vehicles.</p>
 {posts.length === 0 ? <p class="meta">The first technical articles are on the way. In the meantime, see <a href="/death-wobble">Death wobble</a>.</p> : <>

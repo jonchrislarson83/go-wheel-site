@@ -1,0 +1,6 @@
+# Keeps the Cloudflare development address and every preview deployment out of search results,
+# even after the permanent domain goes live. These rules match only *.pages.dev hosts.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow

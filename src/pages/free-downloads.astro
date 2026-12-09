@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Disclaimer from '../components/Disclaimer.astro';
 import { breadcrumbLd } from '../lib/content';
 import { downloads } from '../data/downloads';
 const title = 'Free Downloads & Checklists | Go Wheel with Jon';
@@ -10,6 +11,7 @@ const crumbs = breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Resources', h
 <p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/resources">Resources</a></p>
 <h1>Free Downloads &amp; Checklists</h1>
 <p class="lede">Free tools to help you plan and pack for your next trip. No signup and no email required.</p>
+<Disclaimer kind="download" />
 <div class="dl-grid">
 {downloads.map(d => (
   <section class={d.featured ? 'dl-card featured' : 'dl-card'} aria-labelledby={`dl-${d.id}`}>

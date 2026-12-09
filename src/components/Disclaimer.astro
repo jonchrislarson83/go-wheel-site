@@ -1,0 +1,22 @@
+---
+// One reusable short notice. kind picks the wording from src/data/legal.ts. Links to the full page when it makes sense.
+import { notices, type NoticeKind } from '../data/legal';
+const { kind, visited } = Astro.props as { kind: NoticeKind; visited?: string };
+const more: Partial<Record<NoticeKind, [string, string]>> = {
+  trail: ['/off-road-disclaimer', 'Off-Road & Technical Disclaimer'],
+  technical: ['/off-road-disclaimer', 'Off-Road & Technical Disclaimer'],
+  map: ['/off-road-disclaimer', 'Off-Road & Technical Disclaimer'],
+  calculator: ['/off-road-disclaimer#calculators', 'Off-Road & Technical Disclaimer'],
+  contact: ['/privacy', 'Privacy Policy'],
+};
+const link = more[kind];
+---
+<aside class={`disc disc-${kind}`} role="note">
+  {kind === 'trail' && visited && <p class="disc-visit"><strong>Last visited:</strong> {visited}</p>}
+  <p>{kind === 'contact' ? <>{notices.contact} Please review our <a href="/privacy">Privacy Policy</a> for more information.</> : <>{notices[kind]}{link && <> <a href={link[0]}>{link[1]}</a>.</>}</>}</p>
+</aside>
+<style>
+.disc{margin:1.2rem 0;padding:.65rem .9rem;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;font-size:.9rem;color:var(--muted);line-height:1.5}
+.disc p{margin:0}.disc p+p{margin-top:.3rem}.disc-map,.disc-contact,.disc-download{margin:.8rem 0}
+.disc-visit{color:var(--text)}
+</style>

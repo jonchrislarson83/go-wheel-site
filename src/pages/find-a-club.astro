@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import ResLinks from '../components/ResLinks.astro';
+import { clubForums, advocacy } from '../data/permitResources';
+const title = 'Find a Local 4x4 Club | Go Wheel with Jon';
+const description = 'Find a California 4x4 club with the Cal4Wheel Club Directory, plus forums, advocacy groups and ways to find people to go wheeling with.';
+---
+<Base title={title} description={description} collection={true}>
+<p class="crumb"><a href="/resources">Resources</a> / Find a Local 4x4 Club</p>
+<h1>Find a Local 4x4 Club</h1>
+<p class="lede">Clubs are the best way to find people to wheel with, learn trail etiquette and get involved in keeping trails open.</p>
+<a class="club-hero" href="https://cal4wheel.org/club-directory" target="_blank" rel="noopener noreferrer"><strong>Cal4Wheel Club Directory</strong><span>Find California four-wheel-drive clubs by name and area. Contact a few clubs, go to a meeting and ask to join a trail run before you commit.</span><span class="go">Open the club directory (opens in a new tab) &rarr;</span></a>
+<h2>Clubs, forums &amp; communities</h2>
+<ResLinks links={clubForums} />
+<h2>Find people to go wheeling with</h2>
+<p>Read <a href="/off-road-101/find-people/finding-people-to-go-wheeling-with">Finding People to Go Wheeling With</a>, check the <a href="/events">CA Off-Road Event Calendar</a> for runs and events, follow the <a href="/news">Weekly Off-Road News</a>, and see <a href="/recommended-shops">Recommended Shops &amp; Parts</a> for local shops where clubs often gather.</p>
+<h2>Land use, advocacy &amp; stewardship</h2>
+<p>These groups keep trails open and teach responsible use. Join one, donate, or sign up for a volunteer work party. It is the best way to give back to the trails you use.</p>
+<ResLinks links={advocacy} />
+<p class="box">Closures, permits and rules change. Verify with the land management agency. See <a href="/permits-and-conditions">Permits, Regulations &amp; Trail Conditions</a>. Broken link? <a href="/contact">Let me know</a>.</p>
+<style>
+.club-hero{display:block;background:var(--surface);border:1px solid var(--accent);border-left-width:4px;border-radius:4px;padding:1.1rem 1.3rem;margin:1rem 0;color:var(--text);text-decoration:none}
+.club-hero:hover{background:#2a312f;color:var(--text)}
+.club-hero strong{display:block;font:700 1.9rem 'Barlow Condensed',sans-serif;color:var(--accent)}
+.club-hero span{display:block;color:var(--muted)}.club-hero .go{color:var(--accent);font-weight:600;margin-top:.4rem}
+</style>
+</Base>

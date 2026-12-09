@@ -1,0 +1,12 @@
+---
+// Shown near the top of an article that has a sponsorship or free/discounted product. Fields come from the article's front matter.
+const { sponsor, provided = false, discounted = false } = Astro.props as { sponsor?: string; provided?: boolean; discounted?: boolean };
+const lines: string[] = [];
+if (sponsor) lines.push(`This article is sponsored by ${sponsor}.`);
+if (provided) lines.push('The manufacturer provided this product for review.');
+if (discounted) lines.push('This product was provided at a discount.');
+---
+{lines.length > 0 && <aside class="spn-note" role="note"><p><strong>Disclosure:</strong> {lines.join(' ')} Receiving a product or payment does not guarantee a positive review. See the <a href="/affiliate-disclosure">Affiliate &amp; Sponsorship Disclosure</a>.</p></aside>}
+<style>
+.spn-note{margin:1rem 0;padding:.7rem .9rem;background:var(--surface);border:1px solid var(--accent);border-left-width:4px;border-radius:4px;font-size:.92rem;line-height:1.5}.spn-note p{margin:0}
+</style>

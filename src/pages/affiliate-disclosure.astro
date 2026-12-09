@@ -1,8 +1,29 @@
 ---
-import Base from '../layouts/Base.astro';
+import LegalPage from '../components/LegalPage.astro';
+import { AMAZON_LINE } from '../data/legal';
 ---
-<Base title="Affiliate disclosure | Go Wheel with Jon" description="How affiliate links work on Go Wheel with Jon."><article><h1>Affiliate disclosure</h1>
-<p>Some links on this site may be affiliate links. If you buy something through one of them, I may earn a small commission at no extra cost to you.</p>
-<p>Prices, availability and specifications change. Check the seller's page before you buy, and confirm that any part fits your vehicle.</p>
-<p>Questions? Use the <a href="/contact">contact form</a>.</p>
-</article></Base>
+<LegalPage title="Affiliate & Sponsorship Disclosure | Go Wheel with Jon" heading="Affiliate & Sponsorship Disclosure" description="How Go Wheel with Jon earns revenue through affiliate links, sponsorships and partnerships, and how product reviews and free products are disclosed.">
+<p>Go Wheel with Jon may earn revenue through affiliate links, advertising, sponsored content, product reviews and partnerships. These arrangements help support the website, YouTube channel and the time spent creating off-road articles, trail reviews, technical information and other free resources.</p>
+
+<h2>Amazon Associates</h2>
+<p><strong>{AMAZON_LINE}</strong></p>
+<p>Some links on this website are affiliate links. If you make a qualifying purchase through one of these links, Go Wheel with Jon may earn a commission, generally at no additional cost to you.</p>
+
+<h2>Product reviews and recommendations</h2>
+<p>My goal is to provide practical, experience-based information about off-road vehicles, tools, camping equipment and accessories. Where I have personally purchased, installed, used or tested a product, I may share that experience in my reviews.</p>
+<p>Not every product mentioned on this website has necessarily been personally tested. Where it matters, I will say whether something is a firsthand review, general product information or an alternative recommendation.</p>
+
+<h2>Sponsored content and free products</h2>
+<p>Manufacturers and retailers may occasionally provide:</p>
+<ul><li>Free products</li><li>Discounted products</li><li>Review samples</li><li>Sponsorship payments</li><li>Affiliate commissions</li><li>Other compensation</li></ul>
+<p>When a material relationship exists, it is disclosed clearly within the relevant article, review or other content. Receiving a product or compensation does not guarantee a positive review. My goal is to share my actual experiences and opinions, including product limitations and problems where applicable.</p>
+
+<h2>Pricing and availability</h2>
+<p>Product prices, availability, specifications, discounts and promotions may change without notice. Verify current product information directly with the retailer or manufacturer before purchasing.</p>
+
+<h2>Independent website</h2>
+<p>Product recommendations do not imply endorsement of Go Wheel with Jon by the manufacturer or retailer.</p>
+
+<h2>Questions</h2>
+<p>For questions regarding affiliate relationships, sponsorships or product reviews, contact Go Wheel with Jon through the <a href="/contact">Contact page</a>.</p>
+</LegalPage>
