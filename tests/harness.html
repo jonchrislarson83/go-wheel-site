@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{--bg:#181c1b;--surface:#1f2423;--line:#3a413f;--text:#e8e6dc;--muted:#b4b8ac;--accent:#e3b505}body{margin:0;padding:1rem;background:var(--bg);color:var(--text);font:400 1.05rem/1.65 sans-serif}input,select{background:#111;color:#eee;border:1px solid #444}
+.calcnote{margin:1rem 0}
+.calcnote .remember{display:flex;gap:.5rem;align-items:center;font-size:.95rem}
+section[id] h2{scroll-margin-top:calc(var(--hh,5rem) + 1rem)}
+.cbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0 .8rem}
+.cbar .ex,.cf2 .ex{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-size:.9rem;max-width:100%;min-width:0}.ex select{max-width:100%;min-width:0;min-height:2.25rem}
+.cbar .msg{font-size:.9rem;color:var(--accent)}
+.b2{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:.45rem .8rem;font:600 .9rem 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;min-height:2.25rem}
+.b2:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.b2:disabled{opacity:.45;cursor:not-allowed}
+.shared,.sc,.mini{border:1px solid var(--line);border-radius:4px;padding:.8rem 1rem;margin:0 0 1rem;min-width:0;background:var(--surface)}
+.mini{background:transparent;padding:.5rem .8rem;margin:.5rem 0}
+.shared legend,.sc legend,.mini legend{font-weight:600;padding:0 .4rem}
+.sc legend .sn{font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;color:var(--accent)}
+.scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1rem;align-items:start}
+.scs .sc{margin:0}
+.cf{margin:.45rem 0;min-width:0}.cf label{display:block;font-size:.88rem;margin:0 0 .2rem;color:var(--muted)}
+.cf input[type=text],.cf select{width:100%;box-sizing:border-box;min-height:2.4rem;max-width:100%}
+.cf small{display:block;color:var(--muted);font-size:.78rem;margin-top:.15rem}
+.cf.chk label{display:flex;gap:.45rem;align-items:flex-start;color:var(--text)}
+.cf2,.cf3{display:grid;gap:.3rem .8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.sc-act{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.8rem 0 .4rem}
+.sc-act .bl{display:flex;gap:.35rem;align-items:center;font-size:.9rem;margin-right:auto}
+.res{border-top:1px solid var(--line);margin-top:.6rem;padding-top:.6rem}
+.rows .rw{display:flex;justify-content:space-between;gap:.8rem;padding:.22rem 0;border-bottom:1px dotted var(--line);font-size:.92rem}
+.rows .rw span{color:var(--muted);min-width:0}.rows .rw b{text-align:right;white-space:nowrap}
+.res .note,.res .src{font-size:.82rem;color:var(--muted);margin:.5rem 0 0}
+.err{color:#ff9d8a}.warn{color:#e0c24a;font-size:.9rem}
+.tw{max-width:100%;overflow-x:auto;margin:.5rem 0;-webkit-overflow-scrolling:touch}
+.tw:focus-visible{outline:2px solid var(--accent)}
+.ct{border-collapse:collapse;width:100%;font-size:.88rem}
+.ct th,.ct td{border:1px solid var(--line);padding:.4rem .55rem;text-align:right;vertical-align:top}
+.ct thead th{text-align:center;background:var(--surface)}.ct tbody th{text-align:left;font-weight:500;color:var(--muted)}
+.ct .base{background:rgba(227,181,5,.08)}.ct td .df{display:block;font-size:.78rem;color:var(--accent)}
+.ct caption{caption-side:top;text-align:left;padding:.3rem 0;font-weight:600}
+.ct.sm{font-size:.82rem}.ct tr.hl th,.ct tr.hl td{background:rgba(227,181,5,.1)}
+.cmp-h{font-size:1.4rem;margin:1.2rem 0 .3rem}
+.mini h5,.sc h5{font-size:1.1rem;margin:.8rem 0 .2rem}
+.sc h5{font-family:'Barlow Condensed',sans-serif}
+.calc-ready section[id]{margin-bottom:2rem}
+
+</style></head><body>
+<label><input type="checkbox" id="calc-remember"> remember</label>
+<section id="gear"><div id="calc-gear"></div></section><section id="rpm"><div id="calc-rpm"></div></section><section id="tire"><div id="calc-tire"></div></section>
+<section id="speedo"><div id="calc-speedo"></div></section><section id="crawl"><div id="calc-crawl"></div></section><section id="power"><div id="calc-power"></div></section>
+<script type="module" src="/src/scripts/calc-app.js"></script></body></html>

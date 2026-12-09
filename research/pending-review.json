@@ -1,0 +1,478 @@
+{
+ "transmissions": [
+  {
+   "id": "4l65e",
+   "name": "4L65E",
+   "type": "automatic",
+   "forwardRatios": [
+    3.06,
+    1.63,
+    1.0,
+    0.7
+   ],
+   "reasonPending": "No source stating 4L65E ratios (Holley and Wikipedia pages do not list them).",
+   "applications": [
+    {
+     "make": "GM",
+     "model": "Swap",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "4l70e",
+   "name": "4L70E",
+   "type": "automatic",
+   "forwardRatios": [
+    3.06,
+    1.63,
+    1.0,
+    0.7
+   ],
+   "reasonPending": "No source stating 4L70E ratios.",
+   "applications": [
+    {
+     "make": "GM",
+     "model": "Swap",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "4l85e",
+   "name": "4L85E",
+   "type": "automatic",
+   "forwardRatios": [
+    2.48,
+    1.48,
+    1.0,
+    0.75
+   ],
+   "reasonPending": "No source stating 4L85E ratios.",
+   "applications": [
+    {
+     "make": "GM",
+     "model": "Swap",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "t14",
+   "name": "T14",
+   "type": "manual",
+   "forwardRatios": [
+    3.1,
+    1.61,
+    1.0
+   ],
+   "reasonPending": "Sources conflict: JeepTech lists 3.10/2.61/1.00; seed lists 3.10/1.61/1.00. Needs a factory manual.",
+   "applications": [
+    {
+     "make": "Jeep",
+     "model": "CJ",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "t15",
+   "name": "T15",
+   "type": "manual",
+   "forwardRatios": [
+    2.99,
+    1.83,
+    1.0
+   ],
+   "reasonPending": "No source found for ratios.",
+   "applications": [
+    {
+     "make": "Jeep",
+     "model": "CJ",
+     "years": null,
+     "status": "candidate"
+    },
+    {
+     "make": "Jeep",
+     "model": "Wagoneer SJ",
+     "years": null,
+     "status": "candidate"
+    },
+    {
+     "make": "Jeep",
+     "model": "J10",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "t5",
+   "name": "T5",
+   "type": "manual",
+   "forwardRatios": [
+    4.03,
+    2.37,
+    1.5,
+    1.0,
+    0.76
+   ],
+   "reasonPending": "No source found for T5 ratios or application years (JeepTech index only).",
+   "applications": [
+    {
+     "make": "Jeep",
+     "model": "CJ",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "g52",
+   "name": "G52",
+   "type": "manual",
+   "forwardRatios": [
+    3.928,
+    2.333,
+    1.451,
+    1.0,
+    0.851
+   ],
+   "reasonPending": "No source found.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "Pickup",
+     "years": null,
+     "status": "candidate"
+    },
+    {
+     "make": "Toyota",
+     "model": "4Runner",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "g54",
+   "name": "G54",
+   "type": "manual",
+   "forwardRatios": [
+    3.928,
+    2.333,
+    1.451,
+    1.0,
+    0.851
+   ],
+   "reasonPending": "No source found.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "Pickup",
+     "years": null,
+     "status": "candidate"
+    },
+    {
+     "make": "Toyota",
+     "model": "4Runner",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "g58",
+   "name": "G58",
+   "type": "manual",
+   "forwardRatios": [
+    3.928,
+    2.142,
+    1.397,
+    1.0,
+    0.851
+   ],
+   "reasonPending": "No source found.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "Pickup",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "l43",
+   "name": "L43",
+   "type": "manual",
+   "forwardRatios": [
+    3.67,
+    2.11,
+    1.451,
+    1.0
+   ],
+   "reasonPending": "No source found.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "Pickup",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "l45",
+   "name": "L45",
+   "type": "manual",
+   "forwardRatios": [
+    3.928,
+    2.333,
+    1.451,
+    1.0
+   ],
+   "reasonPending": "No source found.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "Pickup",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "l50",
+   "name": "L50",
+   "type": "manual",
+   "forwardRatios": [
+    3.928,
+    2.333,
+    1.451,
+    1.0,
+    0.851
+   ],
+   "reasonPending": "No source found.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "Pickup",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "l52",
+   "name": "L52",
+   "type": "manual",
+   "forwardRatios": [
+    3.928,
+    2.333,
+    1.451,
+    1.0,
+    0.851
+   ],
+   "reasonPending": "No source found.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "Pickup",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "w59",
+   "name": "W59",
+   "type": "manual",
+   "forwardRatios": [
+    3.954,
+    2.141,
+    1.275,
+    1.0,
+    0.85
+   ],
+   "reasonPending": "Wikipedia only infers a W59 block (3.954/2.141/1.384/1.00/0.81); the seed 1.275 third gear is unsupported.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "Tacoma",
+     "years": null,
+     "status": "candidate"
+    },
+    {
+     "make": "Toyota",
+     "model": "4Runner",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "ra60f",
+   "name": "RA60F",
+   "type": "manual",
+   "forwardRatios": [
+    4.171,
+    2.19,
+    1.488,
+    1.193,
+    1.0,
+    0.849
+   ],
+   "reasonPending": "No source found.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "Tacoma",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "ra61f",
+   "name": "RA61F",
+   "type": "manual",
+   "forwardRatios": [
+    4.171,
+    2.19,
+    1.488,
+    1.193,
+    1.0,
+    0.799
+   ],
+   "reasonPending": "No source found.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "FJ Cruiser",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "ac60f",
+   "name": "AC60F",
+   "type": "automatic",
+   "forwardRatios": [
+    3.6,
+    2.09,
+    1.49,
+    1.0,
+    0.69,
+    0.58
+   ],
+   "reasonPending": "No source found for the seed AC60F ratios.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "Tacoma",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "4runner-2025+-8at",
+   "name": "4Runner 2025+ 8AT",
+   "type": "automatic",
+   "forwardRatios": [
+    4.41,
+    2.8,
+    1.95,
+    1.51,
+    1.27,
+    1.0,
+    0.79,
+    0.65
+   ],
+   "reasonPending": "No source found for these 8-speed ratios.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "4Runner",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "tacoma-2024+-8at",
+   "name": "Tacoma 2024+ 8AT",
+   "type": "automatic",
+   "forwardRatios": [
+    4.413,
+    2.808,
+    1.95,
+    1.511,
+    1.274,
+    1.0,
+    0.793,
+    0.651
+   ],
+   "reasonPending": "No source found for these 8-speed ratios.",
+   "applications": [
+    {
+     "make": "Toyota",
+     "model": "Tacoma",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  },
+  {
+   "id": "d478",
+   "name": "D478",
+   "type": "manual",
+   "forwardRatios": [
+    5.13,
+    2.63,
+    1.53,
+    1.0,
+    0.81,
+    0.72
+   ],
+   "reasonPending": "No source found for the D478 ratios.",
+   "applications": [
+    {
+     "make": "Jeep",
+     "model": "Wrangler JL",
+     "years": null,
+     "status": "candidate"
+    },
+    {
+     "make": "Jeep",
+     "model": "Gladiator JT",
+     "years": null,
+     "status": "candidate"
+    }
+   ]
+  }
+ ],
+ "transferCases": [
+  {
+   "id": "dana300-aftermarket-4",
+   "name": "Dana 300 with 4:1 aftermarket gears",
+   "reasonPending": "Seed record. Not confirmed from a manufacturer page in this release."
+  },
+  {
+   "id": "combo-np231-dana300-4",
+   "name": "NP231 + Dana 300 4:1",
+   "reasonPending": "Depends on the unverified Dana 300 4:1 ratio."
+  },
+  {
+   "id": "np207",
+   "name": "NP207",
+   "reasonPending": "Sources conflict on NP207 (2.60 vs 2.72). Not added."
+  }
+ ]
+}
