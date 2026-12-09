@@ -78,3 +78,13 @@ export const trailShort: Record<string, string> = {
   'sour-grass': 'Boards Crossing Road, Stanislaus River',
   'knucklebuster': 'Gardnerville, Nevada',
 };
+
+// Featured YouTube video on the home page: a trail from trails.ts and which of its videos (0 = first).
+// To feature a different video, change the slug or the number.
+export const featuredVideo = { trail: 'slickrock-trail', index: 0 };
+
+// Home page hero photo (file name in src/assets/photos/hero, without the extension) and where it stays in view: posY = vertical focus on wide screens, posMobile = focus on phones.
+export const heroPhoto = { name: 'hero-3', posY: '52%', posMobile: '57% 50%' };
+
+// Short place names for the home page trail list. Trails not listed here show their full location from trails.ts.
+export const trailWhere: Record<string, string> = { 'rubicon-trail': 'Northern Sierra, CA', 'slickrock-trail': 'Lake Alpine to Utica, CA', 'pardoe-trail': 'Hwy 88, Bear River Reservoir, CA' };

@@ -28,12 +28,12 @@ export const navRow2 = [
 export type NavItem = { title: string; href?: string; icon?: 'search'; children?: { title: string; href: string }[] };
 export const navMain: NavItem[] = [
   { title: 'Home', href: '/' },
-  { title: 'Trails', children: [{ title: 'Trail Reviews', href: '/trails' }, { title: 'Videos', href: '/videos' }] },
+  { title: 'Trails', children: [{ title: 'Trail Reviews', href: '/trails' }, { title: 'National Forests', href: '/resources#forests' }] },
   { title: 'Trail Map', href: '/map' },
-  { title: 'Off-Road 101', children: [{ title: 'All Off-Road 101 Articles', href: '/off-road-101' }, { title: 'Planning Your First Off-Road Trip', href: '/off-road-101/trip-planning/planning-your-first-off-road-trip' }, { title: 'Free Excel Trip Planner', href: '/trip-planner' }] },
-  { title: 'Rig Builds', children: [{ title: 'My Rig Builds', href: '/rig-builds' }, { title: 'Build a Rig', href: '/build-a-rig' }] },
-  { title: 'Tech & Gear', children: [{ title: 'Tech Articles', href: '/technical' }, { title: 'Death Wobble', href: '/death-wobble' }, { title: 'Camping Gear', href: '/camping-gear' }, { title: 'Calculators', href: '/tools' }] },
-  { title: 'Resources', children: [{ title: 'All Resources', href: '/resources' }, { title: 'Free Downloads & Checklists', href: '/free-downloads' }, { title: 'Excel Trip Planner', href: '/trip-planner' }, { title: 'Recommended Shops & Parts', href: '/recommended-shops' }, { title: 'National Forests', href: '/resources#forests' }, { title: 'Permits, Regulations & Trail Conditions', href: '/permits-and-conditions' }, { title: 'Find a Local 4x4 Club', href: '/find-a-club' }, { title: 'CA Off-Road Event Calendar', href: '/events' }, { title: 'Weekly Off-Road News', href: '/news' }] },
+  { title: 'Tech & Gear', children: [{ title: 'Technical Articles', href: '/technical' }, { title: 'Death Wobble', href: '/death-wobble' }, { title: 'Camping Gear', href: '/camping-gear' }, { title: 'My Rig Builds', href: '/rig-builds' }, { title: 'Build a Rig', href: '/build-a-rig' }] },
+  { title: 'Calculators', href: '/tools' },
+  { title: 'Videos', href: '/videos' },
+  { title: 'Resources', children: [{ title: 'Off-Road 101', href: '/off-road-101' }, { title: 'Planning Your First Off-Road Trip', href: '/off-road-101/trip-planning/planning-your-first-off-road-trip' }, { title: 'Upcoming Events', href: '/events' }, { title: 'Weekly Off-Road News', href: '/news' }, { title: 'Trip Planner (Excel)', href: '/trip-planner' }, { title: 'Free Downloads & Checklists', href: '/free-downloads' }, { title: 'Permits & Regulations', href: '/permits-and-conditions' }, { title: 'Recommended Shops & Parts', href: '/recommended-shops' }, { title: 'Find a Local 4x4 Club', href: '/find-a-club' }, { title: 'All Resources', href: '/resources' }] },
   { title: 'About', children: [{ title: 'About Jon', href: '/about' }, { title: 'Contact', href: '/contact' }] },
   { title: 'Search', href: '/search', icon: 'search' },
 ];

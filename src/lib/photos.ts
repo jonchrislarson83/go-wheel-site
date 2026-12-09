@@ -30,9 +30,9 @@ function entries(folder: string, prefix = '') {
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 }
 /** One photo by folder and file name (no extension), or null if it has not been added yet. */
-export async function getPhoto(folder: string, name: string, maxW = 1280): Promise<Pic | null> {
+export async function getPhoto(folder: string, name: string, maxW = 1280, quality = 78): Promise<Pic | null> {
   const e = entries(folder).find(x => x.name.toLowerCase() === name.toLowerCase());
-  return e ? make(e.meta, `${folder}/${e.name}`, maxW) : null;
+  return e ? make(e.meta, `${folder}/${e.name}`, maxW, quality) : null;
 }
 /** Every photo in a folder, in file name order. With a prefix such as 'my-post/', only that sub-folder, and name is the file name without the prefix. */
 export async function getFolder(folder: string, maxW = 1920, prefix = '', quality = 78): Promise<Pic[]> {
