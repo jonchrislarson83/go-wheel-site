@@ -81,6 +81,7 @@ const techList = [
 ].slice(0, 7).concat([{ title: 'All technical articles', href: '/technical' }]);
 ---
 <Base title="Go Wheel with Jon | Off-Road Trails, Tech & Camping" description="Explore Northern California off-road trails, Jeep technical articles, vehicle builds, camping gear, interactive maps and free trip planning resources.">
+{heroList[0]?.p?.srcset && <link slot="head" rel="preload" as="image" imagesrcset={heroList[0].p.srcset} imagesizes="(min-width:850px) 60vw, 280px" fetchpriority="high" />}
 <section class="hero2">
   <div class="htext">
     <h1>{HEADLINE.map((l, i) => <>{l}{i < HEADLINE.length - 1 && <br />}</>)}</h1>
@@ -88,7 +89,7 @@ const techList = [
     <div class="row hbtn"><a class="btn" href="/off-road-101">Explore Off-Road 101</a><a class="btn ghost" href="/map">Find Your Next Trail</a><a class="btn ghost" href={CHANNEL_URL}>Watch on YouTube</a></div>
   </div>
   <div class="hshow" aria-roledescription="carousel" aria-label="Photos of Jon's rigs">
-    <div class="slides"><div class="track" id="slides">{heroList.map((s, i) => <Pic p={s.p} alt={s.alt} pos={s.pos ?? '50% 50%'} eager={true} high={i === 0} sizes="(min-width:850px) 60vw, 100vw" />)}</div></div>
+    <div class="slides"><div class="track" id="slides">{heroList.map((s, i) => <Pic p={s.p} alt={s.alt} pos={s.pos ?? '50% 50%'} eager={i === 0} high={i === 0} sizes="(min-width:850px) 60vw, 280px" />)}</div></div>
     {heroList.length > 1 && <><button class="nav prev" type="button" aria-label="Previous photo">&#8249;</button><button class="nav next" type="button" aria-label="Next photo">&#8250;</button>
     <div class="dots" id="dots">{heroList.map((_, i) => <button type="button" aria-label={`Photo ${i + 1}`} data-i={i} class={i === 0 ? 'on' : ''}></button>)}</div></>}
   </div>
@@ -308,6 +309,9 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 <script is:inline>
 (function () {
   var tr = document.getElementById('slides'); if (!tr) return;
+  // Only the first photo loads right away. Once the page has finished loading, the other slides load in the background so they are ready when you swipe.
+  function warm() { Array.prototype.forEach.call(tr.querySelectorAll('img[loading="lazy"]'), function (im) { im.loading = 'eager'; }); }
+  if (document.readyState === 'complete') warm(); else window.addEventListener('load', function () { setTimeout(warm, 300); });
   var dots = document.querySelectorAll('#dots button'), n = tr.children.length, i = 0;
   function show(k) {
     i = (k + n) % n; tr.style.transform = 'translateX(' + (-i * 100) + '%)';

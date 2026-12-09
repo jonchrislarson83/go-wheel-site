@@ -11,6 +11,11 @@ const over = (e.end ?? e.date) < today;
 const mon = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const when = !e.end || e.end === e.date ? mon(e.date) : `${mon(e.date)} to ${mon(e.end)}`;
 const path = `/events/${e.slug}`;
+// SEO title and description are built from the event's own data (name, date, place). Nothing is added that the calendar does not already say.
+const sd = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const seoTitle = `${e.title}, ${sd(e.date)}`;
+const generated = `${e.title}: ${when}${e.where ? `, ${e.where}` : ''}. California off-road event. Confirm dates and details with the organizer before you go.`;
+const seoDescription = e.note && e.note.length >= 70 ? e.note : generated;
 const ld = {
   '@context': 'https://schema.org', '@type': 'Event', name: e.title, startDate: e.date, endDate: e.end ?? e.date,
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
@@ -24,7 +29,7 @@ const specs = [
   ...(e.where ? [{ label: 'Where', value: e.where }] : []),
 ];
 ---
-<ContentPage title={e.title} description={e.note || `${e.title}, ${when}${e.where ? ', ' + e.where : ''}. California off-road event.`} path={path}
+<ContentPage title={e.title} seoTitle={seoTitle} seoDescription={seoDescription} description={e.note || `${e.title}, ${when}${e.where ? ', ' + e.where : ''}. California off-road event.`} path={path}
   crumbs={[{ name: 'Home', href: '/' }, { name: 'CA offroad event calendar', href: '/events' }]}
   draft={e.post?.data.draft} specs={specs} specsTitle="Event details" extraLd={[ld]}>
   <Fragment slot="top">{over && <p><span class="tag warn">This event has passed</span></p>}</Fragment>

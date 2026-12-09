@@ -1,0 +1,33 @@
+GO WHEEL WITH JON - BUILD v56 (SEO and performance cleanup)
+IMPORTANT: The Astro build could NOT be run here (no network, no node_modules). Nothing in this release is build-tested. Watch the Cloudflare build log after uploading. If it fails, send me the log.
+
+HOW TO INSTALL
+Upload the contents of this zip to GitHub (same folders), replacing files with the same names. Nothing needs deleting. Replace these binary files too: the camping checklist PDF (6.4 MB to 0.35 MB), three rig images, camping-gear-checklist.jpg, four trail-difficulty webp files.
+
+WHAT CHANGED
+1. Search titles: new src/data/seo-overrides.ts (per-page title/description overrides), optional seoTitle front matter field, event pages get "Name, date" titles and descriptions built from calendar data only. Titles aim for 60 characters or less. Visible page titles unchanged.
+2. Descriptions: improved for events, tags, vehicles, Off-Road 101 categories; long ones trimmed to 160.
+3. H1s added (same look) on resources, map, tools, events, camping gear, death wobble, news, rig builds, trails, videos, technical, vehicles, tags, search, section pages.
+4. Homepage: only first hero slide loads immediately (with preload and high priority, ~800px on mobile); other slides load after page load so swiping has no blank slides.
+5. Fonts: Google Fonts no longer block first paint (preload plus swap, with a no-script fallback). NOT self-hosted (font files unavailable here), steps in SEO-SETUP.md section 12.
+6. Forced reflow: header-height script now uses ResizeObserver only.
+7. Caching: public/_headers adds one-year immutable cache for /_astro/* and /fonts/* only. HTML not cached long.
+8. Map popup videos: show a thumbnail; the player loads only on click.
+9. Images: compressed oversized JPG/WebP; checklist PDF reduced (note: it is RGB now, original CMYK print profile dropped); width/height added to logo and checklist image; new `npm run optimize:images` script for future uploads.
+10. Docs: SEO-SETUP.md section 12, CONTENT-PUBLISHING.md/.txt notes. Build label now v56.
+Unchanged: contact form, affiliate disclosures, noindex (INDEXABLE off, headers), Google Analytics off, no domain, logo/favicon, pinion articles.
+
+TRAFFIC LIGHT
+GREEN (coded, untested): SEO titles/descriptions, H1s, hero loading, map video click-to-play, cache headers, image/PDF compression, docs, noindex untouched.
+YELLOW: Font self-hosting (needs files); PageSpeed scores unverified until you re-run; accessibility warnings (send me the PageSpeed list); homepage alt text "Trail maintenance volunteers" is generic; tsconfck deprecation notice is advisory, dependencies not upgraded on purpose.
+RED: none known. Build not run.
+
+MANUAL ACTIONS
+- Check the Cloudflare build finishes. 
+- Re-run PageSpeed mobile and desktop and send results plus the accessibility list.
+- Published article "Sample: how an article gets published on this site" (technical/maintenance) looks like a sample; confirm it should be public.
+- Click-check the ~177 external links; confirm legal items in LEGAL-SETUP.md section 10.
+- Optional: add self-hosted font files.
+
+POST-DEPLOY TESTS
+Footer shows Build v56. View source on any page: noindex meta present. /sitemap.xml has no redirect stubs. Homepage: first photo shows fast, swipe through all 6 with no blanks. Map: open a pin with video, thumbnail then plays on click. An article with ::youtube plays on click. Event page tab title shows name and date. Camping checklist PDF opens and looks right. Browser Network tab: /_astro files show immutable cache.

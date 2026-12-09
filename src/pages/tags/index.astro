@@ -4,6 +4,6 @@ import { getPosts, tagsWithCounts } from '../../lib/content';
 const tags = tagsWithCounts(await getPosts());
 ---
 <Base title="Tags | Go Wheel with Jon" description="Browse every Go Wheel with Jon article by tag, from Jeep technical topics and trail reviews to camping gear and trip planning.">
-<h2>Tags</h2>
+<h1 class="pt">Tags</h1>
 {tags.length === 0 ? <p class="meta">No tags yet.</p> : <p class="tagcloud">{tags.map(t => <a class="tag" href={`/tags/${t.id}`}>{t.label} ({t.count})</a>)}</p>}
 </Base>

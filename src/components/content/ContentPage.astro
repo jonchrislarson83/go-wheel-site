@@ -28,12 +28,12 @@ export interface Props {
   chips?: { label: string; href?: string }[];
   sources?: { title: string; url?: string }[];
   affiliate?: boolean; keywords?: string[]; section?: string; authorBox?: boolean;
-  sponsorship?: { sponsor?: string; provided?: boolean; discounted?: boolean }; visited?: Date; disclaimer?: 'trail' | 'technical'; hasCalc?: boolean;
+  sponsorship?: { sponsor?: string; provided?: boolean; discounted?: boolean }; visited?: Date; disclaimer?: 'trail' | 'technical'; hasCalc?: boolean; seoTitle?: string; seoDescription?: string;
 }
 const { title, description, path, crumbs, published, updated, author = 'Jon Larson', ldType = 'Article', extraLd = [],
   image = null, gallery = [], videos = [], specs = [], specsTitle = 'Specifications', comparison, products = [],
   calculators = [], related = [], toc = [], tocTitle = 'On this page', kicker,
-  draft = false, readingTime, difficulty, caption, chips = [], sources = [], affiliate = false, keywords = [], section, authorBox = false, sponsorship, visited, disclaimer, hasCalc = false } = Astro.props;
+  draft = false, readingTime, difficulty, caption, chips = [], sources = [], affiliate = false, keywords = [], section, authorBox = false, sponsorship, visited, disclaimer, hasCalc = false, seoTitle, seoDescription } = Astro.props;
 const calcs = calculators.map(id => allCalcs.find(c => c.id === id)).filter(Boolean) as typeof allCalcs;
 const ytOk = (id: string) => /^[\w-]{11}$/.test(id);
 const vids = videos.filter(v => ytOk(v.id));
@@ -49,7 +49,7 @@ const ld = [
   ...extraLd,
 ];
 ---
-<Base title={`${title} | Go Wheel with Jon`} description={description} image={image?.src} imageWidth={image?.width} imageHeight={image?.height} imageAlt={image?.alt ?? title} extraJsonLd={ld}
+<Base title={`${seoTitle ?? title} | Go Wheel with Jon`} description={seoDescription ?? description} image={image?.src} imageWidth={image?.width} imageHeight={image?.height} imageAlt={image?.alt ?? title} extraJsonLd={ld}
   noindex={draft} ogType={published ? 'article' : 'website'} published={published?.toISOString()} modified={(updated ?? published)?.toISOString()}>
 <div class:list={[hasSide && 'cp-layout']}>
 <article class="cp">

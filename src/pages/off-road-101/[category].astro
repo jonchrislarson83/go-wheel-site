@@ -8,7 +8,7 @@ const { c } = Astro.props;
 const tags = tagsFor(c);
 const list = (await getPosts()).filter(p => (p.data.tags ?? []).some(t => tags.includes(t)));
 ---
-<Base title={`${c.title} | Off-Road 101 | Go Wheel with Jon`} description={`Off-Road 101: ${c.blurb}`} extraJsonLd={[breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Off-Road 101', href: '/off-road-101' }, { name: c.title }], `/off-road-101/${c.id}`)]}>
+<Base title={`${c.title} | Off-Road 101 | Go Wheel with Jon`} description={`Off-Road 101: ${c.blurb} Beginner-friendly guides from Jon Larson at Go Wheel with Jon.`} extraJsonLd={[breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Off-Road 101', href: '/off-road-101' }, { name: c.title }], `/off-road-101/${c.id}`)]}>
 <p class="crumb"><a href="/off-road-101">Off-Road 101</a></p>
 <h1 class="o-h1">{c.title}</h1>
 <p class="lede">{c.blurb}</p>

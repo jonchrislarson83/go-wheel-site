@@ -12,7 +12,7 @@ const { cat, posts } = Astro.props;
 ---
 <Base title={`${cat.label} | Technical articles | Go Wheel with Jon`} description={`${cat.label}: ${cat.blurb}`} extraJsonLd={[breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Technical articles', href: '/technical' }, { name: cat.label }], `/technical/${cat.id}`)]}>
 <p class="meta"><a href="/technical">Technical articles</a> / {cat.label}</p>
-<h2>{cat.label}</h2>
+<h1 class="pt">{cat.label}</h1>
 <p class="lede">{cat.blurb} {posts.length} article{posts.length === 1 ? '' : 's'}.</p>
 <ArticleGrid posts={posts} />
 </Base>

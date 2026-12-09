@@ -75,3 +75,22 @@ Alternative already built in: Cloudflare Web Analytics (`CF_ANALYTICS_TOKEN`), w
 - [ ] Search Console verified, sitemap submitted
 - [ ] Analytics ID added and Privacy page updated (optional)
 - [ ] Check every external link flagged in the v52 notes
+
+## 12. v56 additions: titles, images, fonts
+
+**Search titles and descriptions without changing visible titles**
+- Articles: add optional `seoTitle:` to the front matter (about 50 to 60 characters). The visible page title does not change.
+- Any page: add an entry to `src/data/seo-overrides.ts` (keyed by path) with `title` and/or `description` (description 160 characters or less). Base.astro applies it centrally.
+- The brand " | Go Wheel with Jon" is added only when the whole title stays within 60 characters. Long descriptions are trimmed at a sentence boundary.
+- Event pages build their title (name plus date) and description from the calendar data automatically. A longer `note` (70+ characters) is used as the description.
+
+**Images**
+- Before uploading photos, resize to about 1600px wide max and compress. For files in `public/images`, run `npm run optimize:images` to see anything over 250 KB, and `npm run optimize:images -- --write` to compress in place (needs the dependencies installed, so run it locally or in a build environment).
+- Photos in `src/assets` are resized and converted to WebP automatically by the build.
+- Homepage: only the first hero slide loads at once; the rest load after the page finishes loading.
+
+**Fonts (not yet self-hosted)**
+Fonts still come from Google Fonts, now loaded without blocking the first paint. To self-host: download Barlow Condensed 600/700 and IBM Plex Sans 400/500/600 as woff2, put them in `public/fonts/`, add `@font-face` rules with `font-display: swap` in Base.astro, preload the two most used, and remove the Google Fonts links. `_headers` already caches `/fonts/*` for a year.
+
+**Caching**
+`public/_headers` caches `/_astro/*` and `/fonts/*` as immutable. HTML is not cached long.

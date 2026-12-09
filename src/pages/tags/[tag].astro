@@ -11,8 +11,8 @@ export async function getStaticPaths() {
 const { tag } = Astro.params;
 const { posts } = Astro.props;
 ---
-<Base title={`${tagLabel(tag!)} | Tags | Go Wheel with Jon`} description={`Articles tagged ${tagLabel(tag!)}.`}>
+<Base title={`${tagLabel(tag!)} | Tags | Go Wheel with Jon`} description={`Browse ${posts.length} ${posts.length === 1 ? 'article' : 'articles'} tagged ${tagLabel(tag!)} on Go Wheel with Jon, with Jeep technical guides, rig builds, camping gear and trip planning from Jon Larson.`}>
 <p class="meta"><a href="/tags">Tags</a> / {tagLabel(tag!)}</p>
-<h2>Tagged: {tagLabel(tag!)}</h2>
+<h1 class="pt">Tagged: {tagLabel(tag!)}</h1>
 <ArticleGrid posts={posts} />
 </Base>

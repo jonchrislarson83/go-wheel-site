@@ -372,3 +372,8 @@ scripts/remark-callouts.mjs   notices, captions, YouTube lines, #aff links
 ## 16. A future local article tool
 
 It is feasible later, and it fits the no-recurring-cost rule. A small single-file web page (or one script) running on your computer could show a form with the fields from section 3, a category menu, and a drop zone for photos. It would create the folder, write `index.md` with `draft: true`, copy the photos in under clean names, and check the result against the same rules the site uses. No server, database or paid service. It would not change the site, and the file-based system works fine without it. Recommended order: publish 10 to 20 articles by hand first, then build the tool around the steps that feel repetitive.
+
+## Search title and image notes (v56)
+- Optional front matter `seoTitle:` sets a shorter Google title (about 50 to 60 characters). Leave it out if the normal title is short enough.
+- Meta descriptions: 120 to 160 characters, based on facts in the article.
+- Images: resize to about 1600px wide and compress before uploading. Always write alt text. Details in SEO-SETUP.md section 12.

@@ -22,7 +22,7 @@ export type PostData = {
   specs: { label: string; value: string }[]; specsTitle?: string;
   comparison?: { columns: string[]; rows: { label: string; values: string[] }[] };
   products: { name: string; url: string; note?: string; price?: string }[];
-  sponsoredBy?: string; productProvided?: boolean; productDiscounted?: boolean; visited?: Date;
+  seoTitle?: string; sponsoredBy?: string; productProvided?: boolean; productDiscounted?: boolean; visited?: Date;
   affiliate: boolean; sources: { title: string; url?: string }[];
   calculators: string[]; related: string[]; toc: boolean;
   rig?: string; trail?: string; season?: string; kind?: string;
@@ -202,7 +202,7 @@ function build(entry: CollectionEntry<'articles'>, issues: Issue[]): Post | null
     gallery: (raw.gallery ?? []).map((g: any) => ({ image: g.image, alt: g.alt, caption: g.caption ?? undefined })), videos,
     specs: specsOk, specsTitle: raw.specsTitle ?? undefined, comparison: cmp,
     products: (raw.products ?? []).map((p: any) => ({ name: p.name, url: p.url, note: p.note ?? undefined, price: p.price ?? undefined })),
-    sponsoredBy: raw.sponsoredBy ?? undefined, productProvided: !!raw.productProvided, productDiscounted: !!raw.productDiscounted, visited: raw.visited ?? undefined,
+    seoTitle: raw.seoTitle ?? undefined, sponsoredBy: raw.sponsoredBy ?? undefined, productProvided: !!raw.productProvided, productDiscounted: !!raw.productDiscounted, visited: raw.visited ?? undefined,
     affiliate, sources: (raw.sources ?? []).map((s: any) => ({ title: s.title, url: s.url ?? undefined })),
     calculators: raw.calculators ?? [], related: raw.related ?? [], toc: raw.toc ?? true,
     rig: raw.rig ?? undefined, trail: raw.trail ?? undefined, season: raw.season ?? undefined,

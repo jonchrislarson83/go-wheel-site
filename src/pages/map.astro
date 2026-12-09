@@ -8,7 +8,7 @@ const missing = trails.filter(t => !pins[t.slug]);
 ---
 <Base title="California Off-Road Trail Map | Go Wheel with Jon" description="Explore California 4x4 trails with an interactive trail map featuring trail locations, reviews, videos and off-road planning resources.">
 <link slot="head" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<h2>Trail review map</h2>
+<h1 class="pt">Trail review map</h1>
 <p class="lede">Trails from the reviews, zoom in to see each one. Pins show the general area of each trail, not the trailhead. Click a pin to open the review. Always check the <a href="/resources#forests">land manager and MVUM</a> before you go.</p>
 <Disclaimer kind="map" />
 <div id="map" style="position:relative;left:50%;transform:translateX(-50%);width:min(1500px,96vw);height:82vh;min-height:560px;border:1px solid var(--line);border-radius:4px" role="application" aria-label="Map of California and Nevada trail reviews"></div>
@@ -27,16 +27,26 @@ const missing = trails.filter(t => !pins[t.slug]);
     var marker = L.marker(m.ll).addTo(map).bindPopup(el, { minWidth: 320, maxWidth: 340 });
     marker.on('popupopen', function () {
       if (!m.video) { holder.textContent = 'Video coming soon.'; return; }
-      var f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + m.video;
-      f.title = m.name + ' video'; f.width = '320'; f.height = '180'; f.style.border = '0';
-      f.allowFullscreen = true;
-      holder.replaceChildren(f);
+      // Shows the video's picture first. The real player loads only when you click it.
+      var a = document.createElement('a'); a.href = 'https://www.youtube.com/watch?v=' + m.video; a.className = 'mapyt'; a.setAttribute('aria-label', 'Play video: ' + m.name);
+      var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + m.video + '/hqdefault.jpg'; im.alt = ''; im.width = 320; im.height = 180;
+      var pb = document.createElement('span'); pb.className = 'mapyt-btn'; pb.setAttribute('aria-hidden', 'true');
+      a.append(im, pb);
+      a.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + m.video + '?autoplay=1';
+        f.title = m.name + ' video'; f.width = '320'; f.height = '180'; f.style.border = '0';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+        holder.replaceChildren(f); f.focus();
+      });
+      holder.replaceChildren(a);
     });
     marker.on('popupclose', function () { holder.replaceChildren(); });
   });
   if (marks.length > 1) map.fitBounds(marks.map(function (m) { return m.ll; }), { padding: [40, 40] });
 </script>
+<style>.mapyt{position:relative;display:block;width:320px;height:180px;background:#000}.mapyt img{display:block;width:320px;height:180px;object-fit:cover}.mapyt-btn{position:absolute;left:50%;top:50%;width:60px;height:42px;margin:-21px 0 0 -30px;background:#e3b505;border-radius:10px}.mapyt-btn::after{content:"";position:absolute;left:23px;top:11px;border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #181c1b}</style>
 <h2>Pins coming</h2>
 <p class="meta">These trails don't have a map pin yet: {missing.map((t, i) => <><a href={`/trails/${t.slug}`}>{t.name}</a>{i < missing.length - 1 ? ', ' : ''}</>)}.</p>
 </Base>

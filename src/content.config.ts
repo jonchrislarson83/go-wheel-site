@@ -41,6 +41,7 @@ const articles = defineCollection({
     specsTitle: z.string().nullish(),
     comparison: z.object({ columns: z.array(z.string()), rows: z.array(z.object({ label: z.string(), values: z.array(z.string()) }).strict()) }).strict().nullish(),
     products: z.array(z.object({ name: z.string(), url: z.string().url(), note: z.string().nullish(), price: z.string().nullish() }).strict()).nullish(),
+    seoTitle: z.string().nullish(),                     // optional shorter title for Google and social sharing (about 50 to 60 characters). The visible title does not change.
     sponsoredBy: z.string().nullish(),                  // company name: shows 'This article is sponsored by ...' (only set this when it is true)
     productProvided: z.boolean().nullish(),             // true: shows 'The manufacturer provided this product for review.'
     productDiscounted: z.boolean().nullish(),           // true: shows a discounted-product notice

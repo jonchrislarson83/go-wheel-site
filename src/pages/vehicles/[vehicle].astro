@@ -10,8 +10,8 @@ export async function getStaticPaths() {
 const { vehicle } = Astro.params;
 const { posts } = Astro.props;
 ---
-<Base title={`${vehicleLabel(vehicle)} articles | Go Wheel with Jon`} description={`Articles for the ${vehicleLabel(vehicle)}.`}>
+<Base title={`${vehicleLabel(vehicle)} articles | Go Wheel with Jon`} description={`${posts.length} ${posts.length === 1 ? 'article' : 'articles'} for the ${vehicleLabel(vehicle)} on Go Wheel with Jon: technical guides, build write-ups and gear articles from Jon Larson.`}>
 <p class="meta"><a href="/vehicles">Vehicles</a> / {vehicleLabel(vehicle)}</p>
-<h2>{vehicleLabel(vehicle)}</h2>
+<h1 class="pt">{vehicleLabel(vehicle)}</h1>
 <ArticleGrid posts={posts} />
 </Base>
