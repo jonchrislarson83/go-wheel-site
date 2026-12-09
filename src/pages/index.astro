@@ -51,6 +51,14 @@ const evDate = (e: { date: string; end?: string }) => {
   return `${mon(e.date)} ${day(e.date)}, ${y} to ${mon(e.end)} ${day(e.end)}, ${e.end.slice(0, 4)}`;
 };
 
+const featured = [
+  { href: '/trip-planner', title: 'Free Excel Trip Planner', desc: 'Seven worksheets to plan your trip, gear, rig and meals. Free download.', icon: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>' },
+  { href: '/map', title: 'Interactive Trail Map', desc: 'Find my trail reviews on the map.', icon: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>' },
+  { href: '/tools', title: 'Off-Road Calculators', desc: 'Gear ratio, tire size, crawl ratio and more.', icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2"/>' },
+  { href: '/off-road-101', title: 'Off-Road 101', desc: 'Start here if you are new to off-roading.', icon: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>' },
+  { href: '/events', title: 'California Off-Road Events', desc: 'Upcoming events, meetings and work days.', icon: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>' },
+  { href: '/news', title: 'Weekly Off-Road News', desc: 'Trail news, public land access and off-road YouTube.', icon: '<path d="M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M8 9h6M8 13h6"/>' },
+];
 const calcsAll = [
   ['/tools#gear', 'Gear ratio calculator', 'Ratio for a new tire size.', 'gear'],
   ['/tools#crawl', 'Crawl ratio calculator', 'First gear, low range and axle.', 'calc'],
@@ -124,6 +132,9 @@ const techList = [
   <div class="nb"><div><h3><a href={news.url}>{news.data.title}</a></h3><p class="meta">{!dateInTitle && <>{fmt(news.data.date)} · </>}Updated weekly</p><p>{news.data.summary}</p><p><a class="btn" href={news.url}>Read This Week's Report</a></p></div>
   {highlights.length > 0 && <ul class="hl">{highlights.map(h => <li><a href={`${news.url}#${h.id}`}>{h.text}</a></li>)}</ul>}</div>
   {olderNews.length > 0 && <p class="meta">Earlier editions: {olderNews.map((n, i) => <><a href={n.url}>{n.data.title}</a>{i < olderNews.length - 1 ? ' · ' : ''}</>)}</p>}</section>}
+
+<section class="panel feat" aria-labelledby="feat-h"><h2 id="feat-h">Featured Tools &amp; Resources</h2>
+  <div class="featgrid">{featured.map(f => <a class="fcard" href={f.href}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={f.icon} /><h3>{f.title}</h3><p>{f.desc}</p><span class="arr" aria-hidden="true">&rarr;</span></a>)}</div></section>
 
 <div class="cols c">
   <section class="panel"><div class="hh"><h2>Trail-Tested Gear</h2><a href="/camping-gear">View All Camping Gear &rarr;</a></div>
@@ -281,6 +292,18 @@ svg{stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-
 .facts strong{display:block;font:700 1.9rem/1 'Barlow Condensed',sans-serif;color:var(--accent)}.facts span{color:#c2c6ba;font-size:.8rem;line-height:1.25;display:block;margin-top:.15rem}
 @media(max-width:600px){.facts{grid-template-columns:repeat(2,1fr)}.side{flex-direction:column}.sfig,.sfig.sq{flex:none;width:100%}.sfig.sq{aspect-ratio:4/3}}
 @media print{.hshow .nav,.dots{display:none}}
+
+/* featured tools and resources */
+.feat{margin-top:1rem}
+.featgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.fcard{position:relative;display:block;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1rem 2.2rem 1rem 1rem;color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
+.fcard:hover{border-color:var(--accent);color:var(--text);transform:translateY(-2px)}
+.fcard svg{width:2rem;height:2rem;margin-bottom:.4rem}
+.fcard h3{font-size:1.35rem;margin:0 0 .2rem}.fcard p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.4}
+.fcard .arr{position:absolute;right:.8rem;top:1rem}
+@media(max-width:900px){.featgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.featgrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.fcard{transition:none}}
 </style>
 <script is:inline>
 (function () {

@@ -141,4 +141,6 @@ Your equipment collection will grow alongside your rig and skill set. Every time
 
 Check out my videos for a closer look at the equipment and tools I actually carry in my rigs. You can also see how each rig is set up on the [Rig Builds](/rig-builds) pages.
 
+Want a checklist to work from? [Download the free Off-Road Trip Planner (Excel)](/downloads/go-wheel-with-jon-off-road-trip-planner.xlsx) or [see what's included](/trip-planner).
+
 **Seat time. Wrench time. Never go alone.**

@@ -1,6 +1,7 @@
 ---
 import fs from 'node:fs';
 import { navRow1, navRow2 } from '../data/sections';
+import MainNav from '../components/MainNav.astro';
 import { social, SITE_URL, SITE_NAME, BUTTONDOWN_USER, CF_ANALYTICS_TOKEN, GSC_VERIFICATION, INDEXABLE, SHOW_BUILD, BUILD_LABEL, SOCIAL_IMAGE, SOCIAL_DEFAULT_SIZE, SOCIAL_IMAGE_ALT } from '../data/site';
 const { title = SITE_NAME, description = 'Jeep builds, wrenching, trail reviews and camping gear from Jon in Colfax, California.', image, imageWidth, imageHeight, imageAlt, extraJsonLd = [], ogType = 'website', published, modified, noindex = false } = Astro.props;
 const path = Astro.url.pathname;
@@ -38,10 +39,7 @@ const jsonld = path === '/' ? [
 <slot name="head" /></head><body>
 <header>
   <a class="logo" href="/"><img src="/images/logo600.png" alt="" style="height:3rem;vertical-align:middle;margin-right:.7rem">Go Wheel with Jon</a>
-  <nav aria-label="Main">
-    <div class="navrow">{navRow1.map(n => <a href={n.href} aria-current={active(n.href) ? 'page' : undefined}>{n.title}</a>)}</div>
-    <div class="navrow">{navRow2.map(n => <a href={n.href} aria-current={active(n.href) ? 'page' : undefined}>{n.title}</a>)}</div>
-  </nav>
+  <MainNav path={path} />
 </header>
 <main><slot /></main>
 <footer>

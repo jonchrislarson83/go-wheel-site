@@ -14,6 +14,7 @@ export const navRow2 = [
   { href: '/news', title: 'Weekly offroad news' },
   { href: '/map', title: 'Trail review map' },
   { href: '/tools', title: 'Calculators' },
+  { href: '/trip-planner', title: 'Free Trip Planner (Excel)' },
   { href: '/recommended-shops', title: 'Recommended Shops & Parts' },
   { href: '/resources#forests', title: 'National forests' },
   { href: '/resources', title: 'Resources' },
@@ -21,6 +22,20 @@ export const navRow2 = [
   { href: '/about', title: 'About' },
   { href: '/contact', title: 'Contact' },
   { href: '/search', title: 'Search' },
+];
+
+// Main header menu (single row on desktop, accordion on mobile). A link with children becomes a dropdown.
+export type NavItem = { title: string; href?: string; icon?: 'search'; children?: { title: string; href: string }[] };
+export const navMain: NavItem[] = [
+  { title: 'Home', href: '/' },
+  { title: 'Trails', children: [{ title: 'Trail Reviews', href: '/trails' }, { title: 'Videos', href: '/videos' }] },
+  { title: 'Trail Map', href: '/map' },
+  { title: 'Off-Road 101', children: [{ title: 'All Off-Road 101 Articles', href: '/off-road-101' }, { title: 'Planning Your First Off-Road Trip', href: '/off-road-101/trip-planning/planning-your-first-off-road-trip' }, { title: 'Free Excel Trip Planner', href: '/trip-planner' }] },
+  { title: 'Rig Builds', children: [{ title: 'My Rig Builds', href: '/rig-builds' }, { title: 'Build a Rig', href: '/build-a-rig' }] },
+  { title: 'Tech & Gear', children: [{ title: 'Tech Articles', href: '/technical' }, { title: 'Death Wobble', href: '/death-wobble' }, { title: 'Camping Gear', href: '/camping-gear' }, { title: 'Calculators', href: '/tools' }] },
+  { title: 'Resources', children: [{ title: 'All Resources', href: '/resources' }, { title: 'Free Downloads & Checklists', href: '/free-downloads' }, { title: 'Excel Trip Planner', href: '/trip-planner' }, { title: 'Recommended Shops & Parts', href: '/recommended-shops' }, { title: 'National Forests', href: '/resources#forests' }, { title: 'CA Off-Road Event Calendar', href: '/events' }, { title: 'Weekly Off-Road News', href: '/news' }] },
+  { title: 'About', children: [{ title: 'About Jon', href: '/about' }, { title: 'Contact', href: '/contact' }] },
+  { title: 'Search', href: '/search', icon: 'search' },
 ];
 
 // Sections that hold Markdown posts (src/content/posts, "section:" in front matter)

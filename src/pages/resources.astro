@@ -5,6 +5,7 @@ import { forests, fireLinks, orgs, tools, CHECKED } from '../data/resources';
 <Base title="Resources | Go Wheel with Jon" description="National forest websites, MVUM, fire restrictions, off-road organizations, weather and road conditions.">
 <h2>Resources</h2>
 <p class="lede">Check these before every trip. Closures, fire restrictions and road conditions change often.</p>
+<p class="box" style="margin:1rem 0"><strong>Free Excel Trip Planner.</strong> Plan your trip, gear, vehicle inspection and meals with a free seven-worksheet workbook, no signup. <a class="btn" href="/downloads/go-wheel-with-jon-off-road-trip-planner.xlsx" download>Download Free Off-Road Trip Planner (Excel)</a> <a href="/trip-planner">See what is included</a> · <a href="/free-downloads">All free downloads &amp; checklists</a></p>
 <h2 id="forests">National forests</h2>
 <p>Each forest website has its Motor Vehicle Use Map (MVUM), alerts and fire restrictions. Find "Maps" and "Alerts" on each site.</p>
 <div class="grid">{forests.map(f => <div class="card"><div><h3><a href={f.url}>{f.name}</a></h3>

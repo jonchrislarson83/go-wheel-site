@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { breadcrumbLd } from '../lib/content';
+const title = 'Free Off-Road Trip Planner (Excel) | Go Wheel with Jon';
+const description = 'Free downloadable Excel off-road trip planner with seven worksheets: trip itinerary, camping gear, tools and recovery, vehicle inspection, meal planner, grocery list and last-minute checklist.';
+const crumbs = breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Off-Road Trip Planner' }], '/trip-planner');
+const file = '/downloads/go-wheel-with-jon-off-road-trip-planner.xlsx';
+const sheets = [
+  { name: 'Trip Planner', text: 'Your itinerary and logistics in one place: destination, departure and return, meetup location, participants and vehicles, the least capable vehicle, fuel stops, camping locations, backup trail, weather, trail closure check, fire restrictions and permits, Forest Service contact, emergency contact at home, overdue check-in plan, radio channel, offline maps, satellite communications and a day-by-day itinerary.' },
+  { name: 'Camping Gear', text: 'A packing checklist for shelter and sleep, kitchen, clothing, and camp and safety gear, with quantities, a status dropdown, notes and a completion percentage.' },
+  { name: 'Tools and Recovery', text: 'A checklist for recovery gear, tools, spares, and navigation and communications, with the same status dropdown and completion percentage.' },
+  { name: 'Vehicle Inspection', text: 'A pre-trip inspection list covering steering and suspension, drivetrain and general checks.' },
+  { name: 'Meal Planner', text: 'Plan breakfast, lunch, dinner and snacks for each day, with menu, number of people, who is cooking, ingredients and prep, and notes.' },
+  { name: 'Grocery List', text: 'A shopping list organized by meal category, with quantity, unit, who is buying it and a status for each item.' },
+  { name: 'Last Minute', text: 'A departure-morning checklist for the things that are easy to forget, such as food, ice, water, phone and chargers, medications, keys and wallet.' },
+];
+---
+<Base title={title} description={description} extraJsonLd={[crumbs]}>
+<p class="crumb"><a href="/">Home</a></p>
+<h1>Free Off-Road Trip Planner (Excel)</h1>
+<p class="lede">A free Excel workbook to plan an off-road or camping trip, pack your gear, inspect your rig and plan your meals. No signup and no email required.</p>
+<p class="tp-cta"><a class="btn" href={file} download>Download Free Off-Road Trip Planner (Excel)</a></p>
+<p class="meta">Excel (.xlsx) version only for now.</p>
+<h2>What's included: seven worksheets</h2>
+<ol class="tp-list">
+  {sheets.map(s => <li><h3>{s.name}</h3><p>{s.text}</p></li>)}
+</ol>
+<p>Choose "Packed / Done" or "N/A" in the status dropdowns and add your own items in the blank rows. Share your itinerary and expected return time with someone who is staying home.</p>
+<h2>Related</h2>
+<ul>
+  <li><a href="/off-road-101/essential-equipment/essential-off-road-equipment">Essential Off-Road Equipment</a></li>
+  <li><a href="/camping-gear#checklist">Camping gear checklist</a></li>
+  <li><a href="/free-downloads">All free downloads &amp; checklists</a></li>
+  <li><a href="/technical/electrical/camping-gear-complete-guide">Camping Gear guide</a></li>
+</ul>
+<p class="cta-bottom"><a class="btn" href={file} download>Download Free Off-Road Trip Planner (Excel)</a></p>
+<style>
+.tp-cta{margin:1.2rem 0 .4rem}
+.tp-cta .btn{font-size:1.1rem;padding:.9rem 1.8rem}
+.tp-list{list-style:decimal;padding-left:1.4rem;margin:1rem 0}
+.tp-list li{margin:0 0 1.1rem;padding-left:.2rem}
+.tp-list h3{margin:0 0 .25rem}
+.tp-list p{margin:0;color:var(--muted)}
+.cta-bottom{margin:1.6rem 0}
+</style>
+</Base>

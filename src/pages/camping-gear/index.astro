@@ -41,7 +41,8 @@ for (const l of logs) {
 <h2>Camping gear checklist</h2>
 <p class="lede">My camping gear list for an off-road trip. Tick items as you pack. Your ticks save on this device only.</p>
 <img src="/images/camping-gear-checklist.jpg" alt="Jon's camping gear checklist graphic: inside the tent, kitchen, camp gear, recovery and emergency, tools, air down and misc" style="max-width:100%;height:auto;border-radius:4px" loading="lazy" />
-<p><a class="btn" href="/downloads/camping-gear-checklist.pdf" download>Download the checklist (PDF)</a></p>
+<p><a class="btn" href="/downloads/camping-gear-checklist.pdf" download>Download the checklist (PDF)</a> <a class="btn" href="/downloads/go-wheel-with-jon-off-road-trip-planner.xlsx" download>Download Free Off-Road Trip Planner (Excel)</a></p>
+<p class="meta">The Excel planner has seven worksheets, including camping gear, tools and recovery, vehicle inspection and meal planning. <a href="/trip-planner">See what is included</a>.</p>
 <h3>Tick it off as you pack</h3>
 <p><button id="reset" class="btn ghost" type="button">Clear all</button> <button id="print" class="btn ghost" type="button">Print</button> <span id="count" class="meta"></span></p>
 <div class="grid">{checklist.map(g => <div class="box"><h3>{g.group}</h3><ul class="chk">{g.items.map(i => <li><label><input type="checkbox" data-k={`${g.group}|${i}`} /> {i}</label></li>)}</ul></div>)}</div>

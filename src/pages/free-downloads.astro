@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { breadcrumbLd } from '../lib/content';
+import { downloads } from '../data/downloads';
+const title = 'Free Downloads & Checklists | Go Wheel with Jon';
+const description = 'Free off-road downloads: an Excel trip planner and a camping gear checklist. No signup or email required.';
+const crumbs = breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Resources', href: '/resources' }, { name: 'Free Downloads & Checklists' }], '/free-downloads');
+---
+<Base title={title} description={description} extraJsonLd={[crumbs]}>
+<p class="crumb"><a href="/">Home</a> &rsaquo; <a href="/resources">Resources</a></p>
+<h1>Free Downloads &amp; Checklists</h1>
+<p class="lede">Free tools to help you plan and pack for your next trip. No signup and no email required.</p>
+<div class="dl-grid">
+{downloads.map(d => (
+  <section class={d.featured ? 'dl-card featured' : 'dl-card'} aria-labelledby={`dl-${d.id}`}>
+    {d.image && <a href={d.page?.href ?? d.file}><img src={d.image.src} width={d.image.width} height={d.image.height} loading="lazy" alt={d.image.alt} /></a>}
+    <div class="dl-body">
+      {d.featured && <p class="dl-flag">Featured</p>}
+      <h2 id={`dl-${d.id}`}>{d.title}</h2>
+      <p class="meta">{d.format}</p>
+      <p>{d.desc}</p>
+      <p class="dl-actions"><a class="btn" href={d.file} download>Download {d.title} ({d.format.replace(/ \(.*\)/, '')})</a>{d.page && <a class="btn ghost" href={d.page.href}>{d.page.label}</a>}</p>
+    </div>
+  </section>
+))}
+</div>
+<style>
+.dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.25rem;margin:1.5rem 0}
+.dl-card{background:var(--surface);border:1px solid var(--line);border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.dl-card.featured{border-color:var(--accent);border-left-width:4px}
+.dl-card img{width:100%;height:auto;display:block}
+.dl-body{padding:1rem 1.2rem 1.3rem}
+.dl-body h2{font-size:1.8rem;margin:0 0 .2rem}
+.dl-flag{margin:0 0 .3rem;color:var(--accent);font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.dl-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 0}
+</style>
+</Base>
