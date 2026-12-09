@@ -9,7 +9,7 @@ import Disclaimer from '../../components/Disclaimer.astro';
 <p class="meta">Jump to:
 <a href="#gear">Axle gearing</a> · <a href="#rpm">Highway RPM</a> · <a href="#tire">Tire conversion</a> · <a href="#speedo">Speedometer</a> · <a href="#crawl">Crawl ratio and doublers</a> · <a href="#power">Camping power</a></p>
 <div class="box calcnote">
-<label class="remember"><input type="checkbox" id="calc-remember"> Remember my scenarios in this browser (stored only on this device; Reset clears them)</label>
+<label class="remember"><input type="checkbox" id="calc-remember"> <span>Remember my scenarios in this browser (stored only on this device; Reset clears them)</span></label>
 <p class="meta">Transmission and transfer case ratios come from a researched database. Only records whose ratios matched a listed source are included, and each shows its sources. A listed ratio does not mean a part fits, shifts, or will hold up in your vehicle. Presets are editable starting points.</p>
 <noscript><p class="warn">These calculators need JavaScript.</p></noscript>
 </div>
@@ -41,7 +41,9 @@ import Disclaimer from '../../components/Disclaimer.astro';
 
 <style is:global>
 .calcnote{margin:1rem 0}
-.calcnote .remember{display:flex;gap:.5rem;align-items:center;font-size:.95rem}
+.calcnote .remember{display:flex;gap:.6rem;align-items:center;font-size:.95rem;margin:0 0 .6rem;font-weight:500}
+.calcnote input[type=checkbox],#calc-gear input[type=checkbox],#calc-rpm input[type=checkbox],#calc-tire input[type=checkbox],#calc-speedo input[type=checkbox],#calc-crawl input[type=checkbox],#calc-power input[type=checkbox],#calc-gear input[type=radio],#calc-rpm input[type=radio],#calc-tire input[type=radio],#calc-speedo input[type=radio],#calc-crawl input[type=radio],#calc-power input[type=radio]{width:1.15rem;height:1.15rem;min-width:1.15rem;padding:0;margin:0;flex:0 0 auto;accent-color:var(--accent)}
+.calcnote .remember span,.cf.chk label,.sc-act label.bl{display:flex;align-items:center;gap:.5rem;margin:0;font-weight:500}
 section[id] h2{scroll-margin-top:calc(var(--hh,5rem) + 1rem)}
 .cbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0 .8rem}
 .cbar .ex,.cf2 .ex{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-size:.9rem;max-width:100%;min-width:0}.ex select{max-width:100%;min-width:0;min-height:2.25rem}
@@ -57,8 +59,22 @@ section[id] h2{scroll-margin-top:calc(var(--hh,5rem) + 1rem)}
 .scs .sc{margin:0}
 .cf{margin:.45rem 0;min-width:0}.cf label{display:block;font-size:.88rem;margin:0 0 .2rem;color:var(--muted)}
 .cf input[type=text],.cf select{width:100%;box-sizing:border-box;min-height:2.4rem;max-width:100%}
+
+.cf input[type=text],.cf select{height:2.6rem;min-height:2.6rem;padding:.4rem .7rem;line-height:1.2;box-sizing:border-box}
+.cf label{line-height:1.3}
+.cf2,.cf3{row-gap:0}
+@supports (grid-template-rows:subgrid){.cf2>.cf,.cf3>.cf{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;align-content:start}.cf2>.cf>label,.cf3>.cf>label{align-self:end}}
+
+.tp{display:grid;gap:.4rem}
+.tp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.tp-m label{display:block;font-size:.78rem;margin:0 0 .15rem;color:var(--muted)}
+.tp select,.tp input{width:100%;min-width:0}
+.tp-out{color:var(--muted);font-size:.8rem}
+.cf2>.tpf,.cf3>.tpf{grid-column:1/-1}
+@supports (grid-template-rows:subgrid){.cf2>.tpf,.cf3>.tpf{grid-template-rows:auto}}
 .cf small{display:block;color:var(--muted);font-size:.78rem;margin-top:.15rem}
 .cf.chk label{display:flex;gap:.45rem;align-items:flex-start;color:var(--text)}
+.sc-new{outline:2px solid var(--accent);outline-offset:3px;transition:outline-color .6s}
 .cf2,.cf3{display:grid;gap:.3rem .8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
 .sc-act{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.8rem 0 .4rem}
 .sc-act .bl{display:flex;gap:.35rem;align-items:center;font-size:.9rem;margin-right:auto}

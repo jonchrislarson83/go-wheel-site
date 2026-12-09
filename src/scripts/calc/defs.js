@@ -1,7 +1,7 @@
 // The six calculators. Each definition gives defaults, the scenario card inputs, and compute() which returns display rows.
 import * as M from '../../lib/calc/math.js';
 import * as D from '../../lib/calc/drivetrain.js';
-import { esc, fmt, sign, toNum, field, inp, sel, defaultDt, resolveDt, dtFields, defaultTc, resolveTc, pickRange, tcFields, clone } from './core.js';
+import { esc, fmt, sign, toNum, field, tireField, inp, sel, defaultDt, resolveDt, dtFields, defaultTc, resolveTc, pickRange, tcFields, clone } from './core.js';
 
 const BAD = 'Check the highlighted inputs: every value needs to be a number above zero.';
 const dia = (txt, meas) => M.tireDiameter(txt, meas);
@@ -20,7 +20,7 @@ const tradeoff = (usage, changePct) => {
 export const gearing = {
   id: 'gear', sharedTitle: 'Original (stock) setup, speed and axle options',
   shared: () => ({ origTire: '33x12.5R15', origMeasured: '', origAxle: '3.73', origWeight: '', speed: '65', customAxle: '4.30' }),
-  sharedFields: (s) => `<div class="cf3">${field('Original tire (stock or last calibrated size)', inp('g-ot', 'origTire', s.origTire, { hint: 'Metric (285/70R17) or flotation (35x12.5R17), or just a diameter in inches.' }), 'g-ot', 'Metric (285/70R17) or flotation (35x12.5R17), or just a diameter in inches.')}
+  sharedFields: (s) => `<div class="cf3">${tireField('Original tire (stock or last calibrated size)', 'g-ot', 'origTire', s.origTire)}
     ${field('Measured original diameter (in, optional)', inp('g-om', 'origMeasured', s.origMeasured, { type: 'number' }), 'g-om')}${field('Original axle ratio', inp('g-oa', 'origAxle', s.origAxle, { type: 'number' }), 'g-oa')}
     ${field('Original weight (lb, optional)', inp('g-ow', 'origWeight', s.origWeight, { type: 'number' }), 'g-ow')}${field('Road speed for RPM (mph)', inp('g-sp', 'speed', s.speed, { type: 'number' }), 'g-sp')}${field('Custom axle ratio for the options table', inp('g-ca', 'customAxle', s.customAxle, { type: 'number' }), 'g-ca')}</div>`,
   scenarios: () => [
@@ -29,7 +29,7 @@ export const gearing = {
     { name: 'Proposed A: 37s on 4.88', tire: '37x12.5R17', measured: '', axle: '4.88', usage: 'mixed', engine: '', addWeight: '300', dt: defaultDt('850re', 'top') },
     { name: 'Proposed B: 37s on 4.56', tire: '37x12.5R17', measured: '', axle: '4.56', usage: 'mixed', engine: '', addWeight: '300', dt: defaultDt('850re', 'top') },
   ],
-  card: (sc, p) => `<div class="cf2">${field('Tire', inp(p + '-t', 'tire', sc.tire), p + '-t')}${field('Measured rolling diameter (in, optional)', inp(p + '-m', 'measured', sc.measured, { type: 'number' }), p + '-m')}</div>
+  card: (sc, p) => `<div class="cf2">${tireField('Tire', p + '-t', 'tire', sc.tire)}${field('Measured rolling diameter (in, optional)', inp(p + '-m', 'measured', sc.measured, { type: 'number' }), p + '-m')}</div>
     <div class="cf2">${field('Axle ratio', inp(p + '-a', 'axle', sc.axle, { type: 'number' }), p + '-a')}${field('Usage', sel(p + '-u', 'usage', sc.usage, USAGE), p + '-u')}</div>
     <div class="cf2">${field('Engine (note only)', inp(p + '-e', 'engine', sc.engine, { placeholder: 'for example 3.6L V6' }), p + '-e')}${field('Added weight (lb)', inp(p + '-w', 'addWeight', sc.addWeight, { type: 'number' }), p + '-w')}</div>${dtFields(p, sc.dt, { allowTop: true })}`,
   compute(sc, sh) {
@@ -64,7 +64,7 @@ export const rpm = {
     { name: '37s, 4.56', tire: '37x12.5R17', measured: '', axle: '4.56', dt: defaultDt('850re', 'top'), tc: { ...defaultTc('none'), range: 'high' } },
     { name: '37s, 4.88', tire: '37x12.5R17', measured: '', axle: '4.88', dt: defaultDt('850re', 'top'), tc: { ...defaultTc('none'), range: 'high' } },
   ],
-  card: (sc, p) => `<div class="cf2">${field('Tire', inp(p + '-t', 'tire', sc.tire), p + '-t')}${field('Measured diameter (in, optional)', inp(p + '-m', 'measured', sc.measured, { type: 'number' }), p + '-m')}</div>${field('Axle ratio', inp(p + '-a', 'axle', sc.axle, { type: 'number' }), p + '-a')}${dtFields(p, sc.dt, { allowTop: true })}${tcFields(p, sc.tc, { allowNone: true })}`,
+  card: (sc, p) => `<div class="cf2">${tireField('Tire', p + '-t', 'tire', sc.tire)}${field('Measured diameter (in, optional)', inp(p + '-m', 'measured', sc.measured, { type: 'number' }), p + '-m')}</div>${field('Axle ratio', inp(p + '-a', 'axle', sc.axle, { type: 'number' }), p + '-a')}${dtFields(p, sc.dt, { allowTop: true })}${tcFields(p, sc.tc, { allowNone: true })}`,
   compute(sc, sh) {
     const d = dia(sc.tire, sc.measured), R = toNum(sc.axle), dr = resolveDt(sc.dt), tr = resolveTc(sc.tc), cs = toNum(sh.customSpeed);
     if (![d, R].every(M.pos)) return { error: BAD };
@@ -83,7 +83,7 @@ const FLOT = ['31x10.5R15', '33x12.5R15', '35x12.5R15', '33x12.5R17', '35x12.5R1
 const nearest = (d, list) => list.map(s => ({ s, d: M.parseTire(s).diameterIn })).sort((a, b) => Math.abs(a.d - d) - Math.abs(b.d - d)).slice(0, 3).map(x => `${x.s} (${fmt(x.d, 1)} in)`).join(', ');
 export const tire = {
   id: 'tire', scenarios: () => [{ name: 'A: 285/70R17', size: '285/70R17', measured: '' }, { name: 'B: 35x12.5R17', size: '35x12.5R17', measured: '' }, { name: 'C: 295/70R17', size: '295/70R17', measured: '' }, { name: 'D: 37x12.5R17', size: '37x12.5R17', measured: '' }],
-  card: (sc, p) => `${field('Tire size', inp(p + '-s', 'size', sc.size, { hint: 'Metric 285/70R17 or flotation 35x12.5R17.' }), p + '-s', 'Metric 285/70R17 or flotation 35x12.5R17. A plain number is a diameter in inches.')}${field('Measured rolling diameter (in, optional)', inp(p + '-m', 'measured', sc.measured, { type: 'number' }), p + '-m')}`,
+  card: (sc, p) => `${tireField('Tire size', p + '-s', 'size', sc.size)}${field('Measured rolling diameter (in, optional)', inp(p + '-m', 'measured', sc.measured, { type: 'number' }), p + '-m')}`,
   compute(sc) {
     const t = M.parseTire(sc.size); if (!t || !M.pos(t.diameterIn)) return { error: 'Could not read that size. Use a form like 285/70R17 or 35x12.5R17.' };
     const d = dia(sc.size, sc.measured), rows = [row('dia', 'Overall diameter', d, { unit: 'in' }), row('dmm', 'Overall diameter', d * 25.4, { unit: 'mm', digits: 0 })];
@@ -111,9 +111,9 @@ function speedoFactors(sc, sh) {
 }
 export const speedo = {
   id: 'speedo', sharedTitle: 'Original (calibrated) setup', shared: () => ({ origTire: '31x10.5R15', origMeasured: '', origAxle: '3.73' }),
-  sharedFields: (s) => `<div class="cf3">${field('Original calibrated tire', inp('s-ot', 'origTire', s.origTire), 's-ot', 'The size the speedometer was set up for.')}${field('Measured original diameter (in, optional)', inp('s-om', 'origMeasured', s.origMeasured, { type: 'number' }), 's-om')}${field('Original axle ratio', inp('s-oa', 'origAxle', s.origAxle, { type: 'number' }), 's-oa')}</div>`,
+  sharedFields: (s) => `<div class="cf3">${tireField('Original calibrated tire', 's-ot', 'origTire', s.origTire, 'The size the speedometer was set up for.')}${field('Measured original diameter (in, optional)', inp('s-om', 'origMeasured', s.origMeasured, { type: 'number' }), 's-om')}${field('Original axle ratio', inp('s-oa', 'origAxle', s.origAxle, { type: 'number' }), 's-oa')}</div>`,
   scenarios: () => [{ name: '35s, same gears', tire: '35x12.5R17', measured: '', axle: '3.73', sensor: 'unknown', upO: '1', upN: '1', indicated: '60' }, { name: '35s, 4.56 gears', tire: '35x12.5R17', measured: '', axle: '4.56', sensor: 'unknown', upO: '1', upN: '1', indicated: '60' }, { name: '37s, 4.88 gears', tire: '37x12.5R17', measured: '', axle: '4.88', sensor: 'unknown', upO: '1', upN: '1', indicated: '60' }, { name: 'Regeared to match 35s', tire: '35x12.5R17', measured: '', axle: '4.17', sensor: 'unknown', upO: '1', upN: '1', indicated: '60' }],
-  card: (sc, p) => `<div class="cf2">${field('New tire', inp(p + '-t', 'tire', sc.tire), p + '-t')}${field('Measured diameter (in, optional)', inp(p + '-m', 'measured', sc.measured, { type: 'number' }), p + '-m')}</div><div class="cf2">${field('New axle ratio', inp(p + '-a', 'axle', sc.axle, { type: 'number' }), p + '-a')}${field('Speed shown on speedometer (mph)', inp(p + '-i', 'indicated', sc.indicated, { type: 'number' }), p + '-i')}</div>${field('Where does the speed signal come from?', sel(p + '-s', 'sensor', sc.sensor, SENSORS, { struct: true }), p + '-s')}${sc.sensor === 'shaftTc' ? `<div class="cf2">${field('Gearing between sensor and axle, original (high range = 1)', inp(p + '-uo', 'upO', sc.upO, { type: 'number' }), p + '-uo')}${field('Gearing between sensor and axle, new', inp(p + '-un', 'upN', sc.upN, { type: 'number' }), p + '-un')}</div>` : ''}`,
+  card: (sc, p) => `<div class="cf2">${tireField('New tire', p + '-t', 'tire', sc.tire)}${field('Measured diameter (in, optional)', inp(p + '-m', 'measured', sc.measured, { type: 'number' }), p + '-m')}</div><div class="cf2">${field('New axle ratio', inp(p + '-a', 'axle', sc.axle, { type: 'number' }), p + '-a')}${field('Speed shown on speedometer (mph)', inp(p + '-i', 'indicated', sc.indicated, { type: 'number' }), p + '-i')}</div>${field('Where does the speed signal come from?', sel(p + '-s', 'sensor', sc.sensor, SENSORS, { struct: true }), p + '-s')}${sc.sensor === 'shaftTc' ? `<div class="cf2">${field('Gearing between sensor and axle, original (high range = 1)', inp(p + '-uo', 'upO', sc.upO, { type: 'number' }), p + '-uo')}${field('Gearing between sensor and axle, new', inp(p + '-un', 'upN', sc.upN, { type: 'number' }), p + '-un')}</div>` : ''}`,
   compute(sc, sh) {
     const f = speedoFactors(sc, sh), v = toNum(sc.indicated); if (!f || !M.pos(v)) return { error: BAD };
     const rows = [];
@@ -148,7 +148,7 @@ export const crawl = {
     { name: 'Two-case doublers', scenarios: () => [mkCrawl('NP231 single', '850re', 'np231'), mkCrawl('NP231 + NP231', '850re', 'combo-np231-np231'), mkCrawl('NP231 + Dana 300', '850re', 'combo-np231-dana300'), mkCrawl('NP231 + NP205', '850re', 'combo-np231-np205'), mkCrawl('NP203 + NP205', '850re', 'combo-np203-np205')] },
     { name: 'Toyota single vs dual', scenarios: () => [mkCrawl('RF1A single 2.28', 'a340f', 'rf1a', '4.88', '33x12.5R15'), mkCrawl('RF1A + RF1A', 'a340f', 'combo-rf1a-rf1a', '4.88', '33x12.5R15'), mkCrawl('RF1A + 4.7 gears', 'a340f', 'combo-rf1a-47', '4.88', '33x12.5R15')] },
   ],
-  card: (sc, p) => `<div class="cf2">${field('Axle ratio', inp(p + '-a', 'axle', sc.axle, { type: 'number' }), p + '-a')}${field('Tire', inp(p + '-t', 'tire', sc.tire), p + '-t')}</div><div class="cf2">${field('Measured diameter (in, optional)', inp(p + '-m', 'measured', sc.measured, { type: 'number' }), p + '-m')}${field('Engine RPM for speed', inp(p + '-r', 'rpm', sc.rpm, { type: 'number' }), p + '-r')}</div>${field('Extra reduction box ratio (optional, 1 = none)', inp(p + '-b', 'box', sc.box, { type: 'number' }), p + '-b', 'A separate gearbox in the driveline. It multiplies everything once; do not also pick a compound range for it.')}${dtFields(p, sc.dt)}${tcFields(p, sc.tc)}`,
+  card: (sc, p) => `<div class="cf2">${field('Axle ratio', inp(p + '-a', 'axle', sc.axle, { type: 'number' }), p + '-a')}${tireField('Tire', p + '-t', 'tire', sc.tire)}</div><div class="cf2">${field('Measured diameter (in, optional)', inp(p + '-m', 'measured', sc.measured, { type: 'number' }), p + '-m')}${field('Engine RPM for speed', inp(p + '-r', 'rpm', sc.rpm, { type: 'number' }), p + '-r')}</div>${field('Extra reduction box ratio (optional, 1 = none)', inp(p + '-b', 'box', sc.box, { type: 'number' }), p + '-b', 'A separate gearbox in the driveline. It multiplies everything once; do not also pick a compound range for it.')}${dtFields(p, sc.dt)}${tcFields(p, sc.tc)}`,
   compute(sc) {
     const d = dia(sc.tire, sc.measured), R = toNum(sc.axle), box = toNum(sc.box || 1), er = toNum(sc.rpm), dr = resolveDt(sc.dt), tr = resolveTc(sc.tc);
     if (![d, R, box].every(M.pos)) return { error: BAD }; if (dr.error) return { error: dr.error }; if (tr.error) return { error: tr.error };

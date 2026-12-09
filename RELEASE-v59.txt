@@ -1,0 +1,54 @@
+GO WHEEL WITH JON - RELEASE v59: v58 CALCULATOR OVERHAUL, WITH LAYOUT AND TIRE-PICKER FIXES
+Build label: Build v59, Dec 9, 2026   (v58 was already deployed; this zip replaces the same 18 files plus the build label)
+
+IMPORTANT - WHAT WAS AND WAS NOT TESTED
+- The Astro build (npm run build) was NOT run. The sandbox has no network and no node_modules, so astro, the Vite bundling of the new <script> import, and the .astro/.ts changes are untested as a build.
+- Unit tests: 36 tests, all pass (node --test tests/calc-math.test.mjs tests/drivetrain.test.mjs, or npm test).
+- Browser tests: the six calculators were loaded in headless Chromium from a standalone harness page (tests/harness.html) that imports the same JS modules and CSS. Passed: rendering, 4 default scenarios each, add/duplicate/remove, baseline with absolute and percent diffs, vehicle filtering (make/model/year/transmission), searchable list mode, custom transmission, custom two-stage transfer case, invalid-input messages, tire parsing, speedometer wheel/shaft sensor cases, power planner (8-day acceptance case, multiple stations), share-link restore, localStorage opt-in and Reset, keyboard add, no console or page errors, no horizontal page overflow at 390, 820 and 1280 px.
+- NOT tested: the real /tools page inside the Astro build, Cloudflare Pages, real phones, screen readers.
+
+WHAT CHANGED
+Six calculators (all on /tools, anchors #gear #rpm #tire #speedo #crawl #power):
+1. Advanced axle gearing  2. Highway RPM  3. Standard/metric tire conversion  4. Speedometer correction  5. Crawl ratio and doubler comparison  6. Camping power planner
+Removed entirely: wheel offset, solar charging, diesel heater fuel, camping water, trip fuel cost, payload.
+Shared features: 4+ named scenarios, add/duplicate/remove, baseline, absolute and % differences, mobile-safe tables, editable defaults, validation, optional localStorage (off by default, Reset), shareable URL, measured rolling diameter override, labels and keyboard use.
+Drivetrain selection (gearing, RPM, crawl): make > model > optional verified year > transmission, OR alphabetical searchable list, OR custom ratios. Transfer cases: catalog single/doubler/combination cases or custom one- or two-stage. Atlas 2-speed and 4-speed examples and all doubler configurations are in the crawl tool. Fitment is never implied.
+Math is computed unrounded; rounding is for display only. Acceptance values checked by tests: 4.71x4.88x4 = 91.9392; NP231/NP231 7.3984; NP231/Dana 300 7.1264; NP231/NP205 5.3312; 33 to 37 in on 3.73 = 4.18212; 285/70R17 = 32.70866 in; 1000 Wh, 100% start, 20% reserve, 100 Wh/day = 8 days.
+v57 performance work is untouched (only the files below changed).
+
+DATABASE VERIFICATION
+- Transmissions published: 57 (20 seed records left pending). Vehicle applications: 98 (59 verified with a source, 39 candidates shown only if "include candidates" is ticked).
+- Transfer cases published: 31 (20 single, 5 doubler, 6 combination). 3 seed records pending.
+- Ratio verification and application verification are stored separately. Per-record source URLs are in the data and in research/DRIVETRAIN-SOURCES.md.
+- Pending (kept out of selectors; reasons in research/pending-review.json): 4L65E, 4L70E, 4L85E, T14, T15, T5, G52, G54, G58, L43, L45, L50, L52, W59, RA60F, RA61F, AC60F, 4Runner 2025+ 8AT, Tacoma 2024+ 8AT, D478; Dana 300 4:1 aftermarket gears, NP231 + Dana 300 4:1, NP207.
+- Corrections to the supplied seed data include: TF904 (was the 727 ratios, now 2.74/1.54/1.00), T98 (6.40/3.09/1.69/1.00), T178 first gear 3.00, 545RFE alternate 1.50 second gear added, NP203 2.00 to 2.01, T90A replaced by T90-J; SR4 and T90 (CJ) added. Full list in DRIVETRAIN-SOURCES.md.
+
+LATE FIX (after first delivery)
+- The "Remember my scenarios" checkbox, the Baseline radio and the candidate-match checkbox were stretched by the site-wide input{width:100%} and label{display:block} rules. Fixed with scoped CSS in src/pages/tools/index.astro. The test harness now includes those site rules so this is caught. Verified in headless Chromium at 1280 and 390 px; still not verified in the real Astro build.
+
+- Second fix: form fields in the scenario cards were misaligned (labels of different heights) and selects were shorter than text inputs. Fields now align per row (CSS subgrid, with a plain fallback) and share one height. Add scenario and Duplicate now scroll to the new card, highlight it, focus its name field and show a status message (previously a new card appeared far down the page with no feedback). Files: src/pages/tools/index.astro, src/scripts/calc/core.js, tests/harness.html.
+
+- Tire inputs are now drop-downs everywhere (gearing original and per-scenario, RPM, tire conversion, speedometer original and new, crawl): choose Metric (width mm / aspect % / wheel in), Standard-flotation (diameter / width / wheel) or Overall diameter only, with a live nominal-size readout. Free-typed tire text is gone; sizes outside the lists can still be handled with the measured rolling diameter field. Share links and saved scenarios keep the same size text format, so old links still load. Files: src/scripts/calc/core.js, defs.js, src/pages/tools/index.astro, tests/harness.html. Verified in headless Chromium only (not the Astro build).
+
+UNRESOLVED ISSUES
+- NP203/NP205 compound is 3.9396 here (NP203 2.01 x NP205 1.96), not the 3.92 in the brief (which used 2.00). Sources show 2.01; use the custom option to enter 2.00 if you prefer.
+- Dana 300 low range: 2.62 (JeepTech) vs 2.60 (others). 2.62 used; needs a factory manual.
+- T14 and NP207 ratio conflicts; left out.
+- Atlas compound ratios use the nominal published ratios; check Advance Adapters/Novak for exact figures before a build.
+- Most ratio verification rests on secondary sources (Quadratec, JeepTech, Wikipedia); factory manuals were not available.
+- Doubler videos: none could be identified. Please send the YouTube URLs and I will link them on the crawl section.
+- The 20+ pending items need a factory manual or manufacturer page.
+
+FILES (see gowheel-update59.zip; paths relative to the repo root)
+Changed (src/data/site.ts is also in the list: build label v59): package.json (adds "test" script), src/data/site.ts (build label), src/data/calculators.ts (six ids removed, titles updated), src/pages/index.astro (home calculator list), src/pages/tools/index.astro (rewritten).
+Added: src/data/drivetrain/transmissions.js, src/data/drivetrain/transfer-cases.js, src/lib/calc/math.js, src/lib/calc/drivetrain.js, src/scripts/calc-app.js, src/scripts/calc/core.js, src/scripts/calc/defs.js, research/DRIVETRAIN-SOURCES.md, research/pending-review.json, tests/calc-math.test.mjs, tests/drivetrain.test.mjs, tests/harness.html, RELEASE-v59.txt.
+Removed: no files deleted.
+
+DEPLOY
+1. Unzip gowheel-update59.zip. In GitHub upload the files in the same folders (src/..., research/, tests/, package.json, RELEASE-v59.txt) and commit to main.
+2. Watch the Cloudflare Pages build. If it fails, send me the log (the first thing to check is the tools page script import).
+3. Noindex stays on, Analytics off, no domain, contact form and affiliate disclosures unchanged.
+
+AFTER DEPLOY
+- Open /tools on a phone and desktop; check all six calculators, add and remove a scenario, pick a vehicle, try a custom ratio, copy a share link, tick "remember" and Reset.
+- Confirm the footer says Build v59.

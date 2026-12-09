@@ -1,6 +1,7 @@
 // Shared calculator framework: scenario cards, baseline, add/duplicate/remove, results table with differences,
 // optional local storage with reset, share links, and the transmission / transfer case pickers.
 import * as D from '../../lib/calc/drivetrain.js';
+import * as M from '../../lib/calc/math.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const toNum = (v) => { const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, '')); return Number.isFinite(n) ? n : NaN; };
@@ -20,6 +21,34 @@ export const storeOn = () => safe(() => localStorage.getItem(STORE_KEY) === '1',
 export const setStoreOn = (on) => safe(() => (on ? localStorage.setItem(STORE_KEY, '1') : localStorage.removeItem(STORE_KEY)));
 
 /* ---------- field helpers ---------- */
+
+/* ---- Tire size picker: drop-downs only, so people cannot type a size the math cannot read.
+   The chosen size is stored as the same text the math already reads (285/70R17, 35x12.5R17 or 33). ---- */
+const TP = {
+  w: [195, 205, 215, 225, 235, 245, 255, 265, 275, 285, 295, 305, 315, 325, 335, 345, 355],
+  a: [25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85],
+  r: [14, 15, 16, 17, 18, 19, 20, 22, 24],
+  d: [28, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 44, 46],
+  fw: [8.5, 9.5, 10.5, 11.5, 12.5, 13.5, 14.5, 15.5],
+  fr: [15, 16, 17, 18, 20, 22],
+};
+const tpOpts = (list, val, unit) => { const v = Number(val); const l = list.includes(v) || !Number.isFinite(v) ? list : [...list, v].sort((x, y) => x - y); return l.map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${x}${unit}</option>`).join(''); };
+export function tireText(p) { return !p ? '' : p.kind === 'metric' ? `${p.widthMm}/${p.aspect}R${p.rim}` : p.kind === 'flotation' && p.rim ? `${p.diameterIn}x${p.widthIn}R${p.rim}` : p.kind === 'diameter' ? String(p.diameterIn) : ''; }
+const tpOut = (txt) => { const p = M.parseTire(txt); if (!p || !(p.diameterIn > 0)) return 'Choose a size.'; return p.kind === 'metric' ? `Nominal: ${p.diameterIn.toFixed(2)} in tall, ${p.widthMm} mm wide, ${((p.diameterIn - p.rim) * 25.4 / 2).toFixed(0)} mm sidewall.` : p.kind === 'flotation' ? `Nominal: ${p.diameterIn} in tall, ${p.widthIn} in (${Math.round(p.widthMm)} mm) wide.` : `Nominal: ${p.diameterIn} in tall.`; };
+export function tirePick(id, f, val) {
+  let p = M.parseTire(val); if (p && p.kind === 'flotation' && !p.rim) p = { ...p, rim: 17, widthIn: p.widthIn };
+  const kind = !p ? 'flot' : p.kind === 'metric' ? 'metric' : p.kind === 'flotation' ? 'flot' : 'dia';
+  const m = p && p.kind === 'metric' ? p : { widthMm: 285, aspect: 70, rim: 17 };
+  const fl = p && p.kind === 'flotation' ? p : { diameterIn: 35, widthIn: 12.5, rim: 17 };
+  const mini = (k, cap, list, v, unit) => `<div class="tp-m"><label for="${id}-${k}">${cap}</label><select id="${id}-${k}" data-tp-part="${k}">${tpOpts(list, v, unit)}</select></div>`;
+  return `<div class="tp" data-tp="${f}">
+    <select id="${id}" data-tp-part="kind" aria-label="Tire size type"><option value="metric"${kind === 'metric' ? ' selected' : ''}>Metric (like 285/70R17)</option><option value="flot"${kind === 'flot' ? ' selected' : ''}>Standard / flotation (like 35x12.5R17)</option><option value="dia"${kind === 'dia' ? ' selected' : ''}>Overall diameter only (inches)</option></select>
+    ${kind === 'metric' ? `<div class="tp3">${mini('w', 'Width (mm)', TP.w, m.widthMm, '')}${mini('a', 'Aspect ratio (%)', TP.a, m.aspect, '')}${mini('r', 'Wheel (in)', TP.r, m.rim, '')}</div>` : ''}
+    ${kind === 'flot' ? `<div class="tp3">${mini('d', 'Diameter (in)', TP.d, fl.diameterIn, '')}${mini('fw', 'Width (in)', TP.fw, fl.widthIn, '')}${mini('fr', 'Wheel (in)', TP.fr, fl.rim, '')}</div>` : ''}
+    ${kind === 'dia' ? `<div class="tp-m"><label for="${id}-dia">Overall diameter (in)</label><input id="${id}-dia" data-tp-part="dia" type="text" inputmode="decimal" value="${esc(p ? p.diameterIn : '33')}"></div>` : ''}
+    <small class="tp-out" aria-live="polite">${esc(tpOut(val))}</small></div>`;
+}
+export function tireField(label, id, f, val, hint) { return `<div class="cf tpf"><label for="${id}">${esc(label)}</label>${tirePick(id, f, val)}${hint ? `<small>${esc(hint)}</small>` : ''}</div>`; }
 export function field(label, input, id, hint) {
   return `<div class="cf"><label for="${id}">${esc(label)}</label>${input}${hint ? `<small id="${id}-h">${esc(hint)}</small>` : ''}</div>`;
 }
@@ -190,24 +219,41 @@ export function createCalculator(def, mount) {
     // a capacity preset fills the capacity box
     const m = f.match(/^stations\.(\d+)\.preset$/); if (card && m && v !== 'custom') { target.stations[+m[1]].cap = v; if (/ Wh station$/.test(target.stations[+m[1]].name)) target.stations[+m[1]].name = v + ' Wh station'; }
   };
+  function tpChange(t) {
+    const box = t.closest('[data-tp]'); const card = t.closest('.sc'); const target = card ? state.scenarios[+card.dataset.i] : state.shared; const f = box.dataset.tp;
+    const q = (k) => box.querySelector(`[data-tp-part="${k}"]`); const kind = q('kind').value; let txt;
+    if (t.dataset.tpPart === 'kind') { setPath(target, f, { metric: '285/70R17', flot: '35x12.5R17', dia: '33' }[kind]); render(); return; }
+    if (kind === 'metric') txt = `${q('w').value}/${q('a').value}R${q('r').value}`; else if (kind === 'flot') txt = `${q('d').value}x${q('fw').value}R${q('fr').value}`; else txt = q('dia').value;
+    setPath(target, f, txt); const o = box.querySelector('.tp-out'); if (o) o.textContent = tpOut(txt); update();
+  }
   mount.addEventListener('input', (e) => {
     const t = e.target;
+    if (t.matches('[data-tp-part]')) { if (t.tagName !== 'SELECT') tpChange(t); return; }
     if (!t.matches('[data-f]') || t.tagName === 'SELECT' || t.type === 'checkbox') return;
     setFrom(t);
     if (t.dataset.f === 'dt.q') render(); else if (!t.dataset.struct) update();
   });
   mount.addEventListener('change', (e) => {
     const t = e.target;
+    if (t.matches('[data-tp-part]')) { if (t.tagName === 'SELECT') tpChange(t); return; }
     if (t.matches('[data-top="example"]')) { const ex = def.examples[+t.value]; if (ex) { state.scenarios = ex.scenarios().map(s => ({ ...s, _id: nid('s') })); state.baseline = 0; render(); flash('Example loaded. Edit anything.'); } return; }
     if (t.matches('[data-f]')) { setFrom(t); if (t.dataset.struct) render(); else update(); return; }
     if (t.matches('[data-act="baseline"]')) { state.baseline = +t.closest('.sc').dataset.i; update(); }
   });
+  function reveal(i, msg) {
+    flash(msg);
+    const c = mount.querySelectorAll('.sc')[i]; if (!c) return;
+    c.classList.add('sc-new'); setTimeout(() => c.classList.remove('sc-new'), 1800);
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { c.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); } catch (_) { c.scrollIntoView(); }
+    const n = c.querySelector('[data-f="name"]'); if (n) n.focus({ preventScroll: true });
+  }
   mount.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     const card = b.closest('.sc');
-    if (b.dataset.act === 'dup' && card) { const i = +card.dataset.i; const c = clone(state.scenarios[i]); c.name = (c.name || 'Scenario') + ' copy'; state.scenarios.splice(i + 1, 0, { ...c, _id: nid('s') }); render(); }
+    if (b.dataset.act === 'dup' && card) { const i = +card.dataset.i; const c = clone(state.scenarios[i]); c.name = (c.name || 'Scenario') + ' copy'; state.scenarios.splice(i + 1, 0, { ...c, _id: nid('s') }); render(); reveal(i + 1, 'Duplicated. Scenario ' + (i + 2) + ' added.'); }
     else if (b.dataset.act === 'del' && card && state.scenarios.length > 1) { const i = +card.dataset.i; state.scenarios.splice(i, 1); state.baseline = Math.min(state.baseline > i ? state.baseline - 1 : state.baseline, state.scenarios.length - 1); render(); }
-    else if (b.dataset.top === 'add' && state.scenarios.length < MAX_SCENARIOS) { const c = clone(state.scenarios[state.scenarios.length - 1]); c.name = `Scenario ${state.scenarios.length + 1}`; state.scenarios.push({ ...c, _id: nid('s') }); render(); }
+    else if (b.dataset.top === 'add' && state.scenarios.length < MAX_SCENARIOS) { const c = clone(state.scenarios[state.scenarios.length - 1]); c.name = `Scenario ${state.scenarios.length + 1}`; state.scenarios.push({ ...c, _id: nid('s') }); render(); reveal(state.scenarios.length - 1, 'Added scenario ' + state.scenarios.length + ' (a copy of the last one) at the end.'); }
     else if (b.dataset.top === 'reset') { const f = fresh(); state.shared = f.shared; state.scenarios = f.scenarios; state.baseline = 0; safe(() => localStorage.removeItem('gwj-calc-' + def.id)); render(); flash('Reset to the defaults.'); }
     else if (b.dataset.top === 'share') {
       const data = btoa(unescape(encodeURIComponent(JSON.stringify({ shared: state.shared, baseline: state.baseline, scenarios: state.scenarios.map(({ _id, ...r }) => r) })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
