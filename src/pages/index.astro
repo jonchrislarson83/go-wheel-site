@@ -3,10 +3,10 @@ import Base from '../layouts/Base.astro';
 import Pic from '../components/Pic.astro';
 import Thumb from '../components/Thumb.astro';
 import { getPhoto } from '../lib/photos';
-import { getPosts, getEventItems } from '../lib/content';
+import { getPosts, getEventItems, findPost, coverPic } from '../lib/content';
 import { getVideos, CHANNEL_URL } from '../lib/videos';
 import { trails } from '../data/trails';
-import { heroSlides, HEADLINE, YEARS, featuredTrails, featuredVideo, heroPhoto, trailWhere } from '../data/home';
+import { heroSlides, HEADLINE, YEARS, featuredTrails, featuredVideo, heroPhoto, trailWhere, featuredTech, featuredTechTitle } from '../data/home';
 
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
@@ -46,6 +46,15 @@ const fv = ft?.videos[featuredVideo.index] ?? ft?.videos[0];
 let fvTitle = fv ? `${ft!.name} video` : '';
 let fvDate: Date | undefined;
 if (fv) { const feed = await getVideos(); const hit = feed.find(v => v.id === fv.id); if (hit) { fvTitle = hit.title; fvDate = hit.date; } }
+
+// Featured Tech Articles: the list lives in data/home.ts (featuredTech). Missing or draft articles are skipped.
+const techCards = (await Promise.all(featuredTech.map(async f => {
+  const post = findPost(f.id, all);
+  if (!post || post.data.draft) return null;
+  const vid = f.image === 'video' ? post.data.videos[0]?.id : undefined;
+  const pic = vid ? null : await coverPic(post, 800);
+  return { href: post.url, title: f.title ?? post.data.title, blurb: f.blurb ?? post.data.description, vid, pic, pos: f.pos };
+}))).filter((c): c is NonNullable<typeof c> => !!c).slice(0, 3);
 ---
 <Base title="Go Wheel with Jon | Off-Road Trails, Tech & Camping" description="Explore Northern California off-road trails, Jeep technical articles, vehicle builds, camping gear, interactive maps and free trip planning resources.">
 {heroPic?.srcset && <link slot="head" rel="preload" as="image" imagesrcset={heroPic.srcset} imagesizes="(min-width:761px) 116vw, 100vw" fetchpriority="high" />}
@@ -101,6 +110,16 @@ if (fv) { const feed = await getVideos(); const hit = feed.find(v => v.id === fv
       <div class="fv-btns"><a class="btn" href={`https://www.youtube.com/watch?v=${fv.id}`}>Watch Video</a><a class="btn ghost" href="/videos">View All Videos</a></div>
       <p class="more"><a href={`${CHANNEL_URL}?sub_confirmation=1`}>Subscribe on YouTube &rarr;</a></p>
     </div>
+  </section>}
+
+  {techCards.length > 0 && <section class="ta" aria-labelledby="ta-h">
+    <div class="ta-head"><h2 id="ta-h">{featuredTechTitle}</h2><a class="ta-all" href="/technical">View All Tech Articles &rarr;</a></div>
+    <ul class="ta-grid">{techCards.map(c => <li><a class="ta-card" href={c.href}>
+      <span class="ta-img">{c.vid
+        ? <img src={`https://i.ytimg.com/vi/${c.vid}/sddefault.jpg`} alt="" width="640" height="480" loading="lazy" decoding="async" onerror={`this.onerror=null;this.src='https://i.ytimg.com/vi/${c.vid}/hqdefault.jpg'`} />
+        : c.pic ? <Pic p={c.pic} alt="" pos={c.pos} sizes="(min-width:981px) 390px, (min-width:700px) 31vw, 92vw" /> : <span class="ta-fb" aria-hidden="true">Tech Article</span>}</span>
+      <span class="ta-body"><strong>{c.title}</strong><span class="ta-d">{c.blurb}</span><span class="ta-go">Read Article &rarr;</span></span>
+    </a></li>)}</ul>
   </section>}
 
   <section class="ab" aria-labelledby="ab-h">
@@ -177,6 +196,26 @@ main{max-width:none;padding:0 0 3rem}
 .fv-btns{display:flex;flex-wrap:wrap;gap:.8rem}
 .fv .more{margin-top:1.1rem}
 @media(max-width:860px){.fv{grid-template-columns:minmax(0,1fr);gap:1.6rem;margin-top:4rem;padding-top:3rem}}
+/* featured tech articles */
+.ta{margin:4.5rem 0 0;padding-top:4rem;border-top:1px solid var(--line)}
+.ta-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:0 0 1.6rem}
+.ta-head h2{margin:0;font-size:2rem;line-height:1.05}
+.ta-all{font-weight:600;font-size:.95rem;white-space:nowrap;padding:.3rem 0}
+.ta-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem}
+.ta-card{display:flex;flex-direction:column;height:100%;color:var(--text);text-decoration:none}
+.ta-img{display:block;aspect-ratio:16/9;overflow:hidden;border-radius:4px;background:#1c2220}
+.ta-img img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);display:block;transition:transform .35s ease}
+.ta-fb{height:100%;display:flex;align-items:center;justify-content:center;color:var(--accent);font:700 1.4rem 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.ta-body{display:flex;flex-direction:column;gap:.45rem;padding-top:1rem;flex:1}
+.ta-body strong{font:700 1.6rem/1.1 'Barlow Condensed',sans-serif;letter-spacing:.01em;transition:color .2s}
+.ta-d{color:#d9d6c8;font-size:.97rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ta-go{margin-top:auto;padding-top:.3rem;font-weight:600;font-size:.95rem;color:var(--accent)}
+.ta-card:hover .ta-img img,.ta-card:focus-visible .ta-img img{transform:scale(1.03)}
+.ta-card:hover strong,.ta-card:focus-visible strong{color:var(--accent)}
+.ta-card:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+@media(max-width:980px){.ta-grid{gap:1.2rem}.ta-body strong{font-size:1.4rem}.ta-d{font-size:.92rem}}
+@media(max-width:700px){.ta{margin-top:4rem;padding-top:3rem}.ta-grid{grid-template-columns:minmax(0,1fr);gap:2rem}.ta-head h2{font-size:1.8rem}}
+@media(prefers-reduced-motion:reduce){.ta-img img{transition:none}.ta-card:hover .ta-img img{transform:none}}
 /* about */
 .ab{margin:4.5rem 0 0;padding-top:4rem;border-top:1px solid var(--line)}
 .ab>*{max-width:46rem}

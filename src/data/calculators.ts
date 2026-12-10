@@ -6,5 +6,5 @@ export const calculators: { id: string; title: string; href: string; desc: strin
   { id: 'speedo', title: 'Speedometer Correction', href: '/tools/speedometer-correction', desc: 'Find your real speed after a tire or gear change.', slug: 'speedometer-correction', icon: 'M5 18a9 9 0 1 1 14 0M12 14l3-4M8 18h8' },
   { id: 'crawl', title: 'Crawl Ratio & Doublers', href: '/tools/crawl-ratio', desc: 'Compare crawl ratios, Atlas transfer cases and doublers.', slug: 'crawl-ratio', icon: 'M3 17h4l2-6h6l2 6h4M9 11l1-4h4l1 4' },
   { id: 'power', title: 'Camping Power Planner', href: '/tools/camping-power', desc: 'Plan batteries and equipment for a trip.', slug: 'camping-power', icon: 'M13 3 5 13h6l-1 8 8-10h-6z' },
-  { id: 'wobble', title: 'Death wobble diagnostic guide', href: '/death-wobble#checklist', desc: 'Step-by-step checklist.' },
+  { id: 'wobble', title: 'Death wobble diagnostic guide', href: '/technical/steering/diagnosing-and-eliminating-death-wobble#checklist', desc: 'Step-by-step checklist.' },
 ];

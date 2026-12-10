@@ -5,7 +5,7 @@ import { getVideos, CHANNEL_URL } from '../lib/videos';
 import { trails } from '../data/trails';
 const videos = await getVideos();
 const start = ['rubicon-trail','slickrock-trail','windrock','eagle-lakes','knucklebuster'].map(slug => trails.find(t => t.slug === slug)!);
-const topics = [['/trails','Trail reviews'],['/rig-builds','Rig builds'],['/technical','Tech articles'],['/camping-gear','Camping gear'],['/death-wobble','Death wobble']];
+const topics = [['/trails','Trail reviews'],['/rig-builds','Rig builds'],['/technical','Tech articles'],['/camping-gear','Camping gear']];
 ---
 <Base title="Off-Road Videos: Trails, Builds & Wrenching | Go Wheel with Jon" description="Watch trail runs, Jeep builds, wrenching how-tos and camping gear videos from the Go Wheel with Jon YouTube channel." collection={true}>
 <h1 class="pt">Videos</h1>

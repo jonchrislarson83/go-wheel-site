@@ -20,7 +20,7 @@ export const startCards: { key: string; href: string; title: string; desc: strin
   { key: 'trail-reviews', href: '/trails', title: 'Trail reviews', desc: 'Explore trails, terrain and vehicle requirements.', icon: 'trail', yt: '750QmmC_9lg' },
   { key: 'rig-builds', href: '/rig-builds', title: 'Rig builds', desc: 'Real-world builds, upgrades and modifications.', icon: 'rig', photo: '/images/rigs/jlur.webp', pos: '85% 55%' },
   { key: 'camping-gear', href: '/camping-gear', title: 'Camping gear', desc: 'Trail-tested equipment and recommendations.', icon: 'camp' },
-  { key: 'death-wobble', href: '/death-wobble', title: 'Death wobble', desc: 'Diagnose, repair and prevent steering problems.', icon: 'wobble' },
+  { key: 'death-wobble', href: '/technical/steering/diagnosing-and-eliminating-death-wobble', title: 'Death wobble', desc: 'Diagnose, repair and prevent steering problems.', icon: 'wobble' },
   { key: 'weekly-news', href: '/news', title: 'Weekly offroad news', desc: 'Public land access, trail updates and advocacy.', icon: 'news' },
 ];
 
@@ -34,9 +34,19 @@ export const gearPhotos: Record<string, { src: string; pos?: string }> = {};
 // Trail cards on the home page. Slugs come from trails.ts. Each card uses a thumbnail from that trail's first video.
 export const featuredTrails: string[] = ['rubicon-trail', 'slickrock-trail', 'pardoe-trail', 'el-dorado', 'sour-grass', 'knucklebuster'];
 
-// Featured technical articles: list post ids here once real articles exist, like 'death-wobble/my-article'.
-// While this list is empty the section stays hidden.
-export const featuredArticles: { title: string; summary: string; href: string }[] = [];
+// Featured Tech Articles row on the home page (three cards). To change which articles are featured, edit this list only:
+//   id     the article's folder path under src/content, e.g. 'technical/steering/understanding-bump-steer'
+//   title  optional card title (leave out to use the article's own title)
+//   blurb  optional one or two line description (leave out to use the article's description)
+//   image  'cover' = the article's cover picture (default), 'video' = the thumbnail of the article's first YouTube video
+//   pos    optional focal point for a cropped cover picture, "x% y%"
+// The first three entries are shown. Entries whose article is missing or still a draft are skipped.
+export const featuredTechTitle = 'Featured Tech Articles';
+export const featuredTech: { id: string; title?: string; blurb?: string; image?: 'cover' | 'video'; pos?: string }[] = [
+  { id: 'technical/steering/diagnosing-and-eliminating-death-wobble', title: 'Diagnosing and Eliminating Death Wobble', blurb: 'A step-by-step checklist for tracking down steering wander and death wobble.' },
+  { id: 'technical/suspension/front-pinion-angle-caster', title: 'Understanding Caster Angle', blurb: 'How lift height and axle rotation change caster, steering stability and front driveshaft angles.', image: 'video' },
+  { id: 'technical/driveshafts/rear-pinion-angle', title: 'Setting Rear Pinion Angle', blurb: 'Measure rear pinion angle and U-joint operating angles to fix driveline vibration after a lift.' },
+];
 
 export const aboutFacts = [
   { big: `${YEARS}+`, small: 'Years of off-road and camping experience' },

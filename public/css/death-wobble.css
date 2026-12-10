@@ -1,0 +1,7 @@
+/* Death wobble checklist (styles moved from the old /death-wobble page) */
+.chk{list-style:none;padding:0;margin:.5rem 0 0}
+.chk li{padding:.25rem 0}
+.chk label{cursor:pointer}
+.chk label:has(input:checked){opacity:.55;text-decoration:line-through}
+.dwlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.dwlist .box{margin:0}

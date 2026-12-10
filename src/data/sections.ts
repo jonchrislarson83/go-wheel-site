@@ -8,7 +8,6 @@ export const navRow1 = [
   { href: '/build-a-rig', title: 'Build a rig' },
   { href: '/technical', title: 'Tech articles' },
   { href: '/camping-gear', title: 'Camping gear' },
-  { href: '/death-wobble', title: 'Death wobble' },
 ];
 export const navRow2 = [
   { href: '/news', title: 'Weekly offroad news' },
@@ -30,7 +29,7 @@ export const navMain: NavItem[] = [
   { title: 'Home', href: '/' },
   { title: 'Trails', children: [{ title: 'Trail Reviews', href: '/trails' }, { title: 'National Forests', href: '/resources#forests' }] },
   { title: 'Trail Map', href: '/map' },
-  { title: 'Tech & Gear', children: [{ title: 'Technical Articles', href: '/technical' }, { title: 'Death Wobble', href: '/death-wobble' }, { title: 'Camping Gear', href: '/camping-gear' }, { title: 'My Rig Builds', href: '/rig-builds' }, { title: 'Build a Rig', href: '/build-a-rig' }] },
+  { title: 'Tech & Gear', children: [{ title: 'Technical Articles', href: '/technical' }, { title: 'Camping Gear', href: '/camping-gear' }, { title: 'My Rig Builds', href: '/rig-builds' }, { title: 'Build a Rig', href: '/build-a-rig' }] },
   { title: 'Calculators', href: '/tools' },
   { title: 'Videos', href: '/videos' },
   { title: 'Resources', children: [{ title: 'Off-Road 101', href: '/off-road-101' }, { title: 'Planning Your First Off-Road Trip', href: '/off-road-101/trip-planning/planning-your-first-off-road-trip' }, { title: 'Upcoming Events', href: '/events' }, { title: 'Weekly Off-Road News', href: '/news' }, { title: 'Trip Planner (Excel)', href: '/trip-planner' }, { title: 'Free Downloads & Checklists', href: '/free-downloads' }, { title: 'Permits & Regulations', href: '/permits-and-conditions' }, { title: 'Recommended Shops & Parts', href: '/recommended-shops' }, { title: 'Find a Local 4x4 Club', href: '/find-a-club' }, { title: 'All Resources', href: '/resources' }] },
@@ -44,7 +43,6 @@ export const sections = {
   'build-a-rig': { title: 'Build a rig', blurb: 'How to build a capable trail rig without wasting money.' },
   wrenching: { title: 'Tech articles', blurb: 'Technical guides, repairs and installations.' },
   'camping-gear': { title: 'Camping gear', blurb: 'Trip gear logs and gear that works.' },
-  'death-wobble': { title: 'Death wobble', blurb: 'Diagnosing and fixing death wobble.' },
   news: { title: 'Weekly offroad news', blurb: 'A weekly roundup of trail news, public land access and off-road YouTube.' },
   comparisons: { title: 'Product comparisons', blurb: 'Side-by-side comparisons of off-road and camping gear.' },
   blog: { title: 'Blog', blurb: 'Notes from the trail and the garage.' },
