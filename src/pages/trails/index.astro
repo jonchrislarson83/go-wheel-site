@@ -11,7 +11,7 @@ const soon = trails.filter(t => t.videos.length === 0);
 <a class="card" href="/off-road-101" style="border-color:var(--accent)"><div><span class="tag warn">Start here</span><h3 role="heading" aria-level="2">Off-Road 101</h3><p>Beginner-friendly answers to common off-roading questions, plus trails sorted by difficulty.</p></div></a>
 <h2>With video</h2>
 <div class="grid">{withVideo.map(t => <a class="card" href={`/trails/${t.slug}`}><Thumb id={t.videos[0].id} /><div><h3>{t.name}</h3><p>{t.where}</p>
-<p style="margin-top:.5rem"><span class="tag">{t.difficulty ?? 'Rating coming'}</span><span class="tag warn">{t.status}</span></p></div></a>)}</div>
+<p style="margin-top:.5rem"><span class="tag">{t.difficulty ?? (t.review?.details.find(x => x.label === 'Difficulty') ? `Difficulty ${t.review.details.find(x => x.label === 'Difficulty')!.value}` : 'Rating coming')}</span><span class="tag warn">{t.status}</span></p></div></a>)}</div>
 <h2>Video coming soon</h2>
 <div class="grid">{soon.map(t => <a class="card" href={`/trails/${t.slug}`}><div class="ph">Video coming soon</div><div><h3>{t.name}</h3><p>{t.where}</p></div></a>)}</div>
 </Base>
