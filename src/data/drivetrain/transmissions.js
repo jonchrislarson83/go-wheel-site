@@ -8,7 +8,7 @@ export default [
   "forwardRatios": [
    2.74,
    1.54,
-   1.0
+   1
   ],
   "reverseRatio": 2.03,
   "altRatios": [],
@@ -34,11 +34,24 @@ export default [
     "model": "Cherokee XJ",
     "years": [
      1992,
-     1996
+     2000
     ],
     "engine": "2.5L",
     "status": "verified",
-    "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm"
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm; https://www.cherokeeforum.com/how-tos/a/jeep-cherokee-1984-2001-transmission-and-gear-ratio-information-397887",
+    "note": "SOURCES DISAGREE: Quadratec/Offroaders 1992-1996; Cherokee Forum how-to 1994-2000. Range covers both claims."
+   },
+   {
+    "make": "Jeep",
+    "model": "Wrangler TJ/LJ",
+    "years": [
+     1997,
+     2002
+    ],
+    "engine": "2.5L",
+    "status": "verified",
+    "source": "https://www.extremeterrain.com/jeep-wrangler-transmissions-through-the-years.html",
+    "note": "Single source (ExtremeTerrain; its headings and chart disagree on the years)."
    }
   ],
   "seedValue": null
@@ -50,7 +63,7 @@ export default [
   "forwardRatios": [
    2.74,
    1.54,
-   1.0
+   1
   ],
   "reverseRatio": 2.03,
   "altRatios": [],
@@ -92,7 +105,7 @@ export default [
   "forwardRatios": [
    2.74,
    1.54,
-   1.0,
+   1,
    0.69
   ],
   "reverseRatio": 2.2,
@@ -124,7 +137,7 @@ export default [
   "forwardRatios": [
    2.84,
    1.57,
-   1.0,
+   1,
    0.69
   ],
   "reverseRatio": null,
@@ -143,9 +156,9 @@ export default [
      2003,
      2006
     ],
-    "engine": "4.0L",
+    "engine": "4.0L / 2.4L",
     "status": "verified",
-    "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm"
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm; https://www.extremeterrain.com/jeep-wrangler-transmissions-through-the-years.html"
    },
    {
     "make": "Jeep",
@@ -168,7 +181,7 @@ export default [
   "forwardRatios": [
    2.74,
    1.54,
-   1.0,
+   1,
    0.69
   ],
   "reverseRatio": 2.2,
@@ -198,12 +211,12 @@ export default [
   "name": "45RFE",
   "type": "automatic",
   "forwardRatios": [
-   3.0,
+   3,
    1.67,
-   1.0,
+   1,
    0.75
   ],
-  "reverseRatio": 3.0,
+  "reverseRatio": 3,
   "altRatios": [
    {
     "gear": 2,
@@ -239,13 +252,13 @@ export default [
   "name": "545RFE",
   "type": "automatic",
   "forwardRatios": [
-   3.0,
+   3,
    1.67,
-   1.0,
+   1,
    0.75,
    0.67
   ],
-  "reverseRatio": 3.0,
+  "reverseRatio": 3,
   "altRatios": [
    {
     "gear": 2,
@@ -293,7 +306,7 @@ export default [
   "forwardRatios": [
    2.45,
    1.45,
-   1.0,
+   1,
    0.69
   ],
   "reverseRatio": 2.2,
@@ -325,7 +338,7 @@ export default [
   "forwardRatios": [
    2.45,
    1.45,
-   1.0,
+   1,
    0.69
   ],
   "reverseRatio": 2.2,
@@ -360,7 +373,7 @@ export default [
    2.1,
    1.67,
    1.28,
-   1.0,
+   1,
    0.84,
    0.67
   ],
@@ -370,18 +383,19 @@ export default [
   "ratioSources": [
    "https://www.quadratec.com/jeep_knowledgebase/article-94.htm"
   ],
-  "ratioNotes": "Ratios as published by Quadratec. ZF lists slightly different decimals for the 8HP75 (see 8HP75 record); ratio verification rests on one secondary source.",
+  "ratioNotes": "Ratios as published by Quadratec. ZF lists slightly different decimals for the 8HP75 (see 8HP75 record); ratio verification rests on one secondary source. Reverse ratio: Quadratec article-94 lists 3.30, the Quadratec 2018 specifications list 3.53. Reverse is not used by any calculator; left at 3.3. UNVERIFIED.",
   "applications": [
    {
     "make": "Jeep",
     "model": "Wrangler JL",
     "years": [
-     2020,
+     2018,
      null
     ],
     "engine": "3.6L / 2.0L",
     "status": "verified",
-    "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm"
+    "source": "https://www.quadratec.com/c/blog/2018-jeep-wrangler-specifications; https://www.quadratec.com/jeep_knowledgebase/article-94.htm",
+    "note": "v66: start year corrected from 2020 to 2018 (Quadratec 2018 Wrangler specifications list the 850RE with the 3.6L and 2.0L)."
    },
    {
     "make": "Jeep",
@@ -407,7 +421,7 @@ export default [
    2.106,
    1.667,
    1.285,
-   1.0,
+   1,
    0.839,
    0.667
   ],
@@ -418,7 +432,7 @@ export default [
    "https://wikiwand.com/en/articles/ZF_8HP_transmission",
    "https://www.quadratec.com/jeep_knowledgebase/article-94.htm"
   ],
-  "ratioNotes": "Seed ratios rounded from the 850RE. ZF lists the 8HP75/I as 4.714/3.143/2.106/1.667/1.285/1.000/0.839/0.667. A second 8HP75/II ratio set exists (5.000/3.200/2.143/1.720/1.313/1.000/0.823/0.640); it is not shown because no Jeep application was found.",
+  "ratioNotes": "Seed ratios rounded from the 850RE. ZF lists the 8HP75/I as 4.714/3.143/2.106/1.667/1.285/1.000/0.839/0.667. A second 8HP75/II ratio set exists (5.000/3.200/2.143/1.720/1.313/1.000/0.823/0.640); it is not shown because no Jeep application was found. Reverse ratio: ZF value 3.317 is stored; Quadratec article-94 lists 3.00. Reverse is not used by any calculator. UNVERIFIED.",
   "applications": [
    {
     "make": "Jeep",
@@ -449,7 +463,7 @@ export default [
    2.1,
    1.67,
    1.28,
-   1.0,
+   1,
    0.84,
    0.67
   ]
@@ -462,7 +476,7 @@ export default [
    3.59,
    2.19,
    1.41,
-   1.0,
+   1,
    0.83
   ],
   "reverseRatio": 3.16,
@@ -494,7 +508,7 @@ export default [
   "forwardRatios": [
    2.8,
    1.53,
-   1.0,
+   1,
    0.75
   ],
   "reverseRatio": 2.03,
@@ -548,9 +562,9 @@ export default [
   "forwardRatios": [
    2.45,
    1.45,
-   1.0
+   1
   ],
-  "reverseRatio": 2.0,
+  "reverseRatio": 2,
   "altRatios": [],
   "ratioVerification": "verified",
   "ratioSources": [
@@ -603,7 +617,12 @@ export default [
     "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm"
    }
   ],
-  "seedValue": null
+  "seedValue": null,
+  "aliases": [
+   "727",
+   "A727",
+   "TorqueFlite 727"
+  ]
  },
  {
   "id": "tf904",
@@ -612,7 +631,7 @@ export default [
   "forwardRatios": [
    2.74,
    1.54,
-   1.0
+   1
   ],
   "reverseRatio": 2.03,
   "altRatios": [],
@@ -632,12 +651,38 @@ export default [
     "engine": "4-cylinder",
     "status": "verified",
     "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm"
+   },
+   {
+    "make": "Jeep",
+    "model": "Cherokee XJ",
+    "years": [
+     1984,
+     1986
+    ],
+    "engine": "2.5L / 2.8L",
+    "status": "verified",
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm"
+   },
+   {
+    "make": "Jeep",
+    "model": "Comanche MJ",
+    "years": [
+     1986,
+     1986
+    ],
+    "engine": "2.5L / 2.8L",
+    "status": "verified",
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm"
    }
   ],
   "seedValue": [
    2.45,
    1.45,
-   1.0
+   1
+  ],
+  "aliases": [
+   "904",
+   "A904"
   ]
  },
  {
@@ -647,7 +692,7 @@ export default [
   "forwardRatios": [
    2.74,
    1.54,
-   1.0
+   1
   ],
   "reverseRatio": 2.03,
   "altRatios": [],
@@ -666,7 +711,11 @@ export default [
     "source": null
    }
   ],
-  "seedValue": null
+  "seedValue": null,
+  "aliases": [
+   "909",
+   "A909"
+  ]
  },
  {
   "id": "tf999",
@@ -675,7 +724,7 @@ export default [
   "forwardRatios": [
    2.74,
    1.54,
-   1.0
+   1
   ],
   "reverseRatio": 2.03,
   "altRatios": [],
@@ -739,9 +788,35 @@ export default [
     "engine": "4.2L",
     "status": "verified",
     "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm"
+   },
+   {
+    "make": "Jeep",
+    "model": "Cherokee XJ",
+    "years": [
+     1984,
+     1986
+    ],
+    "engine": null,
+    "status": "verified",
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm"
+   },
+   {
+    "make": "Jeep",
+    "model": "Comanche MJ",
+    "years": [
+     1986,
+     1986
+    ],
+    "engine": null,
+    "status": "verified",
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm"
    }
   ],
-  "seedValue": null
+  "seedValue": null,
+  "aliases": [
+   "999",
+   "A999"
+  ]
  },
  {
   "id": "ax5",
@@ -751,7 +826,7 @@ export default [
    3.93,
    2.33,
    1.45,
-   1.0,
+   1,
    0.85
   ],
   "reverseRatio": 4.74,
@@ -760,45 +835,59 @@ export default [
   "ratioSources": [
    "https://www.quadratec.com/jeep_knowledgebase/article-43.htm"
   ],
-  "ratioNotes": "Quadratec lists use from 1987 to 2002.",
+  "ratioNotes": "Quadratec lists use from 1987 to 2002. v66: Randy's Worldwide lists 1st gear 3.92; Quadratec, Offroaders/JeepTech list 3.93 (3.93 kept).",
   "applications": [
    {
     "make": "Jeep",
     "model": "Wrangler YJ",
     "years": [
      1987,
-     1989
+     1995
     ],
-    "engine": null,
+    "engine": "2.5L",
     "status": "verified",
-    "source": "https://terryhowe.github.io/JeepTech/transmission/factory/ba10"
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-43.htm; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm; https://www.extremeterrain.com/jeep-wrangler-transmissions-through-the-years.html"
    },
    {
     "make": "Jeep",
     "model": "Wrangler TJ/LJ",
-    "years": null,
-    "engine": null,
-    "status": "candidate",
-    "source": null
+    "years": [
+     1997,
+     2002
+    ],
+    "engine": "2.5L",
+    "status": "verified",
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-43.htm; https://www.extremeterrain.com/jeep-wrangler-transmissions-through-the-years.html"
    },
    {
     "make": "Jeep",
     "model": "Cherokee XJ",
-    "years": null,
-    "engine": null,
-    "status": "candidate",
-    "source": null
+    "years": [
+     1987,
+     2001
+    ],
+    "engine": "2.5L (2.8L V6 in early years)",
+    "status": "verified",
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-43.htm; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm; https://terryhowe.github.io/JeepTech/transmission/factory/ax5; https://www.cherokeeforum.com/how-tos/a/jeep-cherokee-1984-2001-transmission-and-gear-ratio-information-397887",
+    "note": "End year not stated by a source for the XJ: Quadratec lists the transmission 1987-2002, so the XJ range is cut at the last XJ model year (2001). UNVERIFIED end year."
    },
    {
     "make": "Jeep",
     "model": "Comanche MJ",
-    "years": null,
-    "engine": null,
-    "status": "candidate",
-    "source": null
+    "years": [
+     1987,
+     1992
+    ],
+    "engine": "2.5L (2.8L V6 in early years)",
+    "status": "verified",
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-43.htm; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm; https://terryhowe.github.io/JeepTech/transmission/factory/ax5",
+    "note": "Years follow the transmission range and MJ production (1986-1992). UNVERIFIED end year."
    }
   ],
-  "seedValue": null
+  "seedValue": null,
+  "aliases": [
+   "AX-5"
+  ]
  },
  {
   "id": "ba10-5",
@@ -808,7 +897,7 @@ export default [
    3.39,
    2.33,
    1.44,
-   1.0,
+   1,
    0.79
   ],
   "reverseRatio": 3.39,
@@ -827,9 +916,9 @@ export default [
      1987,
      1989
     ],
-    "engine": null,
+    "engine": "4.2L",
     "status": "verified",
-    "source": "https://terryhowe.github.io/JeepTech/transmission/factory/ba10"
+    "source": "https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm; https://terryhowe.github.io/JeepTech/transmission/factory/ba10"
    },
    {
     "make": "Jeep",
@@ -838,9 +927,9 @@ export default [
      1987,
      1989
     ],
-    "engine": null,
+    "engine": "4.0L",
     "status": "verified",
-    "source": "https://terryhowe.github.io/JeepTech/transmission/factory/ba10"
+    "source": "https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm; https://terryhowe.github.io/JeepTech/transmission/factory/ba10"
    },
    {
     "make": "Jeep",
@@ -849,12 +938,16 @@ export default [
      1987,
      1989
     ],
-    "engine": null,
+    "engine": "4.0L",
     "status": "verified",
-    "source": "https://terryhowe.github.io/JeepTech/transmission/factory/ba10"
+    "source": "https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm; https://terryhowe.github.io/JeepTech/transmission/factory/ba10"
    }
   ],
-  "seedValue": null
+  "seedValue": null,
+  "aliases": [
+   "BA-10/5",
+   "BA10"
+  ]
  },
  {
   "id": "ax15",
@@ -864,7 +957,7 @@ export default [
    3.83,
    2.33,
    1.44,
-   1.0,
+   1,
    0.79
   ],
   "reverseRatio": 4.22,
@@ -873,42 +966,69 @@ export default [
   "ratioSources": [
    "https://www.quadratec.com/jeep_knowledgebase/article-43.htm"
   ],
-  "ratioNotes": "Quadratec lists use from 1989 to 1999; model mapping not stated.",
+  "ratioNotes": "Quadratec lists use from 1989 to 1999; model mapping not stated. v66: Quadratec gives 1989-1999 but no models; models, engines and the YJ/XJ/MJ/TJ mapping come from Advance Adapters, JeepTech and Offroaders (see applications).",
   "applications": [
    {
     "make": "Jeep",
     "model": "Wrangler YJ",
-    "years": null,
-    "engine": null,
-    "status": "candidate",
-    "source": null
+    "years": [
+     1989,
+     1995
+    ],
+    "engine": "4.2L (mid-1989 to 1990), 4.0L (1991 on)",
+    "status": "verified",
+    "source": "https://advanceadapters.com/ajeep-ax15-transmission-used-in-1989-99-jeeps; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm; https://www.extremeterrain.com/jeep-wrangler-transmissions-through-the-years.html"
    },
    {
     "make": "Jeep",
     "model": "Wrangler TJ/LJ",
-    "years": null,
-    "engine": null,
-    "status": "candidate",
-    "source": null
+    "years": [
+     1997,
+     1999
+    ],
+    "engine": "4.0L",
+    "status": "verified",
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-43.htm; https://www.extremeterrain.com/jeep-wrangler-transmissions-through-the-years.html"
    },
    {
     "make": "Jeep",
     "model": "Cherokee XJ",
-    "years": null,
-    "engine": null,
-    "status": "candidate",
-    "source": null
+    "years": [
+     1989,
+     1999
+    ],
+    "engine": "4.0L",
+    "status": "verified",
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-43.htm; https://advanceadapters.com/ajeep-ax15-transmission-used-in-1989-99-jeeps; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm; https://www.jeeptech.com/trans/ax15.html"
    },
    {
     "make": "Jeep",
     "model": "Comanche MJ",
-    "years": null,
-    "engine": null,
-    "status": "candidate",
-    "source": null
+    "years": [
+     1989,
+     1992
+    ],
+    "engine": "4.0L",
+    "status": "verified",
+    "source": "https://advanceadapters.com/ajeep-ax15-transmission-used-in-1989-99-jeeps; https://www.jeeptech.com/trans/ax15.html; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm"
+   },
+   {
+    "make": "Jeep",
+    "model": "Grand Cherokee ZJ",
+    "years": [
+     1993,
+     1993
+    ],
+    "engine": "4.0L (rare option)",
+    "status": "verified",
+    "source": "https://www.jeeptech.com/trans/ax15.html; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm; https://advanceadapters.com/ajeep-ax15-transmission-used-in-1989-99-jeeps"
    }
   ],
-  "seedValue": null
+  "seedValue": null,
+  "aliases": [
+   "AX-15",
+   "Aisin AX15"
+  ]
  },
  {
   "id": "nv3550",
@@ -918,7 +1038,7 @@ export default [
    4.01,
    2.33,
    1.39,
-   1.0,
+   1,
    0.78
   ],
   "reverseRatio": 3.57,
@@ -937,19 +1057,26 @@ export default [
      2004
     ],
     "engine": "4.0L",
-    "status": "candidate",
-    "source": "https://www.quadratec.com/jeep_knowledgebase/article-43.htm"
+    "status": "verified",
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-43.htm; https://www.extremeterrain.com/jeep-wrangler-transmissions-through-the-years.html"
    },
    {
     "make": "Jeep",
     "model": "Cherokee XJ",
-    "years": null,
-    "engine": null,
-    "status": "candidate",
-    "source": null
+    "years": [
+     2000,
+     2001
+    ],
+    "engine": "4.0L",
+    "status": "verified",
+    "source": "https://advanceadapters.com/ajeep-ax15-transmission-used-in-1989-99-jeeps; https://www.cherokeeforum.com/how-tos/a/jeep-cherokee-1984-2001-transmission-and-gear-ratio-information-397887",
+    "note": "Cherokee Forum how-to says \"SE models only\"; Advance Adapters says the NV3550 replaced the AX15 in 2000. Secondary sources only."
    }
   ],
-  "seedValue": null
+  "seedValue": null,
+  "aliases": [
+   "NV-3550"
+  ]
  },
  {
   "id": "nv1550",
@@ -959,7 +1086,7 @@ export default [
    3.85,
    2.25,
    1.48,
-   1.0,
+   1,
    0.8
   ],
   "reverseRatio": 4.06,
@@ -974,15 +1101,19 @@ export default [
     "make": "Jeep",
     "model": "Wrangler TJ/LJ",
     "years": [
-     2001,
+     2003,
      2004
     ],
-    "engine": null,
-    "status": "candidate",
-    "source": "https://www.quadratec.com/jeep_knowledgebase/article-43.htm"
+    "engine": "2.4L",
+    "status": "verified",
+    "source": "https://www.extremeterrain.com/jeep-wrangler-transmissions-through-the-years.html; https://www.quadratec.com/jeep_knowledgebase/article-43.htm",
+    "note": "Quadratec lists the transmission 2001-2004; the 2.4L TJ started in 2003 (ExtremeTerrain, Jeep wiki NV1500)."
    }
   ],
-  "seedValue": null
+  "seedValue": null,
+  "aliases": [
+   "NV1500"
+  ]
  },
  {
   "id": "nsg370",
@@ -993,7 +1124,7 @@ export default [
    2.61,
    1.72,
    1.25,
-   1.0,
+   1,
    0.84
   ],
   "reverseRatio": 4.06,
@@ -1011,20 +1142,21 @@ export default [
      2005,
      2006
     ],
-    "engine": null,
-    "status": "candidate",
-    "source": "https://www.quadratec.com/jeep_knowledgebase/article-43.htm"
+    "engine": "4.0L / 2.4L",
+    "status": "verified",
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-43.htm; https://www.extremeterrain.com/jeep-wrangler-transmissions-through-the-years.html"
    },
    {
     "make": "Jeep",
     "model": "Wrangler JK",
     "years": [
      2007,
-     2008
+     2018
     ],
-    "engine": null,
-    "status": "candidate",
-    "source": "https://www.quadratec.com/jeep_knowledgebase/article-43.htm"
+    "engine": "3.8L (2007-2011), 3.6L (2012-2018)",
+    "status": "verified",
+    "source": "https://www.extremeterrain.com/jeep-wrangler-transmissions-through-the-years.html; https://www.quadratec.com/jeep_knowledgebase/article-43.htm",
+    "note": "Quadratec lists 2005-2008 only; ExtremeTerrain lists the NSG370 behind both JK V6 engines through 2018."
    }
   ],
   "seedValue": null
@@ -1037,7 +1169,7 @@ export default [
    4.03,
    2.37,
    1.5,
-   1.0
+   1
   ],
   "reverseRatio": 3.76,
   "altRatios": [],
@@ -1069,7 +1201,7 @@ export default [
    4.07,
    2.39,
    1.49,
-   1.0
+   1
   ],
   "reverseRatio": 3.95,
   "altRatios": [],
@@ -1100,7 +1232,7 @@ export default [
   "forwardRatios": [
    2.98,
    1.66,
-   1.0
+   1
   ],
   "reverseRatio": null,
   "altRatios": [],
@@ -1131,7 +1263,7 @@ export default [
   "forwardRatios": [
    2.798,
    1.551,
-   1.0
+   1
   ],
   "reverseRatio": 3.798,
   "altRatios": [],
@@ -1156,7 +1288,7 @@ export default [
   "seedValue": [
    2.79,
    1.55,
-   1.0
+   1
   ]
  },
  {
@@ -1167,7 +1299,7 @@ export default [
    6.4,
    3.09,
    1.69,
-   1.0
+   1
   ],
   "reverseRatio": null,
   "altRatios": [],
@@ -1193,7 +1325,7 @@ export default [
    6.39,
    3.09,
    1.68,
-   1.0
+   1
   ]
  },
  {
@@ -1203,7 +1335,7 @@ export default [
   "forwardRatios": [
    2.99,
    1.75,
-   1.0
+   1
   ],
   "reverseRatio": 3.17,
   "altRatios": [],
@@ -1235,7 +1367,7 @@ export default [
    3.52,
    2.27,
    1.46,
-   1.0
+   1
   ],
   "reverseRatio": 3.52,
   "altRatios": [],
@@ -1264,8 +1396,9 @@ export default [
      1987
     ],
     "engine": null,
-    "status": "candidate",
-    "source": "https://terryhowe.github.io/JeepTech/transmission/factory/t176"
+    "status": "verified",
+    "source": "https://terryhowe.github.io/JeepTech/transmission/factory/t176; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm",
+    "note": "JeepTech: \"other Jeep trucks 1980-1987\"; Offroaders groups the T176/T177/T178 as CJ, SJ and J pickups 1980-1986."
    },
    {
     "make": "Jeep",
@@ -1275,8 +1408,33 @@ export default [
      1987
     ],
     "engine": null,
-    "status": "candidate",
-    "source": "https://terryhowe.github.io/JeepTech/transmission/factory/t176"
+    "status": "verified",
+    "source": "https://terryhowe.github.io/JeepTech/transmission/factory/t176; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm",
+    "note": "JeepTech: \"other Jeep trucks 1980-1987\"; Offroaders groups the T176/T177/T178 as CJ, SJ and J pickups 1980-1986."
+   },
+   {
+    "make": "Jeep",
+    "model": "Cherokee SJ",
+    "years": [
+     1980,
+     1987
+    ],
+    "engine": null,
+    "status": "verified",
+    "source": "https://terryhowe.github.io/JeepTech/transmission/factory/t176; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm",
+    "note": "JeepTech: \"other Jeep trucks 1980-1987\"; Offroaders groups the T176/T177/T178 as CJ, SJ and J pickups 1980-1986."
+   },
+   {
+    "make": "Jeep",
+    "model": "J20",
+    "years": [
+     1980,
+     1987
+    ],
+    "engine": null,
+    "status": "verified",
+    "source": "https://terryhowe.github.io/JeepTech/transmission/factory/t176; https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm",
+    "note": "JeepTech: \"other Jeep trucks 1980-1987\"; Offroaders groups the T176/T177/T178 as CJ, SJ and J pickups 1980-1986."
    }
   ],
   "seedValue": null
@@ -1289,7 +1447,7 @@ export default [
    3.82,
    2.29,
    1.46,
-   1.0
+   1
   ],
   "reverseRatio": 3.82,
   "altRatios": [],
@@ -1323,10 +1481,10 @@ export default [
   "name": "T178",
   "type": "manual",
   "forwardRatios": [
-   3.0,
+   3,
    2.08,
    1.47,
-   1.0
+   1
   ],
   "reverseRatio": 3.01,
   "altRatios": [],
@@ -1357,7 +1515,7 @@ export default [
    3.01,
    2.08,
    1.47,
-   1.0
+   1
   ]
  },
  {
@@ -1368,7 +1526,7 @@ export default [
    4.02,
    2.41,
    1.41,
-   1.0
+   1
   ],
   "reverseRatio": 4.73,
   "altRatios": [],
@@ -1400,7 +1558,7 @@ export default [
    6.32,
    3.09,
    1.69,
-   1.0
+   1
   ],
   "reverseRatio": 7.44,
   "altRatios": [],
@@ -1426,7 +1584,7 @@ export default [
    6.32,
    3.09,
    1.68,
-   1.0
+   1
   ]
  },
  {
@@ -1436,7 +1594,7 @@ export default [
   "forwardRatios": [
    2.52,
    1.52,
-   1.0
+   1
   ],
   "reverseRatio": null,
   "altRatios": [],
@@ -1464,7 +1622,7 @@ export default [
   "forwardRatios": [
    2.48,
    1.48,
-   1.0
+   1
   ],
   "reverseRatio": null,
   "altRatios": [],
@@ -1519,7 +1677,7 @@ export default [
   "forwardRatios": [
    3.06,
    1.63,
-   1.0,
+   1,
    0.7
   ],
   "reverseRatio": null,
@@ -1548,7 +1706,7 @@ export default [
   "forwardRatios": [
    3.059,
    1.625,
-   1.0,
+   1,
    0.696
   ],
   "reverseRatio": 2.294,
@@ -1572,8 +1730,11 @@ export default [
   "seedValue": [
    3.06,
    1.63,
-   1.0,
+   1,
    0.7
+  ],
+  "aliases": [
+   "4L60-E"
   ]
  },
  {
@@ -1583,7 +1744,7 @@ export default [
   "forwardRatios": [
    2.48,
    1.48,
-   1.0,
+   1,
    0.75
   ],
   "reverseRatio": null,
@@ -1692,7 +1853,7 @@ export default [
    2.08,
    1.69,
    1.27,
-   1.0,
+   1,
    0.85,
    0.65
   ],
@@ -1723,7 +1884,7 @@ export default [
    4.02,
    2.32,
    1.4,
-   1.0,
+   1,
    0.73
   ],
   "reverseRatio": 3.55,
@@ -1753,7 +1914,7 @@ export default [
    3.49,
    2.16,
    1.4,
-   1.0,
+   1,
    0.73
   ],
   "reverseRatio": 3.55,
@@ -1783,7 +1944,7 @@ export default [
    6.34,
    3.44,
    1.71,
-   1.0,
+   1,
    0.73
   ],
   "reverseRatio": 6.34,
@@ -1813,7 +1974,7 @@ export default [
    5.61,
    3.44,
    1.71,
-   1.0,
+   1,
    0.73
   ],
   "reverseRatio": 5.61,
@@ -1837,7 +1998,7 @@ export default [
    5.61,
    3.04,
    1.67,
-   1.0,
+   1,
    0.73
   ]
  },
@@ -1849,7 +2010,7 @@ export default [
    5.61,
    3.04,
    1.67,
-   1.0,
+   1,
    0.73
   ],
   "reverseRatio": 5.04,
@@ -1880,7 +2041,7 @@ export default [
    7.05,
    3.57,
    1.7,
-   1.0
+   1
   ],
   "reverseRatio": 6.78,
   "altRatios": [],
@@ -1903,7 +2064,7 @@ export default [
    7.05,
    3.58,
    1.71,
-   1.0
+   1
   ]
  },
  {
@@ -1914,7 +2075,7 @@ export default [
    6.55,
    3.58,
    1.7,
-   1.0
+   1
   ],
   "reverseRatio": null,
   "altRatios": [],
@@ -1943,7 +2104,7 @@ export default [
    3.83,
    2.062,
    1.436,
-   1.0,
+   1,
    0.838
   ],
   "reverseRatio": 4.22,
@@ -1998,7 +2159,7 @@ export default [
    4.315,
    2.33,
    1.436,
-   1.0,
+   1,
    0.838
   ],
   "reverseRatio": 4.22,
@@ -2014,11 +2175,12 @@ export default [
     "model": "Pickup",
     "years": [
      1986,
-     1995
+     1987
     ],
-    "engine": null,
+    "engine": "22R-TE (turbo)",
     "status": "verified",
-    "source": "https://en.wikipedia.org/wiki/Toyota_R_transmission"
+    "source": "https://en.wikipedia.org/wiki/Toyota_R_transmission",
+    "note": "Wikipedia lists the wide-range 4.315 set for the 1986/1987 22R-TE 4WD pickup."
    },
    {
     "make": "Toyota",
@@ -2028,8 +2190,9 @@ export default [
      2015
     ],
     "engine": null,
-    "status": "verified",
-    "source": "https://en.wikipedia.org/wiki/Toyota_R_transmission"
+    "status": "candidate",
+    "source": "https://en.wikipedia.org/wiki/Toyota_R_transmission",
+    "note": "v66: demoted from verified. The 4.315 set is listed for 1990-1995 diesel 4Runner/Surf (non-US); the US 5VZ-FE manual 4Runner is not stated to use it."
    },
    {
     "make": "Toyota",
@@ -2039,15 +2202,28 @@ export default [
      2004
     ],
     "engine": null,
-    "status": "verified",
-    "source": "https://en.wikipedia.org/wiki/Toyota_R_transmission"
+    "status": "candidate",
+    "source": "https://en.wikipedia.org/wiki/Toyota_R_transmission",
+    "note": "v66: demoted from verified. Wikipedia lists the 4.315 set for 1KZ-TE Tacoma/Hilux (non-US)."
+   },
+   {
+    "make": "Toyota",
+    "model": "Pickup",
+    "years": [
+     1988,
+     1995
+    ],
+    "engine": null,
+    "status": "candidate",
+    "source": "https://en.wikipedia.org/wiki/Toyota_R_transmission",
+    "note": "v66: demoted from verified (1988-1995 US 22R-E/3VZ-E 4WD is not stated to use the 4.315 set)."
    }
   ],
   "seedValue": [
    4.313,
    2.33,
    1.436,
-   1.0,
+   1,
    0.838
   ]
  },
@@ -2059,7 +2235,7 @@ export default [
    3.95,
    2.06,
    1.44,
-   1.0,
+   1,
    0.81
   ],
   "reverseRatio": 4.22,
@@ -2092,7 +2268,7 @@ export default [
    3.954,
    2.141,
    1.384,
-   1.0,
+   1,
    0.85
   ],
   "reverseRatio": 4.091,
@@ -2136,7 +2312,7 @@ export default [
    3.982,
    2.017,
    1.321,
-   1.0,
+   1,
    0.848,
    0.713
   ],
@@ -2164,7 +2340,7 @@ export default [
    3.98,
    2.02,
    1.32,
-   1.0,
+   1,
    0.85,
    0.71
   ]
@@ -2177,7 +2353,7 @@ export default [
    4.784,
    2.423,
    1.443,
-   1.0,
+   1,
    0.777,
    0.643
   ],
@@ -2210,7 +2386,7 @@ export default [
   "forwardRatios": [
    2.804,
    1.531,
-   1.0,
+   1,
    0.705
   ],
   "reverseRatio": 2.393,
@@ -2258,7 +2434,7 @@ export default [
   "seedValue": [
    2.804,
    1.531,
-   1.0,
+   1,
    0.705
   ]
  },
@@ -2270,7 +2446,7 @@ export default [
    3.52,
    2.042,
    1.4,
-   1.0,
+   1,
    0.716
   ],
   "reverseRatio": 3.224,
@@ -2313,5 +2489,185 @@ export default [
    }
   ],
   "seedValue": null
+ },
+ {
+  "id": "d478",
+  "name": "D478",
+  "type": "manual",
+  "forwardRatios": [
+   5.13,
+   2.63,
+   1.53,
+   1,
+   0.81,
+   0.72
+  ],
+  "reverseRatio": 4.49,
+  "altRatios": [],
+  "ratioVerification": "verified",
+  "ratioSources": [
+   "https://www.quadratec.com/c/blog/2018-jeep-wrangler-specifications"
+  ],
+  "ratioNotes": "Added in v66 (was missing). 6-speed manual for the 3.6L JL and JT. Ratios come from one secondary source (Quadratec 2018 Wrangler specifications); no second source found. Aliases: Aisin D478.",
+  "applications": [
+   {
+    "make": "Jeep",
+    "model": "Wrangler JL",
+    "years": [
+     2018,
+     null
+    ],
+    "engine": "3.6L",
+    "status": "verified",
+    "source": "https://www.quadratec.com/c/blog/2018-jeep-wrangler-specifications"
+   },
+   {
+    "make": "Jeep",
+    "model": "Gladiator JT",
+    "years": [
+     2020,
+     null
+    ],
+    "engine": "3.6L",
+    "status": "verified",
+    "source": "https://www.quadratec.com/c/reference/2021-jeep-gladiator-jt-specs"
+   }
+  ],
+  "seedValue": null,
+  "aliases": [
+   "Aisin D478"
+  ]
+ },
+ {
+  "id": "8p75ph",
+  "name": "8P75PH",
+  "type": "automatic",
+  "forwardRatios": [
+   4.71,
+   3.14,
+   2.11,
+   1.67,
+   1.28,
+   1,
+   0.84,
+   0.67
+  ],
+  "reverseRatio": 3.32,
+  "altRatios": [],
+  "ratioVerification": "verified",
+  "ratioSources": [
+   "https://www.quadratec.com/jeep_knowledgebase/article-94.htm"
+  ],
+  "ratioNotes": "Added in v66 (was missing). Wrangler 4xe plug-in hybrid 8-speed. Quadratec lists it 2022-current; the 4xe went on sale as a 2021 model (Hagerty), so 2021 is used as the start year. One ratio source only.",
+  "applications": [
+   {
+    "make": "Jeep",
+    "model": "Wrangler JL",
+    "years": [
+     2021,
+     null
+    ],
+    "engine": "2.0L 4xe",
+    "status": "verified",
+    "source": "https://www.quadratec.com/jeep_knowledgebase/article-94.htm; https://www.hagerty.com/media/?p=85130"
+   }
+  ],
+  "seedValue": null,
+  "aliases": []
+ },
+ {
+  "id": "t5",
+  "name": "T5",
+  "type": "manual",
+  "forwardRatios": [
+   4.03,
+   2.37,
+   1.5,
+   1,
+   0.8
+  ],
+  "reverseRatio": 3.76,
+  "altRatios": [],
+  "ratioVerification": "verified",
+  "ratioSources": [
+   "https://offroaders.com/tech/jeep/gnu-transmission-factory-t5.htm"
+  ],
+  "ratioNotes": "Added in v66 (was missing). Borg-Warner T-5 as used in Jeeps. The XJ years come from the Offroaders factory page (\"some 1984-1985 Cherokees\") and a Quadratec rebuild kit listed for 84-86 XJ; treat the XJ range as approximate.",
+  "applications": [
+   {
+    "make": "Jeep",
+    "model": "CJ",
+    "years": [
+     1982,
+     1986
+    ],
+    "engine": null,
+    "status": "verified",
+    "source": "https://offroaders.com/tech/jeep/gnu-transmission-factory-t5.htm"
+   },
+   {
+    "make": "Jeep",
+    "model": "Cherokee XJ",
+    "years": [
+     1984,
+     1986
+    ],
+    "engine": null,
+    "status": "verified",
+    "source": "https://www.offroaders.com/tech/jeep/gnu-transmission-factory.htm",
+    "note": "\"Some\" XJs only; Quadratec kit listing says 84-86."
+   }
+  ],
+  "seedValue": null,
+  "aliases": [
+   "T-5"
+  ]
+ },
+ {
+  "id": "tacoma-6at",
+  "name": "Tacoma 6-speed automatic (2016+)",
+  "type": "automatic",
+  "forwardRatios": [
+   3.6,
+   2.09,
+   1.49,
+   1,
+   0.69,
+   0.58
+  ],
+  "reverseRatio": null,
+  "altRatios": [],
+  "ratioVerification": "verified",
+  "ratioSources": [
+   "https://www.cars.com/articles/2016-toyota-tacomas-new-six-speed-automatic-has-the-numbers-454276"
+  ],
+  "ratioNotes": "Added in v66 (was missing). Ratios are for the 2016 Tacoma 4x4 V6 per Cars.com. The article does not say whether the 2.7L uses the same set, and does not give a reverse ratio, so later years and the 2.7L are candidates only.",
+  "applications": [
+   {
+    "make": "Toyota",
+    "model": "Tacoma",
+    "years": [
+     2016,
+     2016
+    ],
+    "engine": "V6 4x4",
+    "status": "verified",
+    "source": "https://www.cars.com/articles/2016-toyota-tacomas-new-six-speed-automatic-has-the-numbers-454276"
+   },
+   {
+    "make": "Toyota",
+    "model": "Tacoma",
+    "years": [
+     2017,
+     2023
+    ],
+    "engine": null,
+    "status": "candidate",
+    "source": "https://www.cars.com/articles/2016-toyota-tacomas-new-six-speed-automatic-has-the-numbers-454276",
+    "note": "Same 6-speed family; ratios not confirmed by a source for these years."
+   }
+  ],
+  "seedValue": null,
+  "aliases": []
  }
 ];

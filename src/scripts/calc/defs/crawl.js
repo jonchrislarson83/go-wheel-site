@@ -2,11 +2,11 @@
 import * as M from '../../../lib/calc/math.js';
 import * as D from '../../../lib/calc/drivetrain.js';
 import { esc, toNum, defaultDt, resolveDt, defaultTc, resolveTc, pickRange } from '../core.js';
-import { fixed, signed, numIn, selIn, fld, tireCell, dtTop, dtAdv, effDt, R, row, BAD } from '../frame.js';
+import { fixed, signed, numIn, selIn, fld, tireCell, effDt, R, row, BAD } from '../frame.js';
 
 const NAMES = ['Stock Setup', 'Current Setup', 'Future Setup', 'Future Setup 2', 'Future Setup 3'];
-const mk = (tcId, axle, o = {}) => ({ txId: '', tc: { ...defaultTc(tcId), range: 'deepest' }, axle, box: '1', firstOv: '', lowOv: '', ...o });
-const base = (txId = '850re', tire = '35') => () => ({ dt: defaultDt(txId, 'first'), speedOn: false, tire, rpm: '1000' });
+const mk = (tcId, axle, o = {}) => ({ txId: '850re', tc: { ...defaultTc(tcId), range: 'deepest' }, axle, box: '1', firstOv: '', lowOv: '', ...o });
+const base = (txId = '850re', tire = '35') => () => ({ dt: defaultDt(txId, 'first'), veh: { make: '', model: '', year: '' }, speedOn: false, tire, rpm: '1000' });
 const sdt = (sc, sh) => (sc.txId ? { ...sh.dt, mode: 'list', txId: sc.txId, gear: 'first' } : { ...sh.dt, gear: 'first' });
 /** one column's crawl numbers */
 function calc(sc, sh) {
@@ -21,22 +21,30 @@ function calc(sc, sh) {
   const overall = M.overallRatio(first, tcRatio, R_, box);
   return { dr, tr, R_, box, first, pick, tcRatio, overall, per, speedOn: sh.speedOn };
 }
+/** Optional vehicle lookup (Advanced). It restricts nothing: it only marks that vehicle's factory transmissions in each column's Transmission list. */
+function vehLookup(s) {
+  const v = s.veh || (s.veh = { make: '', model: '', year: '' });
+  const makes = D.makes(false), models = v.make ? D.modelsFor(v.make, false) : [], years = v.make && v.model ? D.yearsFor(v.make, v.model) : [];
+  if (v.make && !makes.includes(v.make)) v.make = ''; if (v.model && !models.includes(v.model)) v.model = ''; if (v.year && !years.includes(+v.year)) v.year = '';
+  const factory = factoryIds(s);
+  return `<div class="cy-g">${fld('Optional vehicle lookup', selIn('crawl-vm', 'veh.make', v.make, [['', 'None'], ...makes.map(m => [m, m])], { struct: true }), 'crawl-vm')}${v.make ? fld('Model / generation', selIn('crawl-vo', 'veh.model', v.model, [['', 'Choose…'], ...models.map(m => [m, m])], { struct: true }), 'crawl-vo') : ''}${v.model ? fld('Year', selIn('crawl-vy', 'veh.year', v.year, [['', 'Any year'], ...years.map(y => [y, y])], { struct: true }), 'crawl-vy') : ''}</div><p class="cy-src">${factory.size ? `Factory transmissions for this vehicle are marked "(factory)" in every column. Nothing is restricted: every transmission can be chosen in every column.` : 'Pick a vehicle to mark its factory transmissions in each column\'s Transmission list. Nothing is restricted.'}</p>`;
+}
+const factoryIds = (sh) => new Set(sh.veh && sh.veh.make && sh.veh.model ? D.transmissionsForVehicle(sh.veh.make, sh.veh.model, sh.veh.year ? +sh.veh.year : null).map(x => x.tx.id) : []);
 export const crawl = {
   id: 'crawl', title: 'Crawl ratio and doublers', names: NAMES, addLabel: 'Add Future Setup',
   shared: base(),
-  sharedHtml: (s) => `<div class="cy-g">${dtTop('crawl-sh', s.dt)}</div>`,
-  advancedHtml: (s) => `${dtAdv('crawl-sh', s.dt)}<div class="cy-g"><div class="cy-f cy-chk"><label><input type="checkbox" data-f="speedOn" data-struct="1"${s.speedOn ? ' checked' : ''}> Show theoretical crawl speed</label></div>${s.speedOn ? fld('Tire diameter', tireCell('crawl-st', 'tire', s.tire), 'crawl-st') + fld('Engine RPM', numIn('crawl-rp', 'rpm', s.rpm), 'crawl-rp') : ''}</div>`,
+  advancedHtml: (s) => `${vehLookup(s)}<div class="cy-g"><div class="cy-f cy-chk"><label><input type="checkbox" data-f="speedOn" data-struct="1"${s.speedOn ? ' checked' : ''}> Show theoretical crawl speed</label></div>${s.speedOn ? fld('Tire diameter', tireCell('crawl-st', 'tire', s.tire), 'crawl-st') + fld('Engine RPM', numIn('crawl-rp', 'rpm', s.rpm), 'crawl-rp') : ''}</div>`,
   scenarios: () => [mk('np231', '3.55'), mk('np231', '4.88'), mk('atlas2-4_3', '4.88')],
   examples: [
     { name: 'Factory 2.72 vs 4.0 vs Atlas', scenarios: () => [mk('np231', '4.10'), mk('np241or', '4.10'), mk('atlas2-3_8', '4.10'), mk('atlas4-3_8', '4.10')] },
     { name: 'Atlas 2-speed vs 4-speed', scenarios: () => [mk('atlas2-3_8', '4.10'), mk('atlas4-3_8', '4.10'), mk('atlas2-4_3', '4.10'), mk('atlas4-4_3', '4.10')] },
     { name: 'Two-case doublers', scenarios: () => [mk('np231', '4.10'), mk('combo-np231-np231', '4.10'), mk('combo-np231-dana300', '4.10'), mk('combo-np231-np205', '4.10'), mk('combo-np203-np205', '4.10')] },
-    { name: 'Toyota single vs dual', shared: base('a340f', '33'), scenarios: () => [mk('rf1a', '4.88'), mk('combo-rf1a-rf1a', '4.88'), mk('combo-rf1a-47', '4.88')] },
+    { name: 'Toyota single vs dual', shared: base('a340f', '33'), scenarios: () => [mk('rf1a', '4.88', { txId: 'a340f' }), mk('combo-rf1a-rf1a', '4.88', { txId: 'a340f' }), mk('combo-rf1a-47', '4.88', { txId: 'a340f' })] },
   ],
   effective: (sc, sh) => ({ ...sc, dt: sdt(sc, sh) }),
   afterSet(t, f) { if (f === 'tc.id') t.tc.range = 'deepest'; },
   inputRows(sc, p, sh) {
-    const dflt = resolveDt({ ...sh.dt, gear: 'first' }); const all = D.allTransmissions();
+    const all = D.allTransmissions(), fac = factoryIds(sh);
     const tcOpt = []; for (const [k] of D.TC_GROUPS) for (const t of D.allTransferCases().filter(x => x.kind === k)) tcOpt.push([t.id, t.name]); tcOpt.push(['custom', 'Custom two-stage (A and B)']);
     const e = { ...sc, dt: sdt(sc, sh) }, dr = resolveDt(e.dt), tr = resolveTc(sc.tc);
     const first = M.pos(toNum(sc.firstOv)) ? toNum(sc.firstOv) : dr.opts ? dr.opts[0].ratio : NaN;
@@ -45,7 +53,7 @@ export const crawl = {
       ? selIn(`${p}-rng`, 'tc.range', sc.tc.range, [['deepest', 'Deepest'], ...lows.map(r => [r.id, `${r.label}: ${fixed(r.ratio, 2)}`])])
       : `<span class="cy-ro">${M.pos(toNum(sc.lowOv)) ? fixed(toNum(sc.lowOv), 2) : lows.length ? fixed(lows[0].ratio, 2) : '—'}</span>`;
     return [
-      R('Transmission', selIn(`${p}-tx`, 'txId', sc.txId, [['', `Default${dflt.tx ? ': ' + dflt.tx.name : ''}`], ...all.map(t => [t.id, t.name])])),
+      R('Transmission', selIn(`${p}-tx`, 'txId', sc.txId || sh.dt.txId, all.map(t => [t.id, t.name + (fac.has(t.id) ? ' (factory)' : '')]))),
       R('First gear ratio', `<span class="cy-ro">${Number.isFinite(first) ? fixed(first, 2) : '—'}</span>`),
       R('Transfer case', selIn(`${p}-tc`, 'tc.id', sc.tc.id, tcOpt, { struct: true }) + (sc.tc.id === 'custom' ? `<div class="cy-g" style="grid-template-columns:1fr 1fr;margin-top:.3rem"><div class="cy-f"><label for="${p}-ta">Stage A low</label>${numIn(`${p}-ta`, 'tc.a', sc.tc.a, { struct: true })}</div><div class="cy-f"><label for="${p}-tb">Stage B low</label>${numIn(`${p}-tb`, 'tc.b', sc.tc.b, { struct: true })}</div></div>` : '')),
       R('Low-range ratio', lowCell),

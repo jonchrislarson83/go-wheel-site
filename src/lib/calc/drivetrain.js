@@ -53,10 +53,11 @@ export function transmissionsForVehicle(make, model, year, includeCandidates = f
   }
   return out.sort((a, b) => (a.status === b.status ? byName(a.tx, b.tx) : a.status === 'verified' ? -1 : 1));
 }
-/** Searchable alphabetical list (independent of vehicle). */
+const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+/** Searchable alphabetical list (independent of vehicle). Matches the name, id, type and any aliases, ignoring spaces and hyphens (so "AX-15" finds the AX15). */
 export function searchTransmissions(q) {
-  const s = String(q || '').trim().toLowerCase();
-  return allTransmissions().filter(t => !s || t.name.toLowerCase().includes(s) || t.id.includes(s) || t.type.includes(s));
+  const s = norm(q);
+  return allTransmissions().filter(t => !s || [t.name, t.id, t.type, ...(t.aliases || [])].some(x => norm(x).includes(s)));
 }
 
 /** Selectable gears for a transmission: each forward gear, plus optional alternate gears (e.g. 45RFE/545RFE 2nd prime). */
