@@ -1,8 +1,25 @@
-/* Death wobble checklist (styles moved from the old /death-wobble page) */
-.chk{list-style:none;padding:0;margin:.5rem 0 0}
-.chk li{padding:.25rem 0}
-.chk label{cursor:pointer}
-.chk label:has(input:checked){opacity:.55;text-decoration:line-through}
-.dwlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
-.dwlist .box{margin:0}
-.dwlist.one{display:block}
+/* Death wobble diagnostic checklist. Everything is scoped under .dwc so the site's global input/label/list rules
+   (input{width:100%;padding:.7rem}, label{display:block;margin:1rem 0 .3rem;font-weight:500}, .cp-body li{margin:.35rem 0}) cannot affect it. */
+.cp-body .dwc{margin:1.2rem 0 1.6rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.dwc-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 1rem .6rem}
+.dwc .dwc-count{font-size:.92rem;font-weight:400;color:var(--muted)}
+.dwc .dwc-clear{background:none;border:0;margin:0;padding:.35rem .2rem;font:inherit;font-size:.9rem;font-weight:400;color:var(--accent);cursor:pointer;border-radius:4px;min-height:32px}
+.dwc .dwc-clear:hover{text-decoration:underline}
+.dwc .dwc-clear:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dwc-bar{height:3px;background:var(--line)}
+.dwc-bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease}
+.cp-body .dwc ul{list-style:none;margin:0;padding:0}
+.cp-body .dwc ul>li{margin:0;padding:0;border-top:1px solid var(--line)}
+.cp-body .dwc ul>li:first-child{border-top:0}
+.dwc .dwc-row{display:flex;align-items:flex-start;gap:12px;margin:0;padding:.7rem 1rem;min-height:44px;font-weight:400;font-size:1rem;line-height:1.4;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.dwc .dwc-row:hover{background:rgba(255,255,255,.03)}
+.dwc .dwc-row span{flex:1;min-width:0}
+.dwc .dwc-row input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:0 0 20px;width:20px;height:20px;min-width:20px;margin:1px 0 0;padding:0;border:1.5px solid #7d877f;border-radius:6px;background:transparent;cursor:pointer;display:grid;place-content:center;transition:background .15s,border-color .15s}
+.dwc .dwc-row input[type=checkbox]::after{content:'';width:10px;height:6px;border:solid #181c1b;border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .12s}
+.dwc .dwc-row input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+.dwc .dwc-row input[type=checkbox]:checked::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+.dwc .dwc-row input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.dwc .dwc-row:has(input:checked){color:var(--muted)}
+.dwc .dwc-row:has(input:checked) span{text-decoration:line-through;opacity:.7}
+@media(max-width:640px){.dwc .dwc-row{padding:.75rem .85rem}.dwc-top{padding:.65rem .85rem .55rem}}
+@media(prefers-reduced-motion:reduce){.dwc *,.dwc *::after{transition:none!important}}

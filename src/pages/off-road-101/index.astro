@@ -2,12 +2,21 @@
 import Base from '../../layouts/Base.astro';
 import Pic from '../../components/Pic.astro';
 import DiffMark from '../../components/DiffMark.astro';
-import { getPosts, breadcrumbLd } from '../../lib/content';
+import { getPosts, findPost, breadcrumbLd } from '../../lib/content';
 import { getPhoto } from '../../lib/photos';
-import { categories, difficulties, tagsFor } from '../../data/offroad101';
+import { difficulties, guideSections } from '../../data/offroad101';
 import { trails } from '../../data/trails';
 const posts = await getPosts();
-const cats = categories.map(c => ({ ...c, count: posts.filter(p => (p.data.tags ?? []).some(t => tagsFor(c).includes(t))).length }));
+// Handbook sections: hand-picked order first, then any other published article in the section's categories (newest first).
+const o101 = posts.filter(p => p.data.type === 'off-road-101');
+const catOf = (p: typeof posts[number]) => p.url.split('/')[2];
+const sections = guideSections.map(sec => {
+  const rows = sec.articles.map(a => { const post = findPost(a.id, o101); return post ? { href: post.url, label: a.label ?? post.data.title, id: post.id } : null; }).filter((r): r is NonNullable<typeof r> => !!r);
+  for (const p of o101) if (sec.categories.includes(catOf(p)) && !rows.some(r => r.id === p.id) && !guideSections.some(s2 => s2.articles.some(a => findPost(a.id, o101)?.id === p.id))) rows.push({ href: p.url, label: p.data.title, id: p.id });
+  return { title: sec.title, rows };
+}).filter(sec => sec.rows.length > 0);
+const half = Math.ceil(sections.length / 2);
+const columns = [sections.slice(0, half), sections.slice(half)].filter(c => c.length > 0);
 const diffs = await Promise.all(difficulties.map(async d => ({ ...d, pic: await getPhoto(d.photo[0], d.photo[1], 800), count: trails.filter(t => t.difficulty && d.match.includes(t.difficulty)).length })));
 ---
 <Base title="Off-Road 101: Beginner 4x4 Guides | Go Wheel with Jon" collection={true} description="Beginner-friendly off-roading help: trails sorted by difficulty, plus guides on getting started, your vehicle, equipment, driving, recovery, trip planning and safety." extraJsonLd={[breadcrumbLd([{ name: 'Home', href: '/' }, { name: 'Off-Road 101' }], '/off-road-101')]}>
@@ -21,11 +30,10 @@ const diffs = await Promise.all(difficulties.map(async d => ({ ...d, pic: await 
   <div class="ov"><div class="dh"><DiffMark id={d.id} /><h3>{d.label}</h3></div><p>{d.blurb}</p></div></a>)}</div>
 
 <h2 class="o-h2" id="learn-the-basics">Learn the basics</h2>
-<p class="lede">Ten topic areas. New articles appear under their category as they are published.</p>
-<div class="cg">{cats.map(c => <a class="cc" href={`/off-road-101/${c.id}`}>
-  <div class="ct"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={c.icon} /></span></div>
-  <h3>{c.title}</h3><p>{c.blurb}</p>
-  <p class="cm">{c.count > 0 ? `${c.count} ${c.count === 1 ? 'article' : 'articles'}` : c.topics.map(t => t.title).join(' · ')}</p></a>)}</div>
+<div class="hb">{columns.map(col => <div class="hb-col">{col.map(sec => <section class="hb-sec">
+  <h3>{sec.title}</h3>
+  <ul>{sec.rows.map(r => <li><a href={r.href}><span>{r.label}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a></li>)}</ul>
+</section>)}</div>)}</div>
 
 <p class="box" style="margin:1.5rem 0"><strong>Free Excel Trip Planner.</strong> Plan your trip, gear, vehicle inspection and meals with a free seven-worksheet workbook, no signup. <a class="btn" href="/downloads/go-wheel-with-jon-off-road-trip-planner.xlsx" download>Download Free Off-Road Trip Planner (Excel)</a> <a href="/trip-planner">See what is included</a></p>
 <h2 class="o-h2">Before every trip</h2>
@@ -44,17 +52,19 @@ const diffs = await Promise.all(difficulties.map(async d => ({ ...d, pic: await 
 .dc h3{font-size:1.5rem;margin:0;color:#fff;text-shadow:0 1px 4px #000}
 .dc p{margin:.2rem 0 0;color:#f1f2ea;font-size:.88rem;line-height:1.3;text-shadow:0 1px 3px #000}
 .dph{position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 80% 20%,#1c2220 0 14px,#202725 14px 15px)}
-.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1rem 0}
-.cc{display:block;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:4px;padding:1rem 1.1rem 1.1rem;color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
-.cc:hover{border-color:var(--accent);color:var(--text);transform:translateY(-2px)}
-.cc .ct{display:flex;align-items:center;margin-bottom:.6rem}
-.cc .ic{width:2.6rem;height:2.6rem;border:1px solid var(--line);border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center}
-.cc .ic svg{width:1.5rem;height:1.5rem;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.cc h3{margin:0 0 .3rem;font-size:1.35rem}
-.cc p{margin:.15rem 0;color:var(--text);font-size:1rem}
-.cc .cm{color:var(--muted);font-size:.85rem;margin-top:.6rem}
-@media(max-width:980px){.dg4{grid-template-columns:repeat(2,1fr)}.cg{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.dc .ov{padding:2rem .55rem .5rem}.dc h3{font-size:1.15rem}.dc p{font-size:.78rem}.dmark{width:1.7rem!important;height:1.5rem!important}.cg{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.dc,.cc{transition:none!important}}
+/* handbook: sections of compact rows separated by thin dividers */
+.hb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 3.5rem;margin:.6rem 0 1.4rem;align-items:start}
+.hb-col{min-width:0}
+.hb-sec{margin:0 0 1.8rem}
+.hb-sec h3{margin:0;padding-bottom:.5rem;border-bottom:1px solid var(--line);font-size:1.5rem;line-height:1.1;color:var(--accent)}
+.hb-sec ul{list-style:none;margin:0;padding:0}
+.hb-sec li{margin:0;border-bottom:1px solid var(--line)}
+.hb-sec a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0;color:var(--text);font-weight:400;text-decoration:none;line-height:1.35}
+.hb-sec a svg{flex:0 0 1rem;width:1rem;height:1rem;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s,stroke .15s}
+.hb-sec a:hover,.hb-sec a:focus-visible{color:var(--accent)}
+.hb-sec a:hover svg,.hb-sec a:focus-visible svg{stroke:var(--accent);transform:translateX(3px)}
+@media(max-width:980px){.dg4{grid-template-columns:repeat(2,1fr)}.hb{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:560px){.dc .ov{padding:2rem .55rem .5rem}.dc h3{font-size:1.15rem}.dc p{font-size:.78rem}.dmark{width:1.7rem!important;height:1.5rem!important}}
+@media(prefers-reduced-motion:reduce){.dc,.hb-sec a svg{transition:none!important}}
 </style>
 </Base>

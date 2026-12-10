@@ -391,27 +391,29 @@ See my [recommended shops and parts suppliers](/recommended-shops).
 
 If you're chasing death wobble, here's the process I recommend:
 
-<p><button id="dwreset" class="btn ghost" type="button">Clear all</button> <span id="dwcount" class="meta"></span></p>
-
-<div class="dwlist one"><ul class="chk">
-<li><label><input type="checkbox" data-k="Inspect both track bar rod ends and bushings."> Inspect both track bar rod ends and bushings.</label></li>
-<li><label><input type="checkbox" data-k="Inspect track bar adjusters and jam nuts."> Inspect track bar adjusters and jam nuts.</label></li>
-<li><label><input type="checkbox" data-k="Inspect track bar axle-side and frame-side mounting points."> Inspect track bar axle-side and frame-side mounting points.</label></li>
-<li><label><input type="checkbox" data-k="Inspect all tie rod and drag link ends."> Inspect all tie rod and drag link ends.</label></li>
-<li><label><input type="checkbox" data-k="Check all jam nuts and mounting hardware."> Check all jam nuts and mounting hardware.</label></li>
-<li><label><input type="checkbox" data-k="Inspect upper and lower control arm bushings and rod ends."> Inspect upper and lower control arm bushings and rod ends.</label></li>
-<li><label><input type="checkbox" data-k="Check track bar and control arm mounts for elongated holes."> Check track bar and control arm mounts for elongated holes.</label></li>
-<li><label><input type="checkbox" data-k="Inspect the steering box, pitman arm, and mounting hardware."> Inspect the steering box, pitman arm, and mounting hardware.</label></li>
-<li><label><input type="checkbox" data-k="Inspect the frame and brackets for cracks and failed welds."> Inspect the frame and brackets for cracks and failed welds.</label></li>
-<li><label><input type="checkbox" data-k="Check ball joints and unit bearings for excessive play."> Check ball joints and unit bearings for excessive play.</label></li>
-<li><label><input type="checkbox" data-k="Inspect tires for damage and uneven wear."> Inspect tires for damage and uneven wear.</label></li>
-<li><label><input type="checkbox" data-k="Replace or repair failed components."> Replace or repair failed components.</label></li>
-<li><label><input type="checkbox" data-k="Reinspect everything, including the newly installed parts."> Reinspect everything, including the newly installed parts.</label></li>
-<li><label><input type="checkbox" data-k="Torque all hardware to the appropriate specifications."> Torque all hardware to the appropriate specifications.</label></li>
-<li><label><input type="checkbox" data-k="Check caster and toe."> Check caster and toe.</label></li>
-<li><label><input type="checkbox" data-k="Balance the tires if necessary."> Balance the tires if necessary.</label></li>
-<li><label><input type="checkbox" data-k="Verify the repairs safely without deliberately trying to trigger death wobble at freeway speeds."> Verify the repairs safely without deliberately trying to trigger death wobble at freeway speeds.</label></li>
-</ul></div>
+<div class="dwc" id="dwc">
+<div class="dwc-top"><span id="dwcount" class="dwc-count" aria-live="polite">0 of 17 checked</span><button id="dwreset" class="dwc-clear" type="button">Clear all</button></div>
+<div class="dwc-bar" id="dwbar" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="17" aria-valuenow="0"><span id="dwfill"></span></div>
+<ul>
+<li><label class="dwc-row"><input type="checkbox" data-k="Inspect both track bar rod ends and bushings."><span>Inspect both track bar rod ends and bushings.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Inspect track bar adjusters and jam nuts."><span>Inspect track bar adjusters and jam nuts.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Inspect track bar axle-side and frame-side mounting points."><span>Inspect track bar axle-side and frame-side mounting points.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Inspect all tie rod and drag link ends."><span>Inspect all tie rod and drag link ends.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Check all jam nuts and mounting hardware."><span>Check all jam nuts and mounting hardware.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Inspect upper and lower control arm bushings and rod ends."><span>Inspect upper and lower control arm bushings and rod ends.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Check track bar and control arm mounts for elongated holes."><span>Check track bar and control arm mounts for elongated holes.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Inspect the steering box, pitman arm, and mounting hardware."><span>Inspect the steering box, pitman arm, and mounting hardware.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Inspect the frame and brackets for cracks and failed welds."><span>Inspect the frame and brackets for cracks and failed welds.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Check ball joints and unit bearings for excessive play."><span>Check ball joints and unit bearings for excessive play.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Inspect tires for damage and uneven wear."><span>Inspect tires for damage and uneven wear.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Replace or repair failed components."><span>Replace or repair failed components.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Reinspect everything, including the newly installed parts."><span>Reinspect everything, including the newly installed parts.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Torque all hardware to the appropriate specifications."><span>Torque all hardware to the appropriate specifications.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Check caster and toe."><span>Check caster and toe.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Balance the tires if necessary."><span>Balance the tires if necessary.</span></label></li>
+<li><label class="dwc-row"><input type="checkbox" data-k="Verify the repairs safely without deliberately trying to trigger death wobble at freeway speeds."><span>Verify the repairs safely without deliberately trying to trigger death wobble at freeway speeds.</span></label></li>
+</ul>
+</div>
 
 <p class="meta">Tick each step as you finish it. Your ticks are saved on this device only.</p>
 

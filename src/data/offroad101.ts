@@ -53,3 +53,29 @@ export const difficulties: { id: 'easy' | 'moderate' | 'hard' | 'extreme'; label
   { id: 'extreme', label: 'Extreme', range: '9–10', title: 'Extreme Trails', match: ['Extreme'], blurb: 'Serious obstacles for built rigs and experienced drivers.', photo: ['hero', 'hero-4'], pos: '40% 50%' },
 ];
 export const categories101 = categories;
+
+// Landing page guide (/off-road-101): the handbook sections shown directly on the page. Edit here, not in the page.
+//   title       section heading
+//   categories  Off-Road 101 category ids (folders under src/content/off-road-101) that belong to this section.
+//               Any published article in these categories that is not listed below is added to the end of the section by itself,
+//               so a new article shows up on the landing page without touching this file.
+//   articles    optional hand-picked order. id = the article folder path, label = optional text for the row (default: the article's own title).
+// The page splits the sections into two columns on wide screens (first half left, second half right) and stacks them on phones.
+export const guideSections: { title: string; categories: string[]; articles: { id: string; label?: string }[] }[] = [
+  { title: 'Getting Started', categories: ['getting-started', 'know-your-vehicle'], articles: [
+    { id: 'off-road-101/getting-started/how-to-get-started-off-roading', label: 'How to Get Started Off-Roading' },
+    { id: 'off-road-101/know-your-vehicle/understanding-your-vehicles-capabilities', label: "Understanding Your Vehicle's Capabilities" },
+    { id: 'off-road-101/know-your-vehicle/understanding-4wd-and-lockers', label: 'Understanding 4WD and Lockers' } ] },
+  { title: 'Preparing for the Trail', categories: ['find-your-first-trail', 'essential-equipment', 'vehicle-modifications'], articles: [
+    { id: 'off-road-101/find-your-first-trail/finding-your-first-trail', label: 'Finding Your First Trail' },
+    { id: 'off-road-101/find-your-first-trail/understanding-trail-difficulty', label: 'Understanding Trail Difficulty' },
+    { id: 'off-road-101/essential-equipment/essential-off-road-equipment', label: 'Essential Off-Road Equipment' },
+    { id: 'off-road-101/vehicle-modifications/vehicle-modifications-what-you-need-and-what-you-dont', label: "What You Need and What You Don't" } ] },
+  { title: 'Behind the Wheel', categories: ['driving-techniques', 'getting-unstuck'], articles: [
+    { id: 'off-road-101/driving-techniques/off-road-driving-techniques', label: 'Off-Road Driving Techniques & Airing Down' },
+    { id: 'off-road-101/getting-unstuck/what-to-do-if-you-get-stuck', label: 'What to Do If You Get Stuck Off-Road' } ] },
+  { title: 'Planning & Trail Etiquette', categories: ['trip-planning', 'safety-etiquette', 'find-people'], articles: [
+    { id: 'off-road-101/trip-planning/planning-your-first-off-road-trip', label: 'Planning Your First Off-Road Trip' },
+    { id: 'off-road-101/safety-etiquette/trail-etiquette-and-responsible-recreation', label: 'Trail Etiquette & Responsible Recreation' },
+    { id: 'off-road-101/find-people/finding-people-to-go-wheeling-with', label: 'Finding People to Go Wheeling With' } ] },
+];
