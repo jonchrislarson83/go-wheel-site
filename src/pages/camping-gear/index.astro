@@ -44,34 +44,16 @@ for (const l of logs) {
 <p><a class="btn" href="/downloads/camping-gear-checklist.pdf" download>Download the checklist (PDF)</a> <a class="btn" href="/downloads/go-wheel-with-jon-off-road-trip-planner.xlsx" download>Download Free Off-Road Trip Planner (Excel)</a></p>
 <p class="meta">The Excel planner has seven worksheets, including camping gear, tools and recovery, vehicle inspection and meal planning. <a href="/trip-planner">See what is included</a>.</p>
 <h3>Tick it off as you pack</h3>
-<p><button id="reset" class="btn ghost" type="button">Clear all</button> <button id="print" class="btn ghost" type="button">Print</button> <span id="count" class="meta"></span></p>
-<div class="grid">{checklist.map(g => <div class="box"><h3>{g.group}</h3><ul class="chk">{g.items.map(i => <li><label><input type="checkbox" data-k={`${g.group}|${i}`} /> {i}</label></li>)}</ul></div>)}</div>
+<div class="cl" data-cl-key="gearChecklist" data-cl-unit="packed">
+<div class="cl-top"><span class="cl-count" aria-live="polite"></span><div class="cl-acts"><button class="cl-print" type="button">Print</button><button class="cl-clear" type="button">Clear all</button></div></div>
+<div class="cl-bar" role="progressbar" aria-label="Packing progress" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span></span></div>
+{checklist.map(g => <><h3 class="cl-group">{g.group}</h3><ul class="cl-list">{g.items.map(i => <li><label class="cl-row"><input type="checkbox" data-k={`${g.group}|${i}`} /><span>{i}</span></label></li>)}</ul></>)}
+</div>
 </section>
+<link rel="stylesheet" href="/css/checklist.css" />
 <style>
-.chk{list-style:none;padding:0;margin:.5rem 0 0}
-.chk li{padding:.25rem 0}
-.chk label{cursor:pointer}
-.chk input:checked + * , .chk label:has(input:checked){opacity:.55;text-decoration:line-through}
-@media print{header,footer,#reset,#print{display:none}}
+@media print{header,footer{display:none}}
 </style>
-<script is:inline>
-(function () {
-  var KEY = 'gearChecklist', st = {};
-  try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-  var boxes = document.querySelectorAll('.chk input');
-  function count() {
-    var n = 0; boxes.forEach(function (b) { if (b.checked) n++; });
-    document.getElementById('count').textContent = n + ' of ' + boxes.length + ' packed';
-  }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
-  boxes.forEach(function (b) {
-    b.checked = !!st[b.dataset.k];
-    b.addEventListener('change', function () { st[b.dataset.k] = b.checked; save(); count(); });
-  });
-  document.getElementById('reset').addEventListener('click', function () { st = {}; save(); boxes.forEach(function (b) { b.checked = false; }); count(); });
-  document.getElementById('print').addEventListener('click', function () { window.print(); });
-  count();
-})();
-</script>
+<script is:inline src="/js/checklist.js" defer></script>
 {seasons.map(s => <><h2 id={`season-${s.id}`}>{s.title} gear</h2>{logs.filter(l => l.data.season === s.id).length === 0 ? <p class="todo">What I bring in the {s.title.toLowerCase()}: coming soon.</p> : <ul>{logs.filter(l => l.data.season === s.id).map(l => <li><a href={l.url}>{l.data.title}</a></li>)}</ul>}</>)}
 </Base>

@@ -1,0 +1,32 @@
+/* Shared interactive checklist (used by the Death Wobble article and the Camping gear page). Behaviour: /js/checklist.js.
+   Everything is scoped under .cl so the site's global input/label/list rules (input{width:100%;padding:.7rem},
+   label{display:block;margin:1rem 0 .3rem;font-weight:500}, .cp-body ul>li{margin:.35rem 0}) cannot affect it. */
+.cl{margin:1.2rem 0 1.6rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.cl-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 1rem .6rem}
+.cl .cl-count{font-size:.92rem;font-weight:400;color:var(--muted)}
+.cl .cl-clear{background:none;border:0;margin:0;padding:.35rem .2rem;font:inherit;font-size:.9rem;font-weight:400;color:var(--accent);cursor:pointer;border-radius:4px;min-height:32px}
+.cl .cl-print{background:none;border:0;margin:0;padding:.35rem .2rem;font:inherit;font-size:.9rem;font-weight:400;color:var(--muted);cursor:pointer;border-radius:4px;min-height:32px}
+.cl .cl-print:hover{color:var(--text);text-decoration:underline}
+.cl .cl-print:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cl-acts{display:flex;align-items:center;gap:.6rem}
+.cl .cl-clear:hover{text-decoration:underline}
+.cl .cl-clear:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cl .cl-group{margin:0;padding:.55rem 1rem;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:rgba(255,255,255,.03);border-top:1px solid var(--line)}
+.cl-bar{height:3px;background:var(--line)}
+.cl-bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease}
+.cl ul.cl-list{list-style:none;margin:0;padding:0}
+.cl ul.cl-list>li{margin:0;padding:0;border-top:1px solid var(--line)}
+.cl ul.cl-list>li:first-child{border-top:0}
+.cl .cl-row{display:flex;align-items:flex-start;gap:12px;margin:0;padding:.7rem 1rem;min-height:44px;font-weight:400;font-size:1rem;line-height:1.4;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.cl .cl-row:hover{background:rgba(255,255,255,.03)}
+.cl .cl-row span{flex:1;min-width:0}
+.cl .cl-row input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:0 0 20px;width:20px;height:20px;min-width:20px;margin:1px 0 0;padding:0;border:1.5px solid #7d877f;border-radius:6px;background:transparent;cursor:pointer;display:grid;place-content:center;transition:background .15s,border-color .15s}
+.cl .cl-row input[type=checkbox]::after{content:'';width:10px;height:6px;border:solid #181c1b;border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .12s}
+.cl .cl-row input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+.cl .cl-row input[type=checkbox]:checked::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+.cl .cl-row input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.cl .cl-row:has(input:checked){color:var(--muted)}
+.cl .cl-row:has(input:checked) span{text-decoration:line-through;opacity:.7}
+@media(max-width:640px){.cl .cl-row{padding:.75rem .85rem}.cl-top{padding:.65rem .85rem .55rem}}
+@media(prefers-reduced-motion:reduce){.cl *,.cl *::after{transition:none!important}}
+@media print{.cl-acts{display:none}.cl{break-inside:auto}}

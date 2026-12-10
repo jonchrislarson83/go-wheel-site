@@ -32,7 +32,7 @@ export const aboutPhoto = '';
 export const gearPhotos: Record<string, { src: string; pos?: string }> = {};
 
 // Trail cards on the home page. Slugs come from trails.ts. Each card uses a thumbnail from that trail's first video.
-export const featuredTrails: string[] = ['rubicon-trail', 'slickrock-trail', 'pardoe-trail', 'el-dorado', 'sour-grass', 'knucklebuster'];
+export const featuredTrails: string[] = ['rubicon-trail', 'slickrock-trail', 'sour-grass'];
 
 // Featured Tech Articles row on the home page (three cards). To change which articles are featured, edit this list only:
 //   id     the article's folder path under src/content, e.g. 'technical/steering/understanding-bump-steer'
@@ -97,4 +97,7 @@ export const featuredVideo = { trail: 'slickrock-trail', index: 0 };
 export const heroPhoto = { name: 'hero-3', posY: '52%', posMobile: '57% 50%' };
 
 // Short place names for the home page trail list. Trails not listed here show their full location from trails.ts.
-export const trailWhere: Record<string, string> = { 'rubicon-trail': 'Northern Sierra, CA', 'slickrock-trail': 'Lake Alpine to Utica, CA', 'pardoe-trail': 'Hwy 88, Bear River Reservoir, CA' };
+export const trailWhere: Record<string, string> = { 'rubicon-trail': 'Northern Sierra, CA', 'slickrock-trail': 'Lake Alpine to Utica, CA', 'pardoe-trail': 'Hwy 88, Bear River Reservoir, CA', 'sour-grass': 'Boards Crossing Road, Stanislaus River, CA' };
+
+// Display names for the home page trail reviews only (trail pages, lists and the map keep the names in trails.ts).
+export const trailTitle: Record<string, string> = { 'rubicon-trail': 'Rubicon Trail \u2013 Wentworth Springs Loop', 'slickrock-trail': 'Slickrock Jeep Trail', 'sour-grass': 'Sourgrass Trail' };

@@ -6,7 +6,7 @@ import { getPhoto } from '../lib/photos';
 import { getPosts, getEventItems, findPost, coverPic } from '../lib/content';
 import { getVideos, CHANNEL_URL } from '../lib/videos';
 import { trails } from '../data/trails';
-import { heroSlides, HEADLINE, YEARS, featuredTrails, featuredVideo, heroPhoto, trailWhere, featuredTech, featuredTechTitle } from '../data/home';
+import { heroSlides, HEADLINE, YEARS, featuredTrails, featuredVideo, heroPhoto, trailWhere, trailTitle, featuredTech, featuredTechTitle } from '../data/home';
 
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
@@ -76,7 +76,7 @@ const techCards = (await Promise.all(featuredTech.map(async f => {
       <h2 id="v-trails">Trail Reviews</h2>
       <ul class="tl">{trailCards.map(t => <li><a href={`/trails/${t.slug}`}>
         <span class="tp">{trailPics[t.slug] ? <Pic p={trailPics[t.slug]} sizes="120px" /> : t.videos[0] ? <Thumb id={t.videos[0].id} /> : null}</span>
-        <span class="tx"><strong>{t.name}</strong><span>{trailWhere[t.slug] ?? t.where}</span></span></a></li>)}</ul>
+        <span class="tx"><strong>{trailTitle[t.slug] ?? t.name}</strong><span>{trailWhere[t.slug] ?? t.where}</span></span></a></li>)}</ul>
       <p class="more"><a href="/trails">View All Trail Reviews &rarr;</a></p>
     </section>
 
