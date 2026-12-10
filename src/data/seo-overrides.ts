@@ -6,6 +6,14 @@
 export const BRAND = ' | Go Wheel with Jon';
 
 export const seoOverrides: Record<string, { title?: string; description?: string }> = {
+  // Calculators
+  '/tools': { title: 'Free Off-Road Calculators', description: 'Six free off-road calculators: axle gearing, highway RPM, tire size conversion, speedometer correction, crawl ratio with doublers, and camping power.' },
+  '/tools/axle-gearing': { title: 'Axle Gear Ratio Calculator for Bigger Tires', description: 'Compare tire sizes and axle ratios against your original setup: effective ratio, restoration ratio, engine RPM and tractive force, side by side.' },
+  '/tools/highway-rpm': { title: 'Highway RPM Calculator by Tire, Gear and Axle', description: 'See engine RPM at highway speeds for any tire size, axle ratio, transmission gear and transfer case range. Compare up to five setups.' },
+  '/tools/tire-conversion': { title: 'Metric to Standard Tire Size Converter', description: 'Convert metric (285/70R17) and standard or flotation (35x12.5R17) tire sizes. Diameter, width, sidewall, circumference and revolutions per mile.' },
+  '/tools/speedometer-correction': { title: 'Speedometer Correction Calculator After a Tire Change', description: 'How far off your speedometer is after bigger tires or new gears, for wheel-speed and output-shaft sensors, with an actual-speed table.' },
+  '/tools/crawl-ratio': { title: 'Crawl Ratio Calculator With Atlas and Doublers', description: 'Compare crawl ratios for factory transfer cases, Atlas 2-speed and 4-speed, and two-case doublers, with every range listed.' },
+  '/tools/camping-power': { title: 'Camping Power Planner: Battery Size for Your Trip', description: 'Estimate daily power use and compare portable power station sizes for a camping trip: runtime, shortfall and the smallest battery that works.' },
   // Camping gear
   '/camping-gear/air-mattresses': { title: 'Camping Air Mattresses: Comfort and Lifespan' },
   '/camping-gear/camp-kitchen': { title: 'Off-Road Camp Kitchen: Stoves, Cookware, Supplies', description: 'My off-road camp kitchen: a propane stove with cast iron, a small butane stove, inexpensive utensils, food and water storage, and a dedicated kitchen box.' },

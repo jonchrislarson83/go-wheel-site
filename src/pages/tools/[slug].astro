@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import Disclaimer from '../../components/Disclaimer.astro';
+import { calculators } from '../../data/calculators';
+import { seoOverrides } from '../../data/seo-overrides';
+import '../../styles/calc.css';
+export function getStaticPaths() {
+  return calculators.filter(c => c.slug).map(c => ({ params: { slug: c.slug }, props: { calc: c } }));
+}
+const { calc } = Astro.props;
+const seo = seoOverrides[calc.href] || {};
+const others = calculators.filter(c => c.slug && c.id !== calc.id);
+---
+<Base title={`${calc.title} Calculator | Go Wheel with Jon`} collection={true} description={seo.description || calc.desc}>
+<p class="cp-back"><a href="/tools">← All calculators</a></p>
+<h1 class="pt cp-h">{calc.title}</h1>
+<p class="lede cp-lede">{calc.desc} Nothing you enter leaves your browser.</p>
+<noscript><p class="cp-ns">This calculator needs JavaScript.</p></noscript>
+<div id={`calc-${calc.id}`} data-calc={calc.id} class="cp-mount"><p class="meta">Loading the calculator…</p></div>
+<Disclaimer kind="calculator" />
+<nav class="cp-more" aria-label="More calculators"><h2>More calculators</h2><ul>{others.map(o => <li><a href={o.href}>{o.title}</a></li>)}</ul></nav>
+<script>import '../../scripts/calc-page.js';</script>
+</Base>
+<style is:global>
+.cp-back{margin:1.5rem 0 0;font-size:.95rem}.cp-back a{color:var(--muted);text-decoration:none}.cp-back a:hover{color:var(--accent)}
+h1.pt.cp-h{margin:.4rem 0 .5rem;font-size:clamp(2.4rem,6vw,3.4rem)}
+.cp-lede{margin:0 0 1rem}
+.cp-ns{color:#f0a58f}
+.cp-mount{min-height:30rem}
+.cp-more h2{font-size:1.4rem;margin:2.5rem 0 .6rem}.cp-more ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.5rem}.cp-more a{color:var(--muted);text-decoration:none}.cp-more a:hover{color:var(--accent)}
+.cx-fail{color:#f0a58f}
+</style>

@@ -1,99 +1,40 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Disclaimer from '../../components/Disclaimer.astro';
+import { calculators } from '../../data/calculators';
+const tools = calculators.filter(c => c.slug);
 ---
 <Base title="Free Off-Road Calculators | Go Wheel with Jon" collection={true} description="Six free off-road calculators: axle gearing, highway RPM, tire size conversion, speedometer correction, crawl ratio with doublers, and camping power. Compare scenarios side by side.">
 <h1 class="pt">Offroad calculators</h1>
-<p class="lede">Six free tools that run in your browser. Nothing is sent anywhere. Each one lets you compare at least four scenarios side by side. Check the math against your own parts specs before you buy.</p>
+<p class="lede">Six free tools that run in your browser. Nothing is sent anywhere. Pick one to compare your current setup with up to four options.</p>
+<ul class="ct-grid" role="list">
+  {tools.map(t => (
+    <li>
+      <a class="ct-tile" href={t.href}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={t.icon} /></svg>
+        <h2>{t.title}</h2>
+        <p>{t.desc}</p>
+        <span class="ct-go">Open calculator <span aria-hidden="true">→</span></span>
+      </a>
+    </li>
+  ))}
+</ul>
 <Disclaimer kind="calculator" />
-<p class="meta">Jump to:
-<a href="#gear">Axle gearing</a> · <a href="#rpm">Highway RPM</a> · <a href="#tire">Tire conversion</a> · <a href="#speedo">Speedometer</a> · <a href="#crawl">Crawl ratio and doublers</a> · <a href="#power">Camping power</a></p>
-<div class="box calcnote">
-<label class="remember"><input type="checkbox" id="calc-remember"> <span>Remember my scenarios in this browser (stored only on this device; Reset clears them)</span></label>
-<p class="meta">Transmission and transfer case ratios come from a researched database. Only records whose ratios matched a listed source are included, and each shows its sources. A listed ratio does not mean a part fits, shifts, or will hold up in your vehicle. Presets are editable starting points.</p>
-<noscript><p class="warn">These calculators need JavaScript.</p></noscript>
-</div>
-
-<section id="gear"><h2>Advanced axle gearing</h2>
-<p class="meta">Enter your original tire and axle, then compare current and proposed combinations. The restoration ratio is the axle ratio that would give the same engine speed as the original after a tire change. The effective ratio shows any combination as if it were on the original tire.</p>
-<div id="calc-gear"></div></section>
-
-<section id="rpm"><h2>Highway RPM</h2>
-<p class="meta">Engine speed from road speed, tire, axle ratio, the gear you pick and the transfer case range (high range by default).</p>
-<div id="calc-rpm"></div></section>
-
-<section id="tire"><h2>Standard and metric tire conversion</h2>
-<p class="meta">Metric diameter = wheel diameter + 2 x width x aspect ratio. Flotation sizes give diameter and width directly. Compare as many sizes as you like.</p>
-<div id="calc-tire"></div></section>
-
-<section id="speedo"><h2>Speedometer correction</h2>
-<p class="meta">How far off the speedometer is after a tire or axle change. The answer depends on where the vehicle gets its speed signal, so pick the sensor type or compare both.</p>
-<div id="calc-speedo"></div></section>
-
-<section id="crawl"><h2>Crawl ratio and doubler comparison</h2>
-<p class="meta">Overall ratio = transmission gear x transfer case range x axle ratio. All ranges of the selected transfer case or doubler are listed at once.</p>
-<div id="calc-crawl"></div></section>
-
-<section id="power"><h2>Camping power planner</h2>
-<p class="meta">Compare battery sizes and equipment for a trip. Every power station is tracked on its own with the devices you assign to it.</p>
-<div id="calc-power"></div></section>
+<p class="meta">Transmission and transfer case ratios come from a researched database. Only records whose ratios matched a listed source are included, and each shows its sources. A listed ratio does not mean a part fits, shifts, or will hold up in your vehicle.</p>
 </Base>
-
+<script is:inline>
+/* Old links like /tools#gear now go to the calculator's own page. */
+(function(){var m={gear:'axle-gearing',rpm:'highway-rpm',tire:'tire-conversion',speedo:'speedometer-correction',crawl:'crawl-ratio',power:'camping-power'};var h=(location.hash||'').slice(1);if(m[h])location.replace('/tools/'+m[h]+location.search);})();
+</script>
 <style is:global>
-.calcnote{margin:1rem 0}
-.calcnote .remember{display:flex;gap:.6rem;align-items:center;font-size:.95rem;margin:0 0 .6rem;font-weight:500}
-.calcnote input[type=checkbox],#calc-gear input[type=checkbox],#calc-rpm input[type=checkbox],#calc-tire input[type=checkbox],#calc-speedo input[type=checkbox],#calc-crawl input[type=checkbox],#calc-power input[type=checkbox],#calc-gear input[type=radio],#calc-rpm input[type=radio],#calc-tire input[type=radio],#calc-speedo input[type=radio],#calc-crawl input[type=radio],#calc-power input[type=radio]{width:1.15rem;height:1.15rem;min-width:1.15rem;padding:0;margin:0;flex:0 0 auto;accent-color:var(--accent)}
-.calcnote .remember span,.cf.chk label,.sc-act label.bl{display:flex;align-items:center;gap:.5rem;margin:0;font-weight:500}
-section[id] h2{scroll-margin-top:calc(var(--hh,5rem) + 1rem)}
-.cbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0 .8rem}
-.cbar .ex,.cf2 .ex{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-size:.9rem;max-width:100%;min-width:0}.ex select{max-width:100%;min-width:0;min-height:2.25rem}
-.cbar .msg{font-size:.9rem;color:var(--accent)}
-.b2{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:.45rem .8rem;font:600 .9rem 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;min-height:2.25rem}
-.b2:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
-.b2:disabled{opacity:.45;cursor:not-allowed}
-.shared,.sc,.mini{border:1px solid var(--line);border-radius:4px;padding:.8rem 1rem;margin:0 0 1rem;min-width:0;background:var(--surface)}
-.mini{background:transparent;padding:.5rem .8rem;margin:.5rem 0}
-.shared legend,.sc legend,.mini legend{font-weight:600;padding:0 .4rem}
-.sc legend .sn{font-family:'Barlow Condensed',sans-serif;font-size:1.3rem;color:var(--accent)}
-.scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1rem;align-items:start}
-.scs .sc{margin:0}
-.cf{margin:.45rem 0;min-width:0}.cf label{display:block;font-size:.88rem;margin:0 0 .2rem;color:var(--muted)}
-.cf input[type=text],.cf select{width:100%;box-sizing:border-box;min-height:2.4rem;max-width:100%}
-
-.cf input[type=text],.cf select{height:2.6rem;min-height:2.6rem;padding:.4rem .7rem;line-height:1.2;box-sizing:border-box}
-.cf label{line-height:1.3}
-.cf2,.cf3{row-gap:0}
-@supports (grid-template-rows:subgrid){.cf2>.cf,.cf3>.cf{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;align-content:start}.cf2>.cf>label,.cf3>.cf>label{align-self:end}}
-
-.tp{display:grid;gap:.4rem}
-.tp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
-.tp-m label{display:block;font-size:.78rem;margin:0 0 .15rem;color:var(--muted)}
-.tp select,.tp input{width:100%;min-width:0}
-.tp-out{color:var(--muted);font-size:.8rem}
-.cf2>.tpf,.cf3>.tpf{grid-column:1/-1}
-@supports (grid-template-rows:subgrid){.cf2>.tpf,.cf3>.tpf{grid-template-rows:auto}}
-.cf small{display:block;color:var(--muted);font-size:.78rem;margin-top:.15rem}
-.cf.chk label{display:flex;gap:.45rem;align-items:flex-start;color:var(--text)}
-.sc-new{outline:2px solid var(--accent);outline-offset:3px;transition:outline-color .6s}
-.cf2,.cf3{display:grid;gap:.3rem .8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
-.sc-act{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.8rem 0 .4rem}
-.sc-act .bl{display:flex;gap:.35rem;align-items:center;font-size:.9rem;margin-right:auto}
-.res{border-top:1px solid var(--line);margin-top:.6rem;padding-top:.6rem}
-.rows .rw{display:flex;justify-content:space-between;gap:.8rem;padding:.22rem 0;border-bottom:1px dotted var(--line);font-size:.92rem}
-.rows .rw span{color:var(--muted);min-width:0}.rows .rw b{text-align:right;white-space:nowrap}
-.res .note,.res .src{font-size:.82rem;color:var(--muted);margin:.5rem 0 0}
-.err{color:#ff9d8a}.warn{color:#e0c24a;font-size:.9rem}
-.tw{max-width:100%;overflow-x:auto;margin:.5rem 0;-webkit-overflow-scrolling:touch}
-.tw:focus-visible{outline:2px solid var(--accent)}
-.ct{border-collapse:collapse;width:100%;font-size:.88rem}
-.ct th,.ct td{border:1px solid var(--line);padding:.4rem .55rem;text-align:right;vertical-align:top}
-.ct thead th{text-align:center;background:var(--surface)}.ct tbody th{text-align:left;font-weight:500;color:var(--muted)}
-.ct .base{background:rgba(227,181,5,.08)}.ct td .df{display:block;font-size:.78rem;color:var(--accent)}
-.ct caption{caption-side:top;text-align:left;padding:.3rem 0;font-weight:600}
-.ct.sm{font-size:.82rem}.ct tr.hl th,.ct tr.hl td{background:rgba(227,181,5,.1)}
-.cmp-h{font-size:1.4rem;margin:1.2rem 0 .3rem}
-.mini h5,.sc h5{font-size:1.1rem;margin:.8rem 0 .2rem}
-.sc h5{font-family:'Barlow Condensed',sans-serif}
-.calc-ready section[id]{margin-bottom:2rem}
+.ct-grid{list-style:none;margin:2rem 0 1.5rem;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+.ct-tile{display:flex;flex-direction:column;height:100%;padding:1.6rem 1.5rem 1.4rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
+.ct-tile:hover,.ct-tile:focus-visible{border-color:var(--accent);color:var(--text);transform:translateY(-2px)}
+.ct-tile svg{width:2rem;height:2rem;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:1rem}
+.ct-tile h2{font-size:1.7rem;margin:0 0 .4rem}
+.ct-tile p{margin:0 0 1.2rem;color:var(--muted);font-size:.98rem;line-height:1.5}
+.ct-go{margin-top:auto;font-weight:600;font-size:.95rem;color:var(--accent)}
+@media (max-width:900px){.ct-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.ct-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.ct-tile{transition:none}.ct-tile:hover{transform:none}}
 </style>
-<script>import '../../scripts/calc-app.js';</script>

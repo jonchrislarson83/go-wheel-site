@@ -1,5 +1,5 @@
-// Shared calculator framework: scenario cards, baseline, add/duplicate/remove, results table with differences,
-// optional local storage with reset, share links, and the transmission / transfer case pickers.
+// Shared calculator framework (v61): one aligned comparison table (Current Setup + up to four options), shared vehicle panel,
+// collapsible advanced rows, live results with differences, optional local storage, share links, and the transmission / transfer case pickers.
 import * as D from '../../lib/calc/drivetrain.js';
 import * as M from '../../lib/calc/math.js';
 
@@ -13,7 +13,7 @@ export function fmt(v, d = 2) {
 export const sign = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), d);
 export const clone = (o) => JSON.parse(JSON.stringify(o));
 let uid = 0; export const nid = (p) => `${p}-${++uid}`;
-const MAX_SCENARIOS = 8;
+export const MAX_SCENARIOS = 5;
 const STORE_KEY = 'gwj-calc-store';
 
 const safe = (fn, fallback = null) => { try { return fn(); } catch { return fallback; } };
@@ -64,7 +64,7 @@ const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), 
 const setPath = (o, p, v) => { const ks = p.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) { a = a[ks[i]] ??= {}; } a[ks[ks.length - 1]] = v; };
 
 /* ---------- drivetrain pickers (used by gearing, RPM, crawl) ---------- */
-export const defaultDt = (txId, gear) => ({ mode: 'list', make: 'Jeep', model: 'Wrangler JL', year: '', cand: false, txId, q: '', gear, defGear: gear, custom: '4.71 3.13 2.10 1.67 1.28 1.00 0.84 0.67' });
+export const defaultDt = (txId, gear) => ({ mode: 'vehicle', make: 'Jeep', model: 'Wrangler JL', year: '', cand: false, txId, q: '', gear, defGear: gear, custom: '4.71 3.13 2.10 1.67 1.28 1.00 0.84 0.67' });
 
 /** Resolve the transmission and the chosen gear for a scenario. */
 export function resolveDt(dt) {
@@ -80,7 +80,7 @@ export function resolveDt(dt) {
 }
 export function dtFields(prefix, dt, o = {}) {
   const id = (n) => `${prefix}-${n}`;
-  let h = `<div class="dt"><div class="cf"><label for="${id('mode')}">Transmission selection</label>${sel(id('mode'), 'dt.mode', dt.mode, [['list', 'Search the transmission list'], ['vehicle', 'Choose by vehicle'], ['custom', 'Custom gear ratios']], { struct: true })}</div>`;
+  let h = `<div class="dt"><div class="cf"><label for="${id('mode')}">Find transmission</label>${sel(id('mode'), 'dt.mode', dt.mode, [['vehicle', 'Choose by vehicle'], ['list', 'Search the transmission list'], ['custom', 'Custom gear ratios']], { struct: true })}</div>`;
   let list = [];
   if (dt.mode === 'vehicle') {
     const makes = D.makes(dt.cand), make = makes.includes(dt.make) ? dt.make : makes[0];
@@ -88,8 +88,8 @@ export function dtFields(prefix, dt, o = {}) {
     const years = D.yearsFor(make, model);
     h += `<div class="cf"><label for="${id('make')}">Make</label>${sel(id('make'), 'dt.make', make, makes.map(m => [m, m]), { struct: true })}</div>`;
     h += `<div class="cf"><label for="${id('model')}">Model / generation</label>${sel(id('model'), 'dt.model', model, models.map(m => [m, m]), { struct: true })}</div>`;
-    h += `<div class="cf"><label for="${id('year')}">Year (optional, verified years only)</label>${sel(id('year'), 'dt.year', dt.year, [['', 'Any year'], ...years.map(y => [y, y])], { struct: true })}</div>`;
-    h += `<div class="cf chk"><label><input type="checkbox" data-f="dt.cand" data-struct="1"${dt.cand ? ' checked' : ''}> Also show unverified candidate matches</label><small>Candidate matches come from the first draft of the database and are not confirmed for that vehicle.</small></div>`;
+    h += `<div class="cf"><label for="${id('year')}">Year (optional)</label>${sel(id('year'), 'dt.year', dt.year, [['', 'Any year'], ...years.map(y => [y, y])], { struct: true })}</div>`;
+    h += `<div class="cf chk"><label><input type="checkbox" data-f="dt.cand" data-struct="1"${dt.cand ? ' checked' : ''}> Include unverified candidate matches</label></div>`;
     list = D.transmissionsForVehicle(make, model, dt.year ? +dt.year : null, dt.cand);
     const ids = list.map(x => x.tx.id);
     const cur = ids.includes(dt.txId) ? dt.txId : ids[0];
@@ -112,7 +112,7 @@ export function dtFields(prefix, dt, o = {}) {
     const opts = [...(o.allowTop ? [['top', 'Top forward gear']] : []), ...r.opts.map(x => [x.id, x.label])];
     h += `<div class="cf"><label for="${id('gear')}">Gear</label>${sel(id('gear'), 'dt.gear', cur, opts)}</div>`;
   }
-  if (r.tx && r.tx.id !== 'custom') {
+  if (r.tx && r.tx.id !== 'custom' && o.src !== false) {
     h += `<p class="src">${esc(r.tx.type)} · ratio sources: ${r.tx.ratioSources.map((u, i) => /^https?:/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">source ${i + 1}</a>` : esc(u)).join(', ')}${r.tx.ratioNotes ? `<br>${esc(r.tx.ratioNotes)}` : ''}</p>`;
   }
   return h + '</div>';
@@ -145,82 +145,143 @@ export function tcFields(prefix, tc, o = {}) {
   const res = resolveTc(tc);
   if (res.ranges && o.range !== false) {
     const rs = [['deepest', 'Deepest (lowest) range'], ['high', 'High range'], ...res.ranges.map(r => [r.id, `${r.label}: ${fmt(r.ratio, 4)}`])];
-    h += `<div class="cf"><label for="${id('rng')}">Range used for single-number results</label>${sel(id('rng'), 'tc.range', tc.range, rs)}</div>`;
+    h += `<div class="cf"><label for="${id('rng')}">Range for single-number results</label>${sel(id('rng'), 'tc.range', tc.range, rs)}</div>`;
   }
-  if (res.tc && res.tc.id !== 'custom' && res.tc.id !== 'none') h += `<p class="src">Ranges: ${res.ranges.map(r => `${esc(r.label)} ${fmt(r.ratio, 4)}`).join(' · ')}<br>Sources: ${(res.tc.ratioSources || []).map((u, i) => /^https?:/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">source ${i + 1}</a>` : esc(u)).join(', ')}${res.tc.ratioNotes ? `<br>${esc(res.tc.ratioNotes)}` : ''}</p>`;
+  if (res.tc && res.tc.id !== 'custom' && res.tc.id !== 'none' && o.src !== false) h += `<p class="src">Ranges: ${res.ranges.map(r => `${esc(r.label)} ${fmt(r.ratio, 4)}`).join(' · ')}<br>Sources: ${(res.tc.ratioSources || []).map((u, i) => /^https?:/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">source ${i + 1}</a>` : esc(u)).join(', ')}${res.tc.ratioNotes ? `<br>${esc(res.tc.ratioNotes)}` : ''}</p>`;
   return h;
 }
 
+
+/* ---------- scenario overrides: shared settings first, a scenario may switch to its own ---------- */
+export const fixed = (v, d = 2) => (Number.isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : v === Infinity ? 'no limit' : '—');
+export const ovSelect = (id, f, val, diffLabel = 'Different…') => sel(id, f, val || '', [['', 'Same as above'], ['1', diffLabel]], { struct: true });
+/** Transmission for a scenario: its own if the override is on, otherwise the shared one. A scenario gear choice applies if that gear exists. */
+export function effDt(sc, sh) {
+  const base = sc.dtOv === '1' && sc.dt ? sc.dt : sh.dt;
+  if (!sc.gear) return base;
+  const ok = sc.gear === 'top' || sc.gear === 'first' || ((resolveDt(base).opts) || []).some(o => o.id === sc.gear);
+  return ok ? { ...base, gear: sc.gear } : base;
+}
+export const effTc = (sc, sh) => (sc.tcOv === '1' && sc.tc ? sc.tc : sh.tc);
+export function dtCell(sc, p, sh) { return ovSelect(`${p}-dtov`, 'dtOv', sc.dtOv, 'Different transmission…') + (sc.dtOv === '1' && sc.dt ? dtFields(p, sc.dt, { noGear: true, src: false }) : ''); }
+export function gearCell(sc, p, sh) {
+  const r = resolveDt(effDt({ ...sc, gear: '' }, sh));
+  const opts = [['', 'Same as above'], ['top', 'Top forward gear'], ['first', 'First gear'], ...((r.opts) || []).map(o => [o.id, o.label])];
+  return sel(`${p}-gear`, 'gear', sc.gear || '', opts);
+}
+export function tcCell(sc, p, sh, o = {}) { return ovSelect(`${p}-tcov`, 'tcOv', sc.tcOv, 'Different transfer case…') + (sc.tcOv === '1' && sc.tc ? tcFields(p, sc.tc, { allowNone: o.allowNone, src: false }) : ''); }
+
 /* ---------- calculator framework ---------- */
 export function createCalculator(def, mount) {
-  const state = load() || fresh();
-  function fresh() { return { shared: def.shared ? def.shared() : {}, scenarios: def.scenarios().map(s => ({ ...s, _id: nid('s') })), baseline: 0 }; }
+  const SKEY = 'gwj-calc2-' + def.id;
+  let state;
+  function fresh() { return { shared: def.shared ? def.shared() : {}, scenarios: def.scenarios().slice(0, 2).map(s => ({ ...s, _id: nid('s') })), adv: false }; }
+  function normalize(s) {
+    if (!s || !Array.isArray(s.scenarios) || !s.scenarios.length) return null;
+    s.scenarios = s.scenarios.slice(0, MAX_SCENARIOS).map(x => ({ ...x, _id: nid('s') })); s.shared = s.shared || {}; s.adv = !!s.adv; return s;
+  }
   function load() {
-    const fromUrl = safe(() => { const v = new URLSearchParams(location.search).get(def.id); return v ? JSON.parse(decodeURIComponent(escape(atob(v.replace(/-/g, '+').replace(/_/g, '/'))))) : null; });
-    if (fromUrl && Array.isArray(fromUrl.scenarios)) return normalize(fromUrl);
-    if (storeOn()) { const s = safe(() => JSON.parse(localStorage.getItem('gwj-calc-' + def.id))); if (s && Array.isArray(s.scenarios)) return normalize(s); }
+    const fromUrl = safe(() => { const v = new URLSearchParams(location.search).get('s'); return v ? JSON.parse(decodeURIComponent(escape(atob(v.replace(/-/g, '+').replace(/_/g, '/'))))) : null; });
+    if (fromUrl) { const n = normalize(fromUrl); if (n) return n; }
+    if (storeOn()) { const n = normalize(safe(() => JSON.parse(localStorage.getItem(SKEY)))); if (n) return n; }
     return null;
   }
-  function normalize(s) { s.scenarios = s.scenarios.slice(0, MAX_SCENARIOS).map(x => ({ ...x, _id: nid('s') })); if (!s.scenarios.length) return null; s.baseline = Math.min(s.baseline || 0, s.scenarios.length - 1); s.shared = s.shared || {}; return s; }
-  const save = () => { if (storeOn()) safe(() => localStorage.setItem('gwj-calc-' + def.id, JSON.stringify(state))); };
-  const results = () => state.scenarios.map(sc => def.compute(sc, state.shared));
+  const save = () => { if (storeOn()) safe(() => localStorage.setItem(SKEY, JSON.stringify(state))); };
+  const name = (i) => (i === 0 ? 'Current Setup' : 'Option ' + i);
+  const renumber = () => state.scenarios.forEach((s, i) => { s.name = name(i); });
+  const eff = (sc) => (def.effective ? def.effective(sc, state.shared) : sc);
+  const results = () => state.scenarios.map(sc => { try { return def.compute(eff(sc), state.shared, sc); } catch (e) { return { error: 'This combination could not be calculated. Check the inputs.' }; } });
+  const N = () => state.scenarios.length;
 
-  function cardHtml(sc, i) {
-    const p = `${def.id}-${sc._id}`;
-    return `<fieldset class="sc" data-i="${i}"><legend><span class="sn">${esc(sc.name || 'Scenario ' + (i + 1))}</span></legend>
-      <div class="cf"><label for="${p}-name">Scenario name</label><input id="${p}-name" data-f="name" type="text" value="${esc(sc.name)}"></div>
-      ${def.card(sc, p, state.shared)}
-      <div class="sc-act"><label class="bl"><input type="radio" name="${def.id}-bl" data-act="baseline"${state.baseline === i ? ' checked' : ''}> Baseline</label>
-        <button type="button" class="b2" data-act="dup"${state.scenarios.length >= MAX_SCENARIOS ? ' disabled' : ''}>Duplicate</button>
-        <button type="button" class="b2" data-act="del"${state.scenarios.length <= 1 ? ' disabled' : ''} aria-label="Remove scenario ${esc(sc.name)}">Remove</button></div>
-      <div class="res" data-res aria-live="polite"></div></fieldset>`;
+  function inputTable() {
+    const p = (sc) => `${def.id}-${sc._id}`;
+    const rowsBy = state.scenarios.map((sc, i) => def.inputRows(sc, p(sc), state.shared, i, state));
+    return rowsBy[0].map((r, k) => `<tr class="cx-in${r.adv ? ' adv' : ''}"><th scope="row">${r.label}${r.hint ? `<small>${r.hint}</small>` : ''}</th>${state.scenarios.map((sc, i) => `<td data-i="${i}"${i === 0 ? ' class="base"' : ''}>${rowsBy[i][k].html}</td>`).join('')}</tr>`).join('');
   }
-  function sharedHtml() { return def.sharedFields ? `<fieldset class="shared"><legend>${esc(def.sharedTitle || 'Shared inputs')}</legend>${def.sharedFields(state.shared, def.id)}</fieldset>` : ''; }
+  const hasAdv = () => state.scenarios.length && def.inputRows(state.scenarios[0], 'x', state.shared, 0, state).some(r => r.adv);
   function render() {
-    const active = document.activeElement; const key = active && active.id;
-    mount.innerHTML = `<div class="cbar"><button type="button" class="b2" data-top="add"${state.scenarios.length >= MAX_SCENARIOS ? ' disabled' : ''}>Add scenario</button><button type="button" class="b2" data-top="share">Copy share link</button><button type="button" class="b2" data-top="reset">Reset to defaults</button>${def.examples ? `<label class="ex">Examples <select data-top="example"><option value="">Load an example…</option>${def.examples.map((e, i) => `<option value="${i}">${esc(e.name)}</option>`).join('')}</select></label>` : ''}<span class="msg" role="status" data-msg></span></div>
-      ${sharedHtml()}<div class="scs">${state.scenarios.map(cardHtml).join('')}</div><div class="cmp" data-cmp></div>${def.after ? '<div data-after></div>' : ''}`;
-    update();
-    if (key) { const el = document.getElementById(key); if (el) { el.focus(); if (el.setSelectionRange && el.type === 'text') { try { el.setSelectionRange(el.value.length, el.value.length); } catch {} } } }
+    renumber();
+    const active = document.activeElement; const key = active && active.id && mount.contains(active) ? active.id : null;
+    const n = N(); const full = n >= MAX_SCENARIOS;
+    const head = state.scenarios.map((s, i) => `<th scope="col" data-i="${i}"${i === 0 ? ' class="base"' : ''}><span class="cx-nm">${esc(s.name)}</span>${i > 0 ? `<button type="button" class="cx-x" data-act="del" aria-label="Remove ${esc(s.name)}" title="Remove ${esc(s.name)}">&times;</button>` : ''}</th>`).join('');
+    const adv = hasAdv();
+    mount.innerHTML = `<div class="cx">
+      <div class="cx-bar"><div class="cx-l">${adv ? `<button type="button" class="cx-link" data-top="adv" aria-expanded="${state.adv}" aria-controls="${def.id}-tbl">${state.adv ? 'Hide' : 'Show'} advanced settings</button>` : ''}${def.examples ? `<label class="cx-ex"><span class="cx-sr">Examples</span><select data-top="example" aria-label="Load an example"><option value="">Load an example…</option>${def.examples.map((e, i) => `<option value="${i}">${esc(e.name)}</option>`).join('')}</select></label>` : ''}</div>
+        <div class="cx-r"><button type="button" class="cx-link" data-top="share">Copy link</button><button type="button" class="cx-link" data-top="reset">Reset</button><button type="button" class="cx-add" data-top="add"${full ? ' disabled title="Five scenarios is the maximum"' : ''}>+ Add option</button></div></div>
+      <p class="cx-msg" role="status" data-msg></p>
+      ${def.sharedHtml ? `<section class="cx-sh" aria-label="${esc(def.sharedTitle || 'Settings')}"><h2>${esc(def.sharedTitle || 'Settings')}</h2>${def.sharedHtml(state.shared, state)}</section>` : ''}
+      <div class="cx-tw" tabindex="0" role="region" aria-label="${esc(def.title)} comparison. Scrolls sideways on narrow screens."><table class="cx-t${state.adv ? ' adv-on' : ''}" id="${def.id}-tbl" style="--n:${n}">
+        <thead><tr><th scope="col" class="cx-corner"><span class="cx-sr">Setting</span></th>${head}</tr></thead>
+        <tbody>${inputTable()}</tbody>
+        <tbody data-res></tbody></table></div>
+      <div data-det></div>
+      <details class="cx-m"><summary>Calculation methodology and notes</summary><div data-meth></div></details>
+      <label class="cx-rem"><input type="checkbox" data-top="remember"${storeOn() ? ' checked' : ''}> <span>Remember my inputs on this device</span></label>
+    </div>`;
+    labelize(); update();
+    if (key) { const el = document.getElementById(key); if (el) { el.focus({ preventScroll: true }); if (el.setSelectionRange && el.type === 'text') { try { el.setSelectionRange(el.value.length, el.value.length); } catch (_) {} } } }
+  }
+  function labelize() {
+    mount.querySelectorAll('tr.cx-in').forEach(tr => {
+      const rl = tr.querySelector('th').firstChild.textContent.trim();
+      tr.querySelectorAll('td').forEach(td => td.querySelectorAll('input,select').forEach(el => {
+        if (el.getAttribute('aria-label') || (el.id && td.querySelector(`label[for="${el.id}"]`)) || el.closest('label')) return;
+        el.setAttribute('aria-label', `${rl}, ${state.scenarios[+td.dataset.i].name}`);
+      }));
+    });
+  }
+  function resultRows(rs) {
+    const list = []; rs.forEach(r => (r.rows || []).forEach(x => { if (!x.table && !list.find(l => l.key === x.key)) list.push(x); }));
+    const errAt = rs.findIndex(r => r.error);
+    const out = list.map((l, ri) => {
+      const cells = rs.map((r, i) => {
+        if (r.error) return `<td data-i="${i}" class="${i === 0 ? 'base ' : ''}err">${ri === 0 ? esc(r.error) : '—'}</td>`;
+        const x = (r.rows || []).find(y => y.key === l.key); if (!x) return `<td data-i="${i}">—</td>`;
+        const b = rs[0].error ? null : (rs[0].rows || []).find(y => y.key === l.key);
+        const d = x.digits ?? 2;
+        let body = x.text != null ? `<span class="v t">${x.text}</span>` : `<span class="v">${fixed(x.value, d)}</span>${x.unit ? `<span class="u">${esc(x.unit)}</span>` : ''}`;
+        if (i > 0 && b && x.cmp !== false && x.diff !== false && x.text == null && Number.isFinite(x.value) && Number.isFinite(b.value)) {
+          const abs = x.value - b.value;
+          body += abs === 0 ? '<span class="d">Same as Current Setup</span>' : `<span class="d"><span class="cx-sr">Change from Current Setup: </span>${(abs > 0 ? '+' : abs < 0 ? '−' : '') + fixed(Math.abs(abs), d)}${b.value !== 0 ? ` (${(abs > 0 ? '+' : abs < 0 ? '−' : '') + fixed(Math.abs((x.value / b.value - 1) * 100), 1)}%)` : ''}</span>`;
+        }
+        return `<td data-i="${i}"${i === 0 ? ' class="base"' : ''}>${body}</td>`;
+      }).join('');
+      return `<tr class="cx-res${l.big ? ' big' : ''}"><th scope="row">${esc(l.label)}</th>${cells}</tr>`;
+    }).join('');
+    const none = !list.length && errAt >= 0 ? `<tr class="cx-res"><th scope="row">Result</th>${rs.map((r, i) => `<td data-i="${i}" class="err">${esc(r.error || '')}</td>`).join('')}</tr>` : '';
+    return `<tr class="cx-sec"><th colspan="${rs.length + 1}" scope="colgroup">Results</th></tr>${out}${none}`;
+  }
+  function detailsHtml(rs) {
+    let h = ''; const keys = [];
+    rs.forEach(r => (r.rows || []).forEach(x => { if (x.table && !keys.find(k => k.key === x.key)) keys.push(x); }));
+    for (const k of keys) {
+      h += `<details class="cx-det"${k.open ? ' open' : ''}><summary>${esc(k.label)}</summary>${rs.map((r, i) => { const x = (r.rows || []).find(y => y.key === k.key); return x ? `<h3>${esc(state.scenarios[i].name)}</h3>${x.table}` : ''; }).join('')}</details>`;
+    }
+    if (def.details) h += def.details(state, rs, eff);
+    return h;
   }
   function update() {
     const rs = results();
-    mount.querySelectorAll('.sc').forEach((card, i) => { const r = rs[i]; card.querySelector('[data-res]').innerHTML = r.error ? `<p class="err">${esc(r.error)}</p>` : resultHtml(r); card.querySelector('.sn').textContent = state.scenarios[i].name || 'Scenario ' + (i + 1); });
-    mount.querySelector('[data-cmp]').innerHTML = compareHtml(rs);
-    const af = mount.querySelector('[data-after]'); if (af) af.innerHTML = def.after(state, rs);
+    mount.querySelector('[data-res]').innerHTML = resultRows(rs);
+    mount.querySelector('[data-det]').innerHTML = detailsHtml(rs);
+    const notes = []; rs.forEach(r => (r.notes || []).forEach(t => { if (!notes.includes(t)) notes.push(t); }));
+    mount.querySelector('[data-meth]').innerHTML = (def.method || '') + (notes.length ? `<ul>${notes.map(t => `<li>${t}</li>`).join('')}</ul>` : '');
     save();
-  }
-  function resultHtml(r) {
-    const main = r.rows.filter(x => !x.table).map(x => `<div class="rw"><span>${esc(x.label)}</span><b>${x.text ?? `${fmt(x.value, x.digits)}${x.unit ? ' ' + x.unit : ''}`}</b></div>`).join('');
-    const tables = r.rows.filter(x => x.table).map(x => x.table).join('');
-    return `<div class="rows">${main}</div>${tables}${(r.notes || []).map(n => `<p class="note">${n}</p>`).join('')}`;
-  }
-  function compareHtml(rs) {
-    const ok = rs.filter(r => !r.error); if (!ok.length) return '';
-    const base = rs[state.baseline]; const labels = []; rs.forEach(r => (r.rows || []).forEach(x => { if (x.cmp && !labels.find(l => l.key === x.key)) labels.push(x); }));
-    if (!labels.length) return '';
-    const head = `<tr><th scope="col">Compare</th>${state.scenarios.map((s, i) => `<th scope="col"${i === state.baseline ? ' class="base"' : ''}>${esc(s.name)}${i === state.baseline ? ' <em>(baseline)</em>' : ''}</th>`).join('')}</tr>`;
-    const body = labels.map(l => `<tr><th scope="row">${esc(l.label)}${l.unit ? ` <small>(${esc(l.unit)})</small>` : ''}</th>${rs.map((r, i) => {
-      const x = (r.rows || []).find(y => y.key === l.key); if (!x) return '<td>—</td>';
-      const b = (base.rows || []).find(y => y.key === l.key);
-      let d = ''; if (i !== state.baseline && b && Number.isFinite(x.value) && Number.isFinite(b.value) && x.diff !== false) { const abs = x.value - b.value; d = `<span class="df">${sign(abs, x.digits ?? 2)}${b.value !== 0 ? ` (${sign((x.value / b.value - 1) * 100, 1)}%)` : ''}</span>`; }
-      return `<td${i === state.baseline ? ' class="base"' : ''}>${x.text ?? fmt(x.value, x.digits)}${d}</td>`;
-    }).join('')}</tr>`).join('');
-    return `<h4 class="cmp-h">Side-by-side comparison</h4><p class="meta">Differences are shown against the baseline scenario: absolute change, then percent change. Values are calculated from unrounded numbers and rounded only for display.</p><div class="tw" tabindex="0" role="region" aria-label="Scenario comparison table, scrolls sideways on small screens"><table class="ct"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
   }
   function flash(t) { const m = mount.querySelector('[data-msg]'); if (m) { m.textContent = t; setTimeout(() => { if (m.textContent === t) m.textContent = ''; }, 4000); } }
 
+  let pend = 0;
+  const targetOf = (t) => { const c = t.closest('td[data-i]'); return c ? state.scenarios[+c.dataset.i] : state.shared; };
   const setFrom = (t) => {
-    const card = t.closest('.sc'); const v = t.type === 'checkbox' ? t.checked : t.value; const f = t.dataset.f;
-    const target = card ? state.scenarios[+card.dataset.i] : state.shared;
+    const v = t.type === 'checkbox' ? t.checked : t.value; const f = t.dataset.f; const target = targetOf(t);
     setPath(target, f, v);
-    // picking a different transmission goes back to that scenario's default gear (top or first)
-    if (card && ['dt.txId', 'dt.mode', 'dt.model', 'dt.make', 'dt.year', 'dt.custom'].includes(f) && target.dt) target.dt.gear = target.dt.defGear || 'first';
-    // a capacity preset fills the capacity box
-    const m = f.match(/^stations\.(\d+)\.preset$/); if (card && m && v !== 'custom') { target.stations[+m[1]].cap = v; if (/ Wh station$/.test(target.stations[+m[1]].name)) target.stations[+m[1]].name = v + ' Wh station'; }
+    if (['dt.txId', 'dt.mode', 'dt.model', 'dt.make', 'dt.year', 'dt.custom'].includes(f) && target.dt) target.dt.gear = target.dt.defGear || 'first';
+    if (f === 'dtOv' && v === '1' && !target.dt) target.dt = clone(state.shared.dt);
+    if (f === 'tcOv' && v === '1' && !target.tc) target.tc = clone(state.shared.tc);
+    if (def.afterSet) def.afterSet(target, f, v, state);
   };
   function tpChange(t) {
-    const box = t.closest('[data-tp]'); const card = t.closest('.sc'); const target = card ? state.scenarios[+card.dataset.i] : state.shared; const f = box.dataset.tp;
+    const box = t.closest('[data-tp]'); const target = targetOf(t); const f = box.dataset.tp;
     const q = (k) => box.querySelector(`[data-tp-part="${k}"]`); const kind = q('kind').value; let txt;
     if (t.dataset.tpPart === 'kind') { setPath(target, f, { metric: '285/70R17', flot: '35x12.5R17', dia: '33' }[kind]); render(); return; }
     if (kind === 'metric') txt = `${q('w').value}/${q('a').value}R${q('r').value}`; else if (kind === 'flot') txt = `${q('d').value}x${q('fw').value}R${q('fr').value}`; else txt = q('dia').value;
@@ -231,39 +292,38 @@ export function createCalculator(def, mount) {
     if (t.matches('[data-tp-part]')) { if (t.tagName !== 'SELECT') tpChange(t); return; }
     if (!t.matches('[data-f]') || t.tagName === 'SELECT' || t.type === 'checkbox') return;
     setFrom(t);
-    if (t.dataset.f === 'dt.q') render(); else if (!t.dataset.struct) update();
+    if (t.dataset.f === 'dt.q') render();
+    else if (t.dataset.struct) { update(); clearTimeout(pend); pend = setTimeout(render, 450); } // rebuild the choices shortly after typing stops, not on blur (a blur-time rebuild swallows the next click)
+    else update();
   });
   mount.addEventListener('change', (e) => {
     const t = e.target;
     if (t.matches('[data-tp-part]')) { if (t.tagName === 'SELECT') tpChange(t); return; }
-    if (t.matches('[data-top="example"]')) { const ex = def.examples[+t.value]; if (ex) { state.scenarios = ex.scenarios().map(s => ({ ...s, _id: nid('s') })); state.baseline = 0; render(); flash('Example loaded. Edit anything.'); } return; }
-    if (t.matches('[data-f]')) { setFrom(t); if (t.dataset.struct) render(); else update(); return; }
-    if (t.matches('[data-act="baseline"]')) { state.baseline = +t.closest('.sc').dataset.i; update(); }
+    if (t.matches('[data-top="remember"]')) { setStoreOn(t.checked); if (t.checked) save(); else safe(() => localStorage.removeItem(SKEY)); flash(t.checked ? 'Saved on this device only.' : 'Cleared.'); return; }
+    if (t.matches('[data-top="example"]')) { const ex = def.examples[+t.value]; if (ex) { if (ex.shared) state.shared = ex.shared(); state.scenarios = ex.scenarios().slice(0, MAX_SCENARIOS).map(s => ({ ...s, _id: nid('s') })); render(); flash('Example loaded. Change anything.'); } return; }
+    if (t.matches('[data-f]')) { if (t.tagName === 'INPUT' && t.type !== 'checkbox') return; setFrom(t); if (t.dataset.struct) render(); else update(); }
   });
   function reveal(i, msg) {
     flash(msg);
-    const c = mount.querySelectorAll('.sc')[i]; if (!c) return;
-    c.classList.add('sc-new'); setTimeout(() => c.classList.remove('sc-new'), 1800);
-    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    try { c.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); } catch (_) { c.scrollIntoView(); }
-    const n = c.querySelector('[data-f="name"]'); if (n) n.focus({ preventScroll: true });
+    const th = mount.querySelector(`thead th[data-i="${i}"]`); const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (th) { th.classList.add('cx-new'); setTimeout(() => th.classList.remove('cx-new'), 1600); const tw = mount.querySelector('.cx-tw'); if (tw) { const lab = mount.querySelector('.cx-corner').offsetWidth; try { tw.scrollTo({ left: Math.max(0, th.offsetLeft - lab), behavior: reduce ? 'auto' : 'smooth' }); } catch (_) { tw.scrollLeft = Math.max(0, th.offsetLeft - lab); } } }
+    const c = mount.querySelector(`tr.cx-in:not(.adv) td[data-i="${i}"] select, tr.cx-in:not(.adv) td[data-i="${i}"] input`); if (c) c.focus({ preventScroll: true });
   }
   mount.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    const card = b.closest('.sc');
-    if (b.dataset.act === 'dup' && card) { const i = +card.dataset.i; const c = clone(state.scenarios[i]); c.name = (c.name || 'Scenario') + ' copy'; state.scenarios.splice(i + 1, 0, { ...c, _id: nid('s') }); render(); reveal(i + 1, 'Duplicated. Scenario ' + (i + 2) + ' added.'); }
-    else if (b.dataset.act === 'del' && card && state.scenarios.length > 1) { const i = +card.dataset.i; state.scenarios.splice(i, 1); state.baseline = Math.min(state.baseline > i ? state.baseline - 1 : state.baseline, state.scenarios.length - 1); render(); }
-    else if (b.dataset.top === 'add' && state.scenarios.length < MAX_SCENARIOS) { const c = clone(state.scenarios[state.scenarios.length - 1]); c.name = `Scenario ${state.scenarios.length + 1}`; state.scenarios.push({ ...c, _id: nid('s') }); render(); reveal(state.scenarios.length - 1, 'Added scenario ' + state.scenarios.length + ' (a copy of the last one) at the end.'); }
-    else if (b.dataset.top === 'reset') { const f = fresh(); state.shared = f.shared; state.scenarios = f.scenarios; state.baseline = 0; safe(() => localStorage.removeItem('gwj-calc-' + def.id)); render(); flash('Reset to the defaults.'); }
+    if (b.dataset.act === 'del') { const i = +b.closest('th').dataset.i; if (i > 0) { const nm = state.scenarios[i].name; state.scenarios.splice(i, 1); render(); flash(nm + ' removed.'); const a = mount.querySelector('[data-top="add"]'); if (a && !a.disabled) a.focus({ preventScroll: true }); } }
+    else if (b.dataset.top === 'add' && N() < MAX_SCENARIOS) { const c = clone(state.scenarios[N() - 1]); state.scenarios.push({ ...c, _id: nid('s') }); render(); reveal(N() - 1, `Option ${N() - 1} added (a copy of the one before it). Change what differs.`); }
+    else if (b.dataset.top === 'adv') { state.adv = !state.adv; b.setAttribute('aria-expanded', state.adv); b.textContent = (state.adv ? 'Hide' : 'Show') + ' advanced settings'; mount.querySelector('.cx-t').classList.toggle('adv-on', state.adv); save(); }
+    else if (b.dataset.top === 'reset') { const f = fresh(); state.shared = f.shared; state.scenarios = f.scenarios; state.adv = false; safe(() => localStorage.removeItem(SKEY)); render(); flash('Reset to the defaults.'); }
     else if (b.dataset.top === 'share') {
-      const data = btoa(unescape(encodeURIComponent(JSON.stringify({ shared: state.shared, baseline: state.baseline, scenarios: state.scenarios.map(({ _id, ...r }) => r) })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const u = new URL(location.href); u.search = ''; u.hash = def.id; u.searchParams.set(def.id, data);
-      const link = u.toString();
+      const data = btoa(unescape(encodeURIComponent(JSON.stringify({ shared: state.shared, adv: state.adv, scenarios: state.scenarios.map(({ _id, ...r }) => r) })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const u = new URL(location.href); u.search = ''; u.hash = ''; u.searchParams.set('s', data); const link = u.toString();
       (navigator.clipboard ? navigator.clipboard.writeText(link).then(() => flash('Link copied.'), () => prompt('Copy this link', link)) : Promise.resolve(prompt('Copy this link', link)));
       safe(() => history.replaceState(null, '', link));
     }
-    else if (def.click) def.click(b, state, { render, update });
+    else if (def.click) def.click(b, state, { render, update, flash });
   });
-  render();
-  return { state, render, update, reset: () => { safe(() => localStorage.removeItem('gwj-calc-' + def.id)); } };
+  state = load() || fresh();
+  try { render(); } catch (err) { state = fresh(); render(); }
+  return { state, render, update, reset: () => safe(() => localStorage.removeItem(SKEY)) };
 }
