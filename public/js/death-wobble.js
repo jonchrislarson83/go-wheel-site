@@ -1,6 +1,6 @@
 /* Death wobble checklist: ticks are saved in this browser only (same storage key as before). */
 (function () {
-  var KEY = 'dwChecklist', st = {};
+  var KEY = 'dwChecklist2', st = {};
   try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
   var boxes = document.querySelectorAll('.dwlist input');
   var reset = document.getElementById('dwreset'), out = document.getElementById('dwcount');
