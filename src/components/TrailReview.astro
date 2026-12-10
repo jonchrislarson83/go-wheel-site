@@ -1,0 +1,48 @@
+---
+// Reusable trail review block: scope note, three compact columns (trail details, vehicle setup, amenities), then the short personal review.
+// Data lives in src/data/trails.ts (the optional `review` field). Used by src/pages/trails/[slug].astro.
+import type { TrailReview } from '../data/trails';
+export interface Props { review: TrailReview; }
+const { review } = Astro.props;
+const cols = [
+  { id: 'tr-details', title: 'Trail details', items: review.details },
+  { id: 'tr-setup', title: 'Vehicle setup', items: review.setup },
+  { id: 'tr-amen', title: 'Amenities', items: review.amenities },
+];
+---
+<p class="meta tr-loc">{review.location}</p>
+{review.scope && <p class="tr-scope">{review.scope}</p>}
+<div class="tr-cols">
+  {cols.map(c => <section class="tr-col" aria-labelledby={c.id}>
+    <h2 id={c.id}>{c.title}</h2>
+    <dl>{c.items.map(i => <div><dt>{i.label}</dt><dd>{i.value}{i.note && <span class="tr-note">{i.note}</span>}</dd></div>)}</dl>
+  </section>)}
+</div>
+<section class="tr-rev" aria-labelledby="tr-rev-h">
+  <h2 id="tr-rev-h">My trail review</h2>
+  {review.review.map(p => <p>{p}</p>)}
+  <p class="tr-map"><a href="/map">See this trail on the interactive trail map &rarr;</a></p>
+</section>
+<style>
+.tr-loc{margin:.2rem 0 .6rem}
+.tr-scope{margin:.2rem 0 1rem;padding:.55rem .85rem;border-left:3px solid var(--accent);background:var(--surface);border-radius:0 4px 4px 0;font-size:.95rem}
+.tr-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:1rem 0 1.4rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tr-col{padding:.8rem 1.1rem .9rem}
+.tr-col+.tr-col{border-left:1px solid var(--line)}
+.tr-col:first-child{padding-left:0}.tr-col:last-child{padding-right:0}
+.tr-col h2{margin:0 0 .45rem;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tr-col dl{margin:0}
+.tr-col dl>div{padding:.32rem 0;border-top:1px solid var(--line)}
+.tr-col dl>div:first-child{border-top:0;padding-top:0}
+.tr-col dt{font-size:.8rem;color:var(--muted);line-height:1.25}
+.tr-col dd{margin:.05rem 0 0;font-size:.95rem;line-height:1.35}
+.tr-note{display:block;font-size:.82rem;color:var(--accent)}
+.tr-rev h2{font-size:1.5rem;margin:0 0 .5rem}
+.tr-rev p{margin:.7rem 0}
+.tr-map{margin-top:1rem}
+@media(max-width:760px){
+  .tr-cols{grid-template-columns:minmax(0,1fr)}
+  .tr-col,.tr-col:first-child,.tr-col:last-child{padding:.8rem 0}
+  .tr-col+.tr-col{border-left:0;border-top:1px solid var(--line)}
+}
+</style>

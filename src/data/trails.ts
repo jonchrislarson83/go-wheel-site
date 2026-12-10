@@ -1,5 +1,18 @@
 // One entry per trail. Fill in the "null" fields as you write each review.
 // difficulty: 'Easy' | 'Moderate' | 'Hard' | 'Extreme' (older 'Beginner' | 'Intermediate' | 'Advanced' still work)   status: 'Open' | 'Seasonal' | 'Check conditions'
+// Optional structured review. A trail with this field gets the compact three-column review layout
+// (src/components/TrailReview.astro): trail details, vehicle setup and amenities, then the short personal review.
+// Leave it out and the trail page keeps its original layout. To add a review, copy the rubicon-trail entry below.
+export type TrailFact = { label: string; value: string; note?: string };
+export type TrailReview = {
+  title?: string;        // page heading when it differs from the trail name (the name still drives URLs, lists and the map)
+  location: string;      // for example 'El Dorado County, California'
+  scope?: string;        // optional line that separates a section or loop from the whole trail
+  details: TrailFact[];  // column 1: Trail details
+  setup: TrailFact[];    // column 2: Vehicle setup
+  amenities: TrailFact[];// column 3: Amenities
+  review: string[];      // the short personal review, one string per paragraph
+};
 export type Trail = {
   slug: string; name: string; where: string;
   videos: { id: string; label: string }[];
@@ -10,6 +23,7 @@ export type Trail = {
   manager: { name: string; url: string } | null;   // land manager if you know it
   updated: string | null;                          // 'YYYY-MM-DD'
   note?: string;
+  review?: TrailReview;
   // Optional trail notes (fill in as you go)
   level?: number;        // 0 (easiest) to 10 (hardest)
   unlockXp?: number;
@@ -25,7 +39,41 @@ export const trails: Trail[] = [
   { slug: 'rubicon-trail', name: 'Rubicon Trail', where: 'Northern Sierra, California',
     videos: [v('VahF1XzFw2U','Rubicon video 1'),v('b2l9z8vO3EM','Rubicon video 2'),v('UdDMloxntTw','Rubicon video 3'),v('6JHMns5NJyo','Rubicon video 4'),v('nWjsIa5uKNM','Rubicon video 5'),v('ufnq6wh6VGA','Rubicon video 6')],
     difficulty: null, status: 'Check conditions', bestSeason: null, length: null, vehicleFit: null, obstacles: null, camping: null, manager: null, updated: null,
-    note: 'Trail conditions and closures: see the Rubicon Trail Foundation on the Resources page.' },
+    note: 'Trail conditions and closures: see the Rubicon Trail Foundation on the Resources page.',
+    review: {
+      title: 'Rubicon Trail \u2013 Wentworth Springs Loop',
+      location: 'El Dorado County, California',
+      scope: 'This review covers the Wentworth Springs Loop, which turns off at the Intertie, not the entire Rubicon Trail.',
+      details: [
+        { label: 'Difficulty', value: '6.5/10', note: 'Full Rubicon Trail: 9/10' },
+        { label: 'Distance', value: 'Approximately 6 miles' },
+        { label: 'Trip duration', value: 'Half-day to full day' },
+        { label: 'Trail type', value: 'Loop' },
+        { label: 'Terrain', value: 'Granite, rocks, boulders, forest' },
+        { label: 'Best season', value: 'June\u2013October' },
+      ],
+      setup: [
+        { label: 'Minimum tire size', value: '31"' },
+        { label: 'Recommended tire size', value: '33\u201335"' },
+        { label: 'Lockers', value: 'Recommended' },
+        { label: 'Rock sliders', value: 'Strongly recommended' },
+        { label: 'Skid plates', value: 'Strongly recommended' },
+        { label: 'Winch', value: 'Recommended' },
+      ],
+      amenities: [
+        { label: 'Camping', value: 'Airport Flat, Wentworth Springs and surrounding dispersed camping areas' },
+        { label: 'Restrooms', value: 'Yes, at designated locations' },
+        { label: 'Cell service', value: 'Limited to none \u2014 always bring communications equipment' },
+        { label: 'Trailer parking', value: 'Yes' },
+        { label: 'Bypasses', value: 'Limited' },
+      ],
+      review: [
+        'The Wentworth Springs Loop might be one of my favorite trails around. It\u2019s a relatively easy, relaxing day run with beautiful scenery, fun rock crawling and some great optional wheeling, like Lost Sluice. It\u2019s a much lower commitment than running the entire Rubicon Trail and makes for a great shakedown run.',
+        'I hadn\u2019t run Wentworth in over 10 years. After suffering a bad head injury and dealing with chronic post-concussion syndrome and 24-hour migraines, I wanted to get my feet wet again after taking some time away from wheeling. A couple of years ago, I decided to give Wentworth another shot, and I\u2019m glad I did.',
+        'I love camping at Airport Flat, running the loop during the day, getting back to camp that afternoon and maybe exploring some of the surrounding areas. Wentworth is chill, and I like chill.',
+        'A shout-out to the Mad Hatters 4x4 Club, who maintain the section from Wentworth Springs to the Intertie. They\u2019re a great club that helps take care of the trail.',
+      ],
+    } },
   { slug: 'slickrock-trail', name: 'Slickrock Trail', where: 'Starts at Lake Alpine off Highway 4 and runs to Utica, California',
     videos: [v('750QmmC_9lg','Slickrock video 1'),v('hhvPZH02vlc','Slickrock video 2')],
     difficulty: null, status: 'Check conditions', bestSeason: null, length: null, vehicleFit: null, obstacles: null, camping: null, manager: null, updated: null },
