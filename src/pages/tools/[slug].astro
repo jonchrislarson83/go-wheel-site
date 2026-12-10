@@ -4,6 +4,7 @@ import Disclaimer from '../../components/Disclaimer.astro';
 import { calculators } from '../../data/calculators';
 import { seoOverrides } from '../../data/seo-overrides';
 import '../../styles/calc.css';
+import '../../styles/calc2.css';
 export function getStaticPaths() {
   return calculators.filter(c => c.slug).map(c => ({ params: { slug: c.slug }, props: { calc: c } }));
 }

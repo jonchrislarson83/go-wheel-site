@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>harness</title>
-<link rel="stylesheet" href="/src/styles/calc.css">
+<link rel="stylesheet" href="/src/styles/calc.css"><link rel="stylesheet" href="/src/styles/calc2.css">
 <style>
 /* The site's own global rules that the calculators have to coexist with (copied from Base.astro) */
 :root{--bg:#181c1b;--surface:#222826;--line:#36403d;--text:#e9e3d3;--muted:#b6bbaf;--accent:#e3b505}
@@ -15,5 +15,5 @@ h2,h1.pt{font-size:2.2rem;margin:3rem 0 1rem}
 input,textarea,select{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:.7rem;font:inherit}
 label{display:block;margin:1rem 0 .3rem;font-weight:500}
 </style></head><body><main><h1 class="pt">Harness</h1><div id="m" data-calc="rpm"></div></main>
-<script>const c=new URLSearchParams(location.search).get('c')||'rpm';document.getElementById('m').dataset.calc=c;</script>
+<script>const c=new URLSearchParams(location.search).get('calc')||'rpm';document.getElementById('m').dataset.calc=c;</script>
 <script type="module" src="/src/scripts/calc-page.js"></script></body></html>

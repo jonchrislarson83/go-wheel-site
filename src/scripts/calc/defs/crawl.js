@@ -1,48 +1,77 @@
-// Crawl ratio, Atlas and compound doublers.
+// Crawl ratio and doublers (v62).
 import * as M from '../../../lib/calc/math.js';
 import * as D from '../../../lib/calc/drivetrain.js';
-import { esc, fmt, toNum, field, inp, sel, tirePick, defaultDt, resolveDt, defaultTc, resolveTc, pickRange, effDt, dtCell, gearCell, tcFields, ovSelect } from '../core.js';
-import { BAD, dia, row, R, num, tire, vehiclePanel } from './common.js';
+import { esc, toNum, defaultDt, resolveDt, defaultTc, resolveTc, pickRange } from '../core.js';
+import { fixed, signed, numIn, selIn, fld, tireCell, dtTop, dtAdv, effDt, R, row, BAD } from '../frame.js';
 
-const mk = (tcId, o = {}) => ({ tc: { ...defaultTc(tcId), range: 'deepest' }, box: '1', axle: '', tireOv: '', tire: '', measured: '', gear: '', dtOv: '', ...o });
-const base = (txId = '850re', axle = '4.10', tire_ = '35x12.5R17') => () => ({ dt: defaultDt(txId, 'first'), tire: tire_, measured: '', axle, rpm: '1000' });
-const rangeCell = (sc, p) => { const res = resolveTc(sc.tc); if (!res.ranges) return ''; return sel(`${p}-rng`, 'tc.range', sc.tc.range, [['deepest', 'Deepest (lowest)'], ['high', 'High range'], ...res.ranges.map(r => [r.id, `${r.label}: ${fmt(r.ratio, 4)}`])]); };
+const NAMES = ['Stock Setup', 'Current Setup', 'Future Setup', 'Future Setup 2', 'Future Setup 3'];
+const mk = (tcId, axle, o = {}) => ({ txId: '', tc: { ...defaultTc(tcId), range: 'deepest' }, axle, box: '1', firstOv: '', lowOv: '', ...o });
+const base = (txId = '850re', tire = '35') => () => ({ dt: defaultDt(txId, 'first'), speedOn: false, tire, rpm: '1000' });
+const sdt = (sc, sh) => (sc.txId ? { ...sh.dt, mode: 'list', txId: sc.txId, gear: 'first' } : { ...sh.dt, gear: 'first' });
+/** one column's crawl numbers */
+function calc(sc, sh) {
+  const dr = resolveDt(sc.dt), tr = resolveTc(sc.tc), R_ = toNum(sc.axle), box = toNum(sc.box || 1);
+  if (dr.error) return { error: dr.error }; if (tr.error) return { error: tr.error };
+  if (![R_, box].every(M.pos)) return { error: BAD };
+  const first = M.pos(toNum(sc.firstOv)) ? toNum(sc.firstOv) : dr.opts[0].ratio;
+  const lowOv = toNum(sc.lowOv);
+  const per = tr.ranges.map(r => ({ ...r, tcRatio: r.ratio }));
+  const pick = pickRange(tr, sc.tc.range === 'high' ? 'high' : sc.tc.range || 'deepest');
+  const tcRatio = M.pos(lowOv) ? lowOv : pick.ratio;
+  const overall = M.overallRatio(first, tcRatio, R_, box);
+  return { dr, tr, R_, box, first, pick, tcRatio, overall, per, speedOn: sh.speedOn };
+}
 export const crawl = {
-  id: 'crawl', title: 'Crawl ratio and doublers', sharedTitle: 'Vehicle and drivetrain',
+  id: 'crawl', title: 'Crawl ratio and doublers', names: NAMES, addLabel: 'Add Future Setup',
   shared: base(),
-  sharedHtml: (s) => vehiclePanel('crawl-sh', s) + `<h3>Axle, tire and engine speed</h3><div class="cx-g">${field('Axle ratio', inp('crawl-a', 'axle', s.axle, { type: 'number' }), 'crawl-a')}<div class="cf tpf"><label for="crawl-t">Tire</label>${tirePick('crawl-t', 'tire', s.tire)}</div>${field('Measured diameter (in, optional)', inp('crawl-m', 'measured', s.measured, { type: 'number' }), 'crawl-m')}${field('Engine RPM for crawl speed', inp('crawl-r', 'rpm', s.rpm, { type: 'number' }), 'crawl-r')}</div>`,
-  scenarios: () => [mk('np231'), mk('atlas4-4_3')],
+  sharedHtml: (s) => `<div class="cy-g">${dtTop('crawl-sh', s.dt)}</div>`,
+  advancedHtml: (s) => `${dtAdv('crawl-sh', s.dt)}<div class="cy-g"><div class="cy-f cy-chk"><label><input type="checkbox" data-f="speedOn" data-struct="1"${s.speedOn ? ' checked' : ''}> Show theoretical crawl speed</label></div>${s.speedOn ? fld('Tire diameter', tireCell('crawl-st', 'tire', s.tire), 'crawl-st') + fld('Engine RPM', numIn('crawl-rp', 'rpm', s.rpm), 'crawl-rp') : ''}</div>`,
+  scenarios: () => [mk('np231', '3.55'), mk('np231', '4.88'), mk('atlas2-4_3', '4.88')],
   examples: [
-    { name: 'Factory 2.72 vs 4.0 vs Atlas', scenarios: () => [mk('np231'), mk('np241or'), mk('atlas2-3_8'), mk('atlas4-3_8')] },
-    { name: 'Atlas 2-speed vs 4-speed', scenarios: () => [mk('atlas2-3_8'), mk('atlas4-3_8'), mk('atlas2-4_3'), mk('atlas4-4_3')] },
-    { name: 'Two-case doublers', scenarios: () => [mk('np231'), mk('combo-np231-np231'), mk('combo-np231-dana300'), mk('combo-np231-np205'), mk('combo-np203-np205')] },
-    { name: 'Toyota single vs dual', shared: base('a340f', '4.88', '33x12.5R15'), scenarios: () => [mk('rf1a'), mk('combo-rf1a-rf1a'), mk('combo-rf1a-47')] },
+    { name: 'Factory 2.72 vs 4.0 vs Atlas', scenarios: () => [mk('np231', '4.10'), mk('np241or', '4.10'), mk('atlas2-3_8', '4.10'), mk('atlas4-3_8', '4.10')] },
+    { name: 'Atlas 2-speed vs 4-speed', scenarios: () => [mk('atlas2-3_8', '4.10'), mk('atlas4-3_8', '4.10'), mk('atlas2-4_3', '4.10'), mk('atlas4-4_3', '4.10')] },
+    { name: 'Two-case doublers', scenarios: () => [mk('np231', '4.10'), mk('combo-np231-np231', '4.10'), mk('combo-np231-dana300', '4.10'), mk('combo-np231-np205', '4.10'), mk('combo-np203-np205', '4.10')] },
+    { name: 'Toyota single vs dual', shared: base('a340f', '33'), scenarios: () => [mk('rf1a', '4.88'), mk('combo-rf1a-rf1a', '4.88'), mk('combo-rf1a-47', '4.88')] },
   ],
-  effective: (sc, sh) => ({ ...sc, dt: effDt(sc, sh), axle: sc.axle || sh.axle, tire: sc.tireOv === '1' && sc.tire ? sc.tire : sh.tire, measured: sc.tireOv === '1' ? sc.measured : sh.measured, rpm: sh.rpm }),
-  afterSet(t, f, v, st) { if (f === 'tireOv' && v === '1' && !t.tire) t.tire = st.shared.tire; },
+  effective: (sc, sh) => ({ ...sc, dt: sdt(sc, sh) }),
+  afterSet(t, f) { if (f === 'tc.id') t.tc.range = 'deepest'; },
   inputRows(sc, p, sh) {
-    const opt = []; for (const [k, label] of D.TC_GROUPS) for (const t of D.allTransferCases().filter(x => x.kind === k)) opt.push([t.id, t.name]); opt.push(['custom', 'Custom two-stage (A and B)']);
+    const dflt = resolveDt({ ...sh.dt, gear: 'first' }); const all = D.allTransmissions();
+    const tcOpt = []; for (const [k] of D.TC_GROUPS) for (const t of D.allTransferCases().filter(x => x.kind === k)) tcOpt.push([t.id, t.name]); tcOpt.push(['custom', 'Custom two-stage (A and B)']);
+    const e = { ...sc, dt: sdt(sc, sh) }, dr = resolveDt(e.dt), tr = resolveTc(sc.tc);
+    const first = M.pos(toNum(sc.firstOv)) ? toNum(sc.firstOv) : dr.opts ? dr.opts[0].ratio : NaN;
+    const lows = tr.ranges ? tr.ranges.slice(1) : [];
+    const lowCell = !tr.ranges ? '' : lows.length > 1
+      ? selIn(`${p}-rng`, 'tc.range', sc.tc.range, [['deepest', 'Deepest'], ...lows.map(r => [r.id, `${r.label}: ${fixed(r.ratio, 2)}`])])
+      : `<span class="cy-ro">${M.pos(toNum(sc.lowOv)) ? fixed(toNum(sc.lowOv), 2) : lows.length ? fixed(lows[0].ratio, 2) : '—'}</span>`;
     return [
-      R('Transfer case or doubler', sel(`${p}-tc`, 'tc.id', sc.tc.id, opt, { struct: true }) + (sc.tc.id === 'custom' ? `<div class="cf"><label for="${p}-ta">Stage A low ratio</label>${num(`${p}-ta`, 'tc.a', sc.tc.a, { struct: true })}</div><div class="cf"><label for="${p}-tb">Stage B low ratio</label>${num(`${p}-tb`, 'tc.b', sc.tc.b, { struct: true })}</div>` : '')),
-      R('Range', rangeCell(sc, p)),
-      R('Extra reduction box', num(`${p}-b`, 'box', sc.box), { adv: true, hint: '1 = none. Multiplies everything once; do not also pick a compound range for it.' }),
-      R('Axle ratio', num(`${p}-a`, 'axle', sc.axle, { placeholder: `same (${sh.axle})` }), { adv: true, hint: 'Leave blank to use the shared axle.' }),
-      R('Tire', ovSelect(`${p}-tov`, 'tireOv', sc.tireOv, 'Different tire…') + (sc.tireOv === '1' ? `<div class="cf">${tirePick(`${p}-tt`, 'tire', sc.tire)}</div><div class="cf"><label for="${p}-tm">Measured diameter (in, optional)</label>${num(`${p}-tm`, 'measured', sc.measured)}</div>` : ''), { adv: true }),
-      R('Transmission', dtCell(sc, p, sh), { adv: true }),
-      R('Gear', gearCell(sc, p, sh), { adv: true }),
+      R('Transmission', selIn(`${p}-tx`, 'txId', sc.txId, [['', `Default${dflt.tx ? ': ' + dflt.tx.name : ''}`], ...all.map(t => [t.id, t.name])])),
+      R('First gear ratio', `<span class="cy-ro">${Number.isFinite(first) ? fixed(first, 2) : '—'}</span>`),
+      R('Transfer case', selIn(`${p}-tc`, 'tc.id', sc.tc.id, tcOpt, { struct: true }) + (sc.tc.id === 'custom' ? `<div class="cy-g" style="grid-template-columns:1fr 1fr;margin-top:.3rem"><div class="cy-f"><label for="${p}-ta">Stage A low</label>${numIn(`${p}-ta`, 'tc.a', sc.tc.a, { struct: true })}</div><div class="cy-f"><label for="${p}-tb">Stage B low</label>${numIn(`${p}-tb`, 'tc.b', sc.tc.b, { struct: true })}</div></div>` : '')),
+      R('Low-range ratio', lowCell),
+      R('Axle ratio', numIn(`${p}-a`, 'axle', sc.axle)),
+      R('First gear ratio override', numIn(`${p}-fo`, 'firstOv', sc.firstOv, { placeholder: 'automatic' }), { adv: true }),
+      R('Low-range ratio override', numIn(`${p}-lo`, 'lowOv', sc.lowOv, { placeholder: 'automatic' }), { adv: true }),
+      R('Extra reduction box', numIn(`${p}-b`, 'box', sc.box), { adv: true, hint: '1 = none. Multiplies once.' }),
     ];
   },
-  compute(sc) {
-    const d = dia(sc.tire, sc.measured), Rr = toNum(sc.axle), box = toNum(sc.box || 1), er = toNum(sc.rpm), dr = resolveDt(sc.dt), tr = resolveTc(sc.tc);
-    if (![d, Rr, box].every(M.pos)) return { error: BAD }; if (dr.error) return { error: dr.error }; if (tr.error) return { error: tr.error };
-    const per = tr.ranges.map(r => { const o = M.overallRatio(dr.ratio, r.ratio, Rr, box); return { ...r, overall: o, mph: M.pos(er) ? M.mphAtRpm(er, o, d) : NaN }; });
-    const pick = pickRange(tr, sc.tc.range), sel_ = per.find(x => x.id === pick.id), hi = per[0];
-    const table = `<div class="cx-tw" tabindex="0" role="region" aria-label="All ranges"><table class="cx-st"><thead><tr><th scope="col">Range (shift state)</th><th scope="col">Transfer ratio</th><th scope="col">Overall ratio</th><th scope="col">mph at ${fmt(er, 0)} RPM</th></tr></thead><tbody>${per.map(x => `<tr${x.id === pick.id ? ' class="hl"' : ''}><th scope="row">${esc(x.label)}</th><td>${fmt(x.ratio, 4)}</td><td>${fmt(x.overall, 2)}:1</td><td>${fmt(x.mph, 2)}</td></tr>`).join('')}</tbody></table></div>`;
-    const rows = [row('sel', `Crawl ratio (${pick.label}, ${dr.gear.label.split(':')[0]} gear)`, sel_.overall, { unit: ': 1', big: true }), row('mph', `Speed at ${fmt(er, 0)} RPM`, sel_.mph, { unit: 'mph', big: true }), row('high', 'High range overall ratio', hi.overall, { unit: ': 1' }), { key: 'tbl', label: 'All ranges', table, value: NaN, open: true }];
-    const notes = ['Overall mechanical ratio = transmission gear × transfer range × axle ratio (× any extra box). A compound range is already the product of its two stages and is used once.', 'A torque converter multiplies torque by an amount that changes with speed, so it is not included. Numbers do not mean the parts fit together, will shift in that combination, will hold the torque, or work with the vehicle electronics.'];
-    if (tr.tc.kind === 'combo' || tr.tc.kind === 'doubler') notes.push('Intermediate ranges can have the same number but are different shift states, so each is listed.');
-    return { rows, notes };
+  compute(sc, sh, raw, { i, all }) {
+    const c = calc(sc, sh); if (c.error) return c;
+    const cs = [calc(all[0], sh), calc(all[1], sh)];
+    const chg = (j, key, label) => row(key, label, NaN, i === j ? { str: 'Baseline', muted: true } : cs[j].error ? { str: '—', muted: true } : { str: `${signed((c.overall / cs[j].overall - 1) * 100, 1)}%` });
+    const rows = [row('cr', 'Overall crawl ratio', NaN, { str: `${fixed(c.overall, 1)}:1`, big: true }), chg(0, 'vs', 'Change vs. stock'), chg(1, 'vc', 'Change vs. current')];
+    const d = M.tireDiameter(sh.tire, ''), er = toNum(sh.rpm);
+    if (sh.speedOn) rows.push(row('mph', `Crawl speed at ${fixed(er, 0)} RPM`, M.pos(d) && M.pos(er) ? M.mphAtRpm(er, c.overall, d) : NaN, { unit: 'mph', digits: 2 }));
+    return { rows, notes: ['Overall mechanical ratio = transmission first gear × transfer case reduction × axle ratio (× any extra box). A compound range is already the product of its stages and is used once.', 'A torque converter multiplies torque by an amount that changes with speed, so it is not counted in the crawl ratio. Numbers do not mean the parts fit together, will shift in that combination, or will hold the torque.'] };
   },
-  details: () => `<p class="cx-note">Jon's doubler videos: none are linked here yet. Send the video addresses and they can be added next to this calculator.</p>`,
-  method: '<p><b>Crawl ratio</b> = transmission gear × transfer case range × axle ratio (× extra reduction box). It equals the theoretical torque multiplication from engine to axle without the converter. <b>Speed</b> = RPM × π × tire diameter ÷ (1056 × overall ratio). Every range of the chosen transfer case or doubler is listed in the table below the results.</p>',
+  note: () => 'Crawl ratio = first gear × transfer case low range × axle ratio. Torque converter multiplication is not counted.',
+  details(state, rs, openAttr) {
+    const sh = state.shared, d = M.tireDiameter(sh.tire, ''), er = toNum(sh.rpm);
+    const tables = state.scenarios.map((sc, i) => {
+      const e = { ...sc, dt: sdt(sc, sh) }, c = calc(e, sh); if (c.error) return '';
+      return `<h3>${NAMES[i] || NAMES[4]}</h3><div class="cy-tw" tabindex="0" role="region" aria-label="All ranges, ${NAMES[i] || NAMES[4]}"><table class="cy-st"><thead><tr><th scope="col">Range (shift state)</th><th scope="col">Transfer ratio</th><th scope="col">Overall ratio</th>${sh.speedOn ? `<th scope="col">mph at ${fixed(er, 0)} RPM</th>` : ''}</tr></thead><tbody>${c.per.map(x => { const o = M.overallRatio(c.first, x.ratio, c.R_, c.box); return `<tr${x.id === c.pick.id ? ' class="hl"' : ''}><th scope="row">${esc(x.label)}</th><td>${fixed(x.ratio, 4)}</td><td>${fixed(o, 2)}:1</td>${sh.speedOn ? `<td>${M.pos(d) && M.pos(er) ? fixed(M.mphAtRpm(er, o, d), 2) : '—'}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>`;
+    }).join('');
+    return `<details class="cy-det" data-k="ranges"${openAttr('ranges')}><summary>All ranges for each transfer case or doubler</summary>${tables}<p class="cy-note">Intermediate ranges can have the same number but are different shift states, so each is listed. Transfer case sources: see the database notes in the project data.</p></details>`;
+  },
+  method: '<p><b>Crawl ratio</b> = transmission first-gear ratio × combined transfer case reduction × axle ratio (× extra reduction box). For two-stage cases and doublers the compound range is the product of both stages and is used once. Pick a different low range from the Low-range ratio row when a case offers several. First gear and low-range ratios fill in automatically; overrides are under Per-column settings. Theoretical crawl speed = RPM × π × tire diameter ÷ (1056 × overall ratio).</p>',
 };

@@ -1,50 +1,54 @@
-// Speedometer correction.
+// Speedometer correction (v62). Column 1 is the calibrated setup the speedometer was last set for.
 import * as M from '../../../lib/calc/math.js';
-import { esc, fmt, toNum, field, inp, sel, tirePick } from '../core.js';
-import { BAD, dia, row, R, num, tire } from './common.js';
+import { esc, toNum } from '../core.js';
+import { fixed, signed, numIn, selIn, fld, tireCell, R, row, BAD } from '../frame.js';
 
-const SENSORS = [['wheel', 'Wheel speed sensor (ABS or hub)'], ['shaft', 'Output shaft, high range'], ['shaftTc', 'Output shaft ahead of a range change'], ['unknown', 'I do not know (show both)']];
-function factors(sc, sh) {
-  const Do = dia(sh.origTire, sh.origMeasured), Dn = dia(sc.tire, sc.measured), Ro = toNum(sh.origAxle), Rn = toNum(sc.axle);
-  if (![Do, Dn, Ro, Rn].every(M.pos)) return null;
-  const up = sc.sensor === 'shaftTc' ? [toNum(sc.upO), toNum(sc.upN)] : [1, 1];
-  if (!up.every(M.pos)) return null;
-  const wheel = M.speedoWheelFactor(Do, Dn), shaft = M.speedoShaftFactor(Do, Dn, Ro, Rn, up[0], up[1]);
-  return { list: sc.sensor === 'wheel' ? [['wheel', '', wheel]] : sc.sensor === 'unknown' ? [['wheel', 'wheel sensor', wheel], ['shaft', 'shaft sensor', shaft]] : [['shaft', '', shaft]] };
+const NAMES = ['Stock / Calibrated', 'Current Setup', 'Future Setup', 'Future Setup 2', 'Future Setup 3'];
+const SENSORS = [['wheel', 'Wheel speed (ABS or hub sensor)'], ['shaft', 'Transmission or transfer case output shaft'], ['shaftTc', 'Output shaft ahead of a transfer case range change']];
+const mk = (d, a) => ({ tire: d, axle: a, measured: '', up: '1' });
+const dOf = (sc) => M.tireDiameter(sc.tire, sc.measured);
+/** speed factor = actual / indicated, relative to the calibrated column 0 */
+export function factor(sc, sh, cal) {
+  const d = dOf(sc), dc = dOf(cal);
+  if (!M.pos(d) || !M.pos(dc)) return NaN;
+  if (sh.sensor === 'wheel') return M.speedoWheelFactor(dc, d);
+  const R = toNum(sc.axle), Rc = toNum(cal.axle), up = sh.sensor === 'shaftTc' ? toNum(sc.up) : 1, upc = sh.sensor === 'shaftTc' ? toNum(cal.up) : 1;
+  if (![R, Rc, up, upc].every(M.pos)) return NaN;
+  return M.speedoShaftFactor(dc, d, Rc, R, upc, up);
 }
-const mk = (t, a) => ({ tire: t, measured: '', axle: a, sensor: 'unknown', upO: '1', upN: '1', indicated: '60' });
+const plain = (pct) => (Math.abs(pct) < 0.05 ? 'Speedometer reads correctly.' : `Speedometer reads ${fixed(Math.abs(pct), 1)}% ${pct < 0 ? 'low' : 'high'}.`);
 export const speedo = {
-  id: 'speedo', title: 'Speedometer correction', sharedTitle: 'Original (calibrated) setup',
-  shared: () => ({ origTire: '31x10.5R15', origMeasured: '', origAxle: '3.73' }),
-  sharedHtml: (s) => `<div class="cx-g"><div class="cf tpf"><label for="speedo-ot">Tire the speedometer was set up for</label>${tirePick('speedo-ot', 'origTire', s.origTire)}</div>${field('Original axle ratio', inp('speedo-oa', 'origAxle', s.origAxle, { type: 'number' }), 'speedo-oa')}${field('Measured original diameter (in, optional)', inp('speedo-om', 'origMeasured', s.origMeasured, { type: 'number' }), 'speedo-om')}</div>`,
-  scenarios: () => [mk('35x12.5R17', '3.73'), mk('35x12.5R17', '4.56')],
-  inputRows: (sc, p) => [
-    R('New tire size', tire(`${p}-t`, 'tire', sc.tire)),
-    R('New axle ratio', num(`${p}-a`, 'axle', sc.axle)),
-    R('Speedometer reads (mph)', num(`${p}-i`, 'indicated', sc.indicated)),
-    R('Measured tire diameter', num(`${p}-m`, 'measured', sc.measured, { placeholder: 'inches, optional' }), { adv: true }),
-    R('Speed signal comes from', sel(`${p}-s`, 'sensor', sc.sensor, SENSORS, { struct: true }) + (sc.sensor === 'shaftTc' ? `<div class="cf"><label for="${p}-uo">Gearing from sensor to axle, original</label>${num(`${p}-uo`, 'upO', sc.upO)}</div><div class="cf"><label for="${p}-un">Gearing from sensor to axle, new</label>${num(`${p}-un`, 'upN', sc.upN)}</div>` : ''), { adv: true, hint: 'Both are shown until you choose.' }),
+  id: 'speedo', title: 'Speedometer correction', names: NAMES, addLabel: 'Add Future Setup',
+  shared: () => ({ sensor: 'wheel', indicated: '60' }),
+  sharedHtml: (s) => `<div class="cy-g"><div class="cy-f cy-wide"><label for="speedo-sn">Where the speed signal comes from</label>${selIn('speedo-sn', 'sensor', s.sensor, SENSORS, { struct: true })}</div>${fld('Speedometer reads (mph)', numIn('speedo-in', 'indicated', s.indicated), 'speedo-in')}</div>`,
+  scenarios: () => [mk('31', '3.73'), mk('35', '4.56'), mk('37', '4.88')],
+  inputRows: (sc, p, sh) => [
+    R('Tire diameter', tireCell(`${p}-t`, 'tire', sc.tire), { hint: 'First column = what the speedometer was set up for' }),
+    ...(sh.sensor === 'wheel' ? [] : [R('Axle ratio', numIn(`${p}-a`, 'axle', sc.axle))]),
+    R('Measured tire diameter (in)', numIn(`${p}-m`, 'measured', sc.measured, { placeholder: 'optional' }), { adv: true }),
+    ...(sh.sensor === 'shaftTc' ? [R('Gearing from sensor to axle', numIn(`${p}-u`, 'up', sc.up), { adv: true, hint: '1 in high range' })] : []),
   ],
-  compute(sc, sh) {
-    const f = factors(sc, sh), v = toNum(sc.indicated); if (!f || !M.pos(v)) return { error: BAD };
-    const rows = [];
-    for (const [k, lab, fac] of f.list) {
-      const e = M.speedoErrors(fac), s = lab ? ` (${lab})` : '';
-      rows.push(row('act' + k, `Actual speed at ${fmt(v, 1)} mph shown${s}`, v * fac, { unit: 'mph', digits: 1, big: true }), row('e1' + k, `Speedometer error${s}`, e.indicatedOverActualPct, { unit: '%', digits: 1, diff: false, big: true }),
-        row('f' + k, `Correction factor${s}`, fac, { digits: 4 }), row('kmh' + k, `Actual speed${s}`, v * fac * 1.609344, { unit: 'km/h', digits: 1 }),
-        row('e2' + k, `Error, relative to indicated${s}`, e.actualOverIndicatedPct, { unit: '%', digits: 1, diff: false }), row('odo' + k, `Odometer after 100 real miles${s}`, e.odometerPer100ActualMiles, { unit: 'mi', digits: 1 }));
-    }
-    const notes = ['A negative error means the speedometer reads low, so you are going faster than it shows. Two error figures are given because they use different denominators: (indicated − actual) ÷ actual and (actual − indicated) ÷ indicated.'];
-    if (sc.sensor === 'unknown') notes.push('Sensor location unknown, so both cases are shown. A wheel-speed sensor only cares about tire size; a shaft sensor also changes with axle ratio. Transmission gear does not matter for either.');
-    if (sc.sensor === 'shaft' || sc.sensor === 'unknown') notes.push('Shaft case assumes unchanged sensor gearing and high range (no transfer case reduction between the sensor and the axle).');
-    notes.push('Reprogramming and calibration procedures vary by vehicle. This tool shows the math, not how to recalibrate.');
-    return { rows, notes };
+  compute(sc, sh, raw, { i, all }) {
+    const v = toNum(sh.indicated); if (!M.pos(v)) return { error: BAD };
+    const f = factor(sc, sh, all[0]); if (!Number.isFinite(f) || f <= 0) return { error: BAD };
+    const actual = v * f, err = (v / actual - 1) * 100;
+    return { rows: [
+      row('act', 'Actual road speed', actual, { unit: 'mph', digits: 1, big: true }),
+      row('diff', 'Speed difference', NaN, { str: signed(actual - v, 1), unit: 'mph', sub: i === 0 ? 'vs. indicated' : '' }),
+      row('err', 'Speedometer error', NaN, { str: plain(err), small: true }),
+    ], notes: [] };
   },
-  details(state) {
-    const spd = [30, 40, 50, 55, 60, 65, 70, 75, 80], cols = [];
-    state.scenarios.forEach(sc => { const f = factors(sc, state.shared); if (f) f.list.forEach(([k, lab, fac]) => cols.push({ name: sc.name + (lab ? ` (${lab})` : ''), fac })); });
-    if (!cols.length) return '';
-    return `<details class="cx-det" open><summary>Speedometer reading to actual speed</summary><div class="cx-tw" tabindex="0" role="region" aria-label="Indicated to actual speed"><table class="cx-st"><thead><tr><th scope="col">Reads (mph)</th>${cols.map(c => `<th scope="col">${esc(c.name)}</th>`).join('')}</tr></thead><tbody>${spd.map(s => `<tr><th scope="row">${s}</th>${cols.map(c => `<td>${fmt(s * c.fac, 1)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="cx-note">Actual mph for each speedometer mph.</p></details>`;
+  note: () => 'The first column is the tire and gearing the speedometer was last calibrated for, which may differ from the factory setup. Speed difference is actual speed minus indicated speed. Error is how far the speedometer is off: reads low means you are going faster than shown.',
+  details(state, rs, openAttr) {
+    const sh = state.shared, v = toNum(sh.indicated), cal = state.scenarios[0], fs = state.scenarios.map(sc => factor(sc, sh, cal));
+    if (!M.pos(v) || fs.every(x => !Number.isFinite(x))) return '';
+    const spd = [30, 40, 50, 55, 60, 65, 70, 75, 80];
+    const head = `<tr><th scope="col"></th>${state.scenarios.map((s, i) => `<th scope="col">${NAMES[i] || NAMES[4]}</th>`).join('')}</tr>`;
+    const rowOf = (label, fn) => `<tr><th scope="row">${label}</th>${fs.map(f => `<td>${Number.isFinite(f) ? fn(f) : '—'}</td>`).join('')}</tr>`;
+    return `<details class="cy-det" data-k="detail"${openAttr('detail')}><summary>Detailed results</summary><div class="cy-tw" tabindex="0" role="region" aria-label="Detailed speedometer results"><table class="cy-st"><thead>${head}</thead><tbody>
+      ${rowOf('Correction factor (multiply indicated speed)', f => fixed(f, 4))}${rowOf('Actual speed (km/h)', f => fixed(v * f * 1.609344, 1))}
+      ${rowOf('Actual minus indicated, as % of indicated', f => signed(M.speedoErrors(f).actualOverIndicatedPct, 1) + '%')}${rowOf('Odometer shows after 100 real miles', f => fixed(M.speedoErrors(f).odometerPer100ActualMiles, 1) + ' mi')}
+      </tbody></table></div><h3>Speedometer reading to actual speed (mph)</h3><div class="cy-tw" tabindex="0" role="region" aria-label="Indicated to actual speed"><table class="cy-st"><thead>${head.replace('<th scope="col"></th>', '<th scope="col">Reads</th>')}</thead><tbody>${spd.map(s => `<tr><th scope="row">${s}</th>${fs.map(f => `<td>${Number.isFinite(f) ? fixed(s * f, 1) : '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
   },
-  method: '<p><b>Wheel sensor:</b> actual speed = indicated × new diameter ÷ original diameter. <b>Shaft sensor:</b> the factor also includes the original axle ratio ÷ new axle ratio (and any gearing between the sensor and axle). Correction factor = the number to multiply the indicated speed by.</p>',
+  method: '<p><b>Wheel speed sensor:</b> actual speed = indicated × tire diameter ÷ calibrated tire diameter. <b>Output shaft sensor</b> (axle gearing affects the signal): actual speed = indicated × tire diameter ÷ calibrated tire diameter × calibrated axle ratio ÷ axle ratio; if the sensor is ahead of a transfer case range change, the gearing between the sensor and the axle is included too. <b>Speedometer error</b> = (indicated ÷ actual − 1) × 100: negative means it reads low. Transmission gear does not matter for either sensor type. Not every vehicle uses the same sensor, so choose the one that matches yours. This shows the math, not how to recalibrate.</p>',
 };
