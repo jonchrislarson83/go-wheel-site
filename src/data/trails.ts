@@ -11,7 +11,7 @@ export type TrailReview = {
   details: TrailFact[];  // column 1: Trail details
   setup: TrailFact[];    // column 2: Vehicle setup
   amenities: TrailFact[];// column 3: Amenities
-  review: string[];      // the short personal review, one string per paragraph
+  review: string[];      // the short personal review, one string per paragraph. Links: write [text](https://example.com)
 };
 export type Trail = {
   slug: string; name: string; where: string;
@@ -75,8 +75,42 @@ export const trails: Trail[] = [
       ],
     } },
   { slug: 'slickrock-trail', name: 'Slickrock Trail', where: 'Starts at Lake Alpine off Highway 4 and runs to Utica, California',
-    videos: [v('750QmmC_9lg','Slickrock video 1'),v('hhvPZH02vlc','Slickrock video 2')],
-    difficulty: null, status: 'Check conditions', bestSeason: null, length: null, vehicleFit: null, obstacles: null, camping: null, manager: null, updated: null },
+    videos: [v('750QmmC_9lg','Slickrock Jeep Trail, California 2026'),v('hhvPZH02vlc','Slickrock video 2')],
+    difficulty: null, status: 'Check conditions', bestSeason: null, length: null, vehicleFit: null, obstacles: null, camping: null, manager: null, updated: null,
+    review: {
+      title: 'Slickrock Jeep Trail',
+      location: 'Alpine and Calaveras Counties, California \u2014 Stanislaus National Forest, Highway 4',
+      details: [
+        { label: 'Difficulty', value: '7/10' },
+        { label: 'Distance', value: '6.3 miles' },
+        { label: 'Trip duration', value: 'Half-day to full day' },
+        { label: 'Trail type', value: 'Point-to-point, runnable in either direction' },
+        { label: 'Terrain', value: 'Granite slabs, boulders, forest, water crossings' },
+        { label: 'Best season', value: 'June\u2013October' },
+      ],
+      setup: [
+        { label: 'Minimum tire size', value: '33"' },
+        { label: 'Recommended tire size', value: '35\u201337"' },
+        { label: 'Lockers', value: 'Strongly recommended' },
+        { label: 'Rock sliders', value: 'Strongly recommended' },
+        { label: 'Skid plates', value: 'Strongly recommended' },
+        { label: 'Winch', value: 'Recommended' },
+      ],
+      amenities: [
+        { label: 'Camping', value: 'Lake Alpine, Utica Reservoir and surrounding dispersed camping areas' },
+        { label: 'Restrooms', value: 'Yes, at designated campgrounds' },
+        { label: 'Cell service', value: 'Don\u2019t plan on it \u2014 always bring communications equipment' },
+        { label: 'Trailer parking', value: 'Limited' },
+        { label: 'Bypasses', value: 'Limited, some optional harder lines' },
+      ],
+      review: [
+        'I\u2019ve been going to Slickrock since I was a kid in the early 1990s, riding in the back of Bill\u2019s Cherokee XJ. Back then, you could run sections of it in a stock XJ. The trail has changed quite a bit over the years, especially with the newer obstacles added during the reroute on the north side.',
+        'The Gauntlet is pretty gnarly. The first three obstacles coming in from the north side are much more difficult than the old dirt road in, and there are some off-camber spots where a good spotter can help you avoid body damage. The Stair Steps at the south end are also way more dug out than they were even five years ago.',
+        'I used to say this trail was friendly to rigs on 31s with open differentials front and rear, but not anymore. I\u2019d shoot for at least 33s and one locker. It\u2019s not that you can\u2019t do it otherwise, but once you\u2019re out there, you\u2019ll probably wish you had at least that.',
+        'Slickrock is a great day run with a mix of technical rock crawling, beautiful scenery, water crossings and great camping. It\u2019s also a great trail to build up your seat time before tackling the full Rubicon.',
+        'A shout-out to the [Joaquin Jeepers](https://www.joaquinjeepers.com/), who have adopted Slickrock and help maintain the trail.',
+      ],
+    } },
   { slug: 'windrock', name: 'Windrock Park', where: 'Oliver Springs, Tennessee',
     videos: [v('ECNfy6MSLmY','Trail 22'),v('Z3tztNDP6IM','Trail 2')],
     difficulty: null, status: 'Check conditions', bestSeason: null, length: null, vehicleFit: null, obstacles: null, camping: null,
