@@ -2,7 +2,9 @@
 import Thumb from '../../components/Thumb.astro';
 import Base from '../../layouts/Base.astro';
 import { trails } from '../../data/trails';
-const withVideo = trails.filter(t => t.videos.length > 0);
+// Trails listed last in the "With video" grid (everything else keeps its order from src/data/trails.ts).
+const listLast = ['windrock'];
+const withVideo = trails.filter(t => t.videos.length > 0).sort((a, b) => Number(listLast.includes(a.slug)) - Number(listLast.includes(b.slug)));
 const soon = trails.filter(t => t.videos.length === 0);
 ---
 <Base title="Off-Road Trail Reviews & Difficulty | Go Wheel with Jon" collection={true} description="Video off-road trail reviews with difficulty ratings and trail details, including the Rubicon, Slickrock and Windrock, plus links to the interactive trail map.">
