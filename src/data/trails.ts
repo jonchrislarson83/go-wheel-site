@@ -11,7 +11,7 @@ export type TrailReview = {
   details: TrailFact[];  // column 1: Trail details
   setup: TrailFact[];    // column 2: Vehicle setup
   amenities: TrailFact[];// column 3: Amenities
-  review: string[];      // the short personal review, one string per paragraph. Links: write [text](https://example.com)
+  review: string[];      // the short personal review, one string per paragraph. Links: [text](https://example.com) or [text](/trails/other-trail)
 };
 export type Trail = {
   slug: string; name: string; where: string;
@@ -156,8 +156,42 @@ export const trails: Trail[] = [
     videos: [v('H7E22YJmPIo','Pierce OHV video')],
     difficulty: null, status: 'Check conditions', bestSeason: null, length: null, vehicleFit: null, obstacles: null, camping: null, manager: null, updated: null },
   { slug: 'eagle-lakes', name: 'Eagle Lakes', where: 'North of the Indian Springs / Fordyce trailhead, off I-80, California',
-    videos: [v('kAEWYYzGRAU','Eagle Lakes video')],
-    difficulty: null, status: 'Check conditions', bestSeason: null, length: null, vehicleFit: null, obstacles: null, camping: null, manager: null, updated: null },
+    videos: [v('kAEWYYzGRAU','Eagle Lakes 4x4 Trail video')],
+    difficulty: null, status: 'Check conditions', bestSeason: null, length: null, vehicleFit: null, obstacles: null, camping: null, manager: null, updated: null,
+    review: {
+      title: 'Eagle Lakes 4x4 Trail',
+      location: 'Near Cisco Grove, California \u2014 Tahoe National Forest, Interstate 80',
+      details: [
+        { label: 'Difficulty', value: '4/10', note: 'Higher depending on water levels' },
+        { label: 'Distance', value: 'Approximately 3 miles each way (6 miles round trip)' },
+        { label: 'Trip duration', value: 'Half-day' },
+        { label: 'Trail type', value: 'Out-and-back' },
+        { label: 'Terrain', value: 'Granite slabs, boulders, forest, water crossings' },
+        { label: 'Best season', value: 'June\u2013October' },
+      ],
+      setup: [
+        { label: 'Minimum tire size', value: '31"' },
+        { label: 'Recommended tire size', value: '33"+' },
+        { label: 'Lockers', value: 'Recommended' },
+        { label: 'Rock sliders', value: 'Recommended' },
+        { label: 'Skid plates', value: 'Recommended' },
+        { label: 'Winch', value: 'Recommended' },
+      ],
+      amenities: [
+        { label: 'Camping', value: 'Dispersed camping and nearby campgrounds' },
+        { label: 'Restrooms', value: 'At nearby campgrounds' },
+        { label: 'Cell service', value: 'Generally good around Fordyce and Pierce, but uncertain at Eagle Lakes. Always bring communications equipment.' },
+        { label: 'Trailer parking', value: 'Yes, at the staging area' },
+        { label: 'Bypasses', value: 'Available for some obstacles' },
+      ],
+      review: [
+        'Eagle Lakes is a fun day run with a good mix of granite rock crawling, water crossings and beautiful Sierra Nevada scenery. It shares the initial portion of the [Fordyce Jeep Trail](/trails/fordyce) before splitting off toward Eagle Lakes.',
+        'It\u2019s close to home for me, making it a great spot for a quick overnight trip. It\u2019s not my favorite camping destination, but it\u2019s good for a quick getaway, some easy wheeling and getting to experience the easier portion of Fordyce without committing to the entire trail.',
+        'I returned to Eagle Lakes in 2026 for the first time in three years with Vas, Justin and the crew.',
+        'The water can get deep depending on the time of year and snowmelt. Even if you\u2019ve run this trail before, conditions can be considerably different from one trip to the next. Always assess water levels before crossing.',
+        'Overall, it\u2019s a great trail for getting some seat time, testing your rig or just getting away for a night of camping and wheeling.',
+      ],
+    } },
   { slug: 'carson-river-hot-springs', name: 'Carson River Hot Springs', where: 'Carson River area',
     videos: [v('xHjWAr610Bo','Carson River hot springs trip')],
     difficulty: null, status: 'Check conditions', bestSeason: null, length: null, vehicleFit: null, obstacles: null, camping: null, manager: null, updated: null },

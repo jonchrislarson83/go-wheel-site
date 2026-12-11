@@ -4,8 +4,16 @@
 import type { TrailReview } from '../data/trails';
 export interface Props { review: TrailReview; }
 const { review } = Astro.props;
-// Paragraphs may contain [text](https://...) links. Only http(s) links are turned into anchors; everything else stays plain text.
-const parts = (t: string) => t.split(/(\[[^\]]+\]\(https?:\/\/[^)\s]+\))/).map(x => { const m = x.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/); return m ? { text: m[1], href: m[2] } : { text: x }; });
+// Paragraphs may contain [text](https://...) links, or [text](/trails/other-trail) links to pages on this site. Anything else stays plain text.
+const parts = (t: string) => {
+  const out: { text: string; href?: string }[] = []; let last = 0;
+  for (const m of t.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g)) {
+    if (m.index! > last) out.push({ text: t.slice(last, m.index) });
+    out.push({ text: m[1], href: m[2] }); last = m.index! + m[0].length;
+  }
+  if (last < t.length) out.push({ text: t.slice(last) });
+  return out;
+};
 const cols = [
   { id: 'tr-details', title: 'Trail details', items: review.details },
   { id: 'tr-setup', title: 'Vehicle setup', items: review.setup },
@@ -22,7 +30,7 @@ const cols = [
 </div>
 <section class="tr-rev" aria-labelledby="tr-rev-h">
   <h2 id="tr-rev-h">My trail review</h2>
-  {review.review.map(p => <p>{parts(p).map(x => 'href' in x ? <a href={x.href} rel="noopener" target="_blank">{x.text}</a> : x.text)}</p>)}
+  {review.review.map(p => <p>{parts(p).map(x => x.href ? (x.href.startsWith('/') ? <a href={x.href}>{x.text}</a> : <a href={x.href} rel="noopener" target="_blank">{x.text}</a>) : x.text)}</p>)}
   <p class="tr-map"><a href="/map">See this trail on the interactive trail map &rarr;</a></p>
 </section>
 <style>
