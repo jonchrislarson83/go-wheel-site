@@ -8,7 +8,7 @@ export const SITE_NAME = 'Go Wheel with Jon';
 export const INDEXABLE = false;
 // Build stamp in the footer. Set SHOW_BUILD to false at launch to hide it.
 export const SHOW_BUILD = true;
-export const BUILD_LABEL = 'Build v76, Dec 11, 2026';
+export const BUILD_LABEL = 'Build v77, Dec 12, 2026';
 // Google Search Console: paste the verification code (the content="..." part) here when you set it up at launch. Blank means off.
 export const GSC_VERIFICATION = '';
 // Social sharing image (1200x630 is ideal). Put the file in public/images. Falls back to the logo until you add it.
@@ -24,9 +24,12 @@ export const WEB3FORMS_KEY = 'PASTE_YOUR_WEB3FORMS_KEY_HERE';
 // Email signup: your Buttondown username (buttondown.com). Leave blank to hide the signup box.
 export const BUTTONDOWN_USER = '';
 
-// Google Analytics 4 measurement ID (looks like G-XXXXXXXXXX). Blank means off. It only loads when INDEXABLE is true,
-// so development and preview sites never send analytics. Add it at launch, after you decide on a cookie/consent notice.
-export const GA_MEASUREMENT_ID = '';
+// Google Analytics 4 measurement ID (looks like G-XXXXXXXXXX). Blank means off.
+// Analytics is independent of INDEXABLE (search indexing). It loads ONLY when the page is served from one of GA_HOSTS (the real domain),
+// so localhost, Cloudflare preview deployments and the pages.dev address never send data. See the script in src/layouts/Base.astro.
+export const GA_MEASUREMENT_ID = 'G-FVH9X2XB49';
+const GA_HOST = new URL(CONFIGURED_SITE_URL).hostname;
+export const GA_HOSTS: string[] = [GA_HOST, 'www.' + GA_HOST.replace(/^www\./, '')];
 
 // Cloudflare Web Analytics token (Cloudflare dashboard > Web Analytics). Leave blank to turn off.
 export const CF_ANALYTICS_TOKEN = '';

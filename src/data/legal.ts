@@ -1,7 +1,7 @@
 // Wording for the short disclosures shown around the site, plus the "last updated" date of the legal pages.
 // Change the text here and it changes everywhere. Set LEGAL_UPDATED to the date you actually edit a legal page.
-export const LEGAL_UPDATED = 'December 8, 2026';
-export const LEGAL_UPDATED_ISO = '2026-12-08';
+export const LEGAL_UPDATED = 'December 12, 2026';
+export const LEGAL_UPDATED_ISO = '2026-12-12';
 export const AMAZON_LINE = 'As an Amazon Associate I earn from qualifying purchases.';
 export const notices = {
   trail: 'Trail conditions and difficulty can change. This review reflects conditions and personal experience at the time of the visit. Verify current trail access, closures, weather and regulations before your trip.',
