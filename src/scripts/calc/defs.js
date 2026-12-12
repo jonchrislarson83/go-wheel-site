@@ -99,7 +99,7 @@ export const tire = {
   },
 };
 
-/* ============ 4. Speedometer correction ============ */
+/* ============ 4. Speedometer calibration calculator ============ */
 const SENSORS = [['wheel', 'Wheel speed sensor (ABS or hub)'], ['shaft', 'Transmission or transfer case output shaft, high range'], ['shaftTc', 'Output shaft ahead of a transfer case range change'], ['unknown', 'I do not know (show both)']];
 function speedoFactors(sc, sh) {
   const Do = dia(sh.origTire, sh.origMeasured), Dn = dia(sc.tire, sc.measured), Ro = toNum(sh.origAxle), Rn = toNum(sc.axle);

@@ -1,4 +1,4 @@
-// Speedometer correction (v62). Column 1 is the calibrated setup the speedometer was last set for.
+// Speedometer calibration calculator (v62). Column 1 is the calibrated setup the speedometer was last set for.
 import * as M from '../../../lib/calc/math.js';
 import { esc, toNum } from '../core.js';
 import { fixed, signed, numIn, selIn, fld, tireCell, R, row, BAD } from '../frame.js';
@@ -18,7 +18,7 @@ export function factor(sc, sh, cal) {
 }
 const plain = (pct) => (Math.abs(pct) < 0.05 ? 'Speedometer reads correctly.' : `Speedometer reads ${fixed(Math.abs(pct), 1)}% ${pct < 0 ? 'low' : 'high'}.`);
 export const speedo = {
-  id: 'speedo', title: 'Speedometer correction', names: NAMES, addLabel: 'Add Future Setup',
+  id: 'speedo', title: 'Speedometer calibration calculator', names: NAMES, addLabel: 'Add Future Setup',
   shared: () => ({ sensor: 'wheel', indicated: '60' }),
   sharedHtml: (s) => `<div class="cy-g"><div class="cy-f cy-wide"><label for="speedo-sn">Where the speed signal comes from</label>${selIn('speedo-sn', 'sensor', s.sensor, SENSORS, { struct: true })}</div>${fld('Speedometer reads (mph)', numIn('speedo-in', 'indicated', s.indicated), 'speedo-in')}</div>`,
   scenarios: () => [mk('31', '3.73'), mk('35', '4.56'), mk('37', '4.88')],
