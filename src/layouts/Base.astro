@@ -43,6 +43,7 @@ const jsonld = path === '/' ? [
 {GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
 {(!INDEXABLE || noindex) && <meta name="robots" content="noindex, nofollow">}
 {INDEXABLE && <link rel="sitemap" href="/sitemap.xml">}
+{INDEXABLE && !noindex && <script is:inline define:vars={{ hosts: GA_HOSTS }}>if(hosts.indexOf(location.hostname)<0){var m=document.createElement('meta');m.name='robots';m.content='noindex, nofollow';document.head.appendChild(m)}</script>}
 {!localFonts && <><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin></>}
 {localFonts ? <>{localFonts.preload.map((f: string) => <link rel="preload" as="font" type="font/woff2" href={f} crossorigin />)}<style is:inline set:html={localFonts.css}></style></>
   : <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">}

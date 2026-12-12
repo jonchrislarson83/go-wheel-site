@@ -4,11 +4,13 @@ import { SITE_URL as CONFIGURED_SITE_URL } from '../../site.config.mjs';
 export const SITE_URL: string = CONFIGURED_SITE_URL;
 export const SITE_NAME = 'Go Wheel with Jon';
 
-// LAUNCH SWITCHES. While false, search engines are told to skip the site. Set INDEXABLE to true at launch.
-export const INDEXABLE = false;
+// LAUNCH SWITCHES. While false, every page tells search engines to skip the site. true = the live site can be indexed.
+// Even when true, pages served from any host other than the real domain (pages.dev, Cloudflare previews) stay noindex: see GA_HOSTS below,
+// the script in src/layouts/Base.astro, and the X-Robots-Tag rules in public/_headers.
+export const INDEXABLE = true;
 // Build stamp in the footer. Set SHOW_BUILD to false at launch to hide it.
 export const SHOW_BUILD = true;
-export const BUILD_LABEL = 'Build v77, Dec 12, 2026';
+export const BUILD_LABEL = 'Build v78, Dec 12, 2026';
 // Google Search Console: paste the verification code (the content="..." part) here when you set it up at launch. Blank means off.
 export const GSC_VERIFICATION = '';
 // Social sharing image (1200x630 is ideal). Put the file in public/images. Falls back to the logo until you add it.
