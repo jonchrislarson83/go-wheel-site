@@ -59,17 +59,24 @@ const techCards = (await Promise.all(featuredTech.map(async f => {
 
 <section class="hp-hero" aria-labelledby="hero-h">
   <!-- High-quality poster (first frame of the video): this is the LCP element -->
-  <img class="hero-poster" src="/images/hero-poster.webp" alt="" fetchpriority="high" decoding="async" width="1920" height="1080">
-  <video class="hero-video" muted loop playsinline preload="none" poster="/images/hero-poster.webp" aria-hidden="true" tabindex="-1">
+  <picture>
+    <source media="(max-width: 760px)" srcset="/images/hero-poster-mobile.webp" width="720" height="1280">
+    <img class="hero-poster" src="/images/hero-poster.webp" alt="" fetchpriority="high" decoding="async" width="1920" height="1080">
+  </picture>
+  <video class="hero-video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
     <source src="/videos/hero-loop.webm" type="video/webm">
     <source src="/videos/hero-loop.mp4" type="video/mp4">
   </video>
   <script is:inline>(function(){var v=document.currentScript.previousElementSibling;if(!v)return;var c=navigator.connection||{};
-  /* Reduced motion or Data Saver: no video at all (nothing is downloaded), the poster image stays. Otherwise the video starts as soon as the hero is on screen. */
+  /* Reduced motion or Data Saver: no video at all (nothing is downloaded), the poster image stays. */
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData){v.remove();return}
   function go(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
   v.addEventListener('playing',function(){v.classList.add('is-playing')});
-  if('IntersectionObserver' in window){new IntersectionObserver(function(e){if(e[0].isIntersecting)go();else v.pause()}).observe(v)}else go()})();</script>
+  /* The video starts only after the page (and the poster image) has finished loading. Phones (same 760px breakpoint as the CSS) get the smaller 720 x 1280 files. */
+  function start(){
+    if(matchMedia('(max-width: 760px)').matches){var s=v.querySelectorAll('source');s[0].src='/videos/hero-loop-720.webm';s[1].src='/videos/hero-loop-720.mp4';v.load()}
+    if('IntersectionObserver' in window){new IntersectionObserver(function(e){if(e[0].isIntersecting)go();else v.pause()}).observe(v)}else go()}
+  if(document.readyState==='complete')start();else addEventListener('load',start)})();</script>
   <!-- Dark gradient overlay so the text stays readable -->
   <div class="hero-overlay"></div>
   <div class="hp-hero-in hero-content"><div class="wrap">
@@ -81,7 +88,7 @@ const techCards = (await Promise.all(featuredTech.map(async f => {
 
 <div class="wrap">
   <div class="verts">
-    <section class="vert" aria-labelledby="v-trails">
+    <section class="vert vert-trails" aria-labelledby="v-trails">
       <h2 id="v-trails">Trail Reviews</h2>
       <ul class="tl">{trailCards.map(t => <li><a href={`/trails/${t.slug}`}>
         <span class="tp">{trailPics[t.slug] ? <Pic p={trailPics[t.slug]} sizes="120px" /> : t.videos[0] ? <Thumb id={t.videos[0].id} /> : null}</span>
@@ -89,7 +96,7 @@ const techCards = (await Promise.all(featuredTech.map(async f => {
       <p class="more"><a href="/trails">View All Trail Reviews &rarr;</a></p>
     </section>
 
-    <section class="vert" aria-labelledby="v-events">
+    <section class="vert vert-events" aria-labelledby="v-events">
       <h2 id="v-events">Upcoming CA Off-Road Events</h2>
       {upcoming.length > 0
         ? <ul class="ev">{upcoming.map(e => <li><span class="d">{evDate(e)}</span><span class="t">{e.url ? <a href={e.url}>{e.title}</a> : e.title}</span>{(e.where || e.time) && <span class="w">{[e.where, e.time].filter(Boolean).join(' · ')}</span>}</li>)}</ul>
@@ -97,7 +104,7 @@ const techCards = (await Promise.all(featuredTech.map(async f => {
       <p class="more"><a href="/events">View Full Calendar &rarr;</a></p>
     </section>
 
-    <section class="vert" aria-labelledby="v-news">
+    <section class="vert vert-news" aria-labelledby="v-news">
       <h2 id="v-news">Weekly Off-Road News</h2>
       {news && <>
         <div class="nw">{newsPic && <a class="nwp" href={news.url} tabindex="-1" aria-hidden="true"><Pic p={newsPic} sizes="120px" /></a>}
@@ -143,6 +150,7 @@ main{max-width:none;padding:0 0 3rem}
 .wrap{max-width:1240px;margin:0 auto;padding:0 1.5rem}
 /* hero: full-screen video background (poster image first, video fades in once it plays) */
 .hp-hero{position:relative;overflow:hidden;background:#101312;min-height:calc(100vh - 5.25rem);min-height:calc(100dvh - 5.25rem);display:flex;align-items:center;justify-content:center;text-align:center}
+.hp-hero picture{display:contents}
 .hero-poster,.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;display:block}
 .hero-video{opacity:0;transition:opacity 1.2s ease}
 .hero-video.is-playing{opacity:1}
@@ -192,7 +200,10 @@ main{max-width:none;padding:0 0 3rem}
 .hd{margin:.4rem 0 0!important}.hd li{padding:.35rem 0;border-top:1px solid var(--line);font-size:.95rem;line-height:1.35}.hd a{color:var(--text);text-decoration:none}.hd a:hover{color:var(--accent)}
 .hd.old li{color:var(--muted)}.hd.old a{color:var(--muted)}
 .more{margin:1.3rem 0 0;font-size:.95rem}.more a{font-weight:600;display:inline-block;padding:.3rem 0}
-@media(max-width:980px){.verts{grid-template-columns:minmax(0,1fr);margin-top:3rem}.vert,.vert:first-child,.vert:last-child{padding:2.2rem 0;border-left:0;border-top:1px solid var(--line)}.vert:first-child{border-top:0;padding-top:0}}
+@media(max-width:980px){.verts{grid-template-columns:minmax(0,1fr);margin-top:3rem}.vert,.vert:first-child,.vert:last-child{padding:2.2rem 0;border-left:0;border-top:1px solid var(--line)}.vert:first-child{border-top:0;padding-top:0}
+  /* phones and tablets (one column): Weekly Off-Road News first, then Trail Reviews, then Events. Desktop keeps its three columns. */
+  .vert-news{order:1}.vert-trails{order:2}.vert-events{order:3}
+  .vert-news,.vert-news:last-child{border-top:0;padding-top:0}.vert-trails:first-child{border-top:1px solid var(--line);padding-top:2.2rem}}
 /* featured video */
 .fv{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:3rem;align-items:center;margin:4.5rem 0 0;padding-top:4rem;border-top:1px solid var(--line)}
 .fv .yt{position:relative;aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden}
