@@ -40,7 +40,7 @@ export const sectionInfo: Record<string, { label: string; href: string; ld: stri
   'off-road-101': { label: 'Off-Road 101', href: '/off-road-101', ld: 'Article' },
   'trail-reviews': { label: 'Trail reviews', href: '/trails', ld: 'Article' },
   news: { label: 'Weekly offroad news', href: '/news', ld: 'Article' },
-  events: { label: 'CA offroad event calendar', href: '/events', ld: 'Event' },
+  events: { label: 'California & Nevada Off-Road Events', href: '/events', ld: 'Event' },
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -337,7 +337,7 @@ export async function galleryPics(p: Post, maxW = 1280): Promise<(Pic & { captio
 // ---------------------------------------------------------------------------------------------
 // Events: the list in src/data/events.ts plus event articles in src/content/events/
 // ---------------------------------------------------------------------------------------------
-export type EventItem = { date: string; end?: string; title: string; note: string; url: string; where?: string; time?: string; details?: string; status?: 'confirmed' | 'tentative'; slug: string; post?: Post };
+export type EventItem = { date: string; end?: string; title: string; note: string; url: string; where?: string; time?: string; details?: string; status?: 'confirmed' | 'tentative'; state?: 'CA' | 'NV'; regions?: string[]; organizer?: string; category?: string; reg?: string; slug: string; post?: Post };
 export async function getEventItems(): Promise<EventItem[]> {
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   const files = (await getPosts()).filter(p => p.data.type === 'event' && p.data.eventDate).map<EventItem>(p => ({

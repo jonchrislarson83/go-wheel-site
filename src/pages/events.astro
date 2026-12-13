@@ -1,11 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
-import { tbdEvents, watchList } from '../data/events';
+import { tbdEvents, watchList, REGIONS, EVENT_CATEGORIES } from '../data/events';
 import { getEventItems } from '../lib/content';
 const events = await getEventItems();
-const today = new Date().toISOString().slice(0, 10);
+// Pacific time, so an event stays up through its last day. The page also re-checks this in the visitor's browser (script at the bottom), so a stale build never shows a finished event.
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
 const list = events.filter(e => (e.end ?? e.date) >= today).sort((a, b) => a.date.localeCompare(b.date)).map((e, i) => ({ ...e, id: `e-${i}` }));
 
+const regionIds = REGIONS.map(r => r.id);
+const regionCount = (id: string) => list.filter(e => e.regions?.includes(id)).length;
+const cats = [...new Set([...list.map(e => e.category), ...tbdEvents.map(e => e.category)].filter(Boolean))] as string[];
+const catList = EVENT_CATEGORIES.filter(c => cats.includes(c));
+const rg = (r?: string[]) => (r ?? []).join(' ');
+const rname = (r?: string[]) => (r ?? []).map(x => REGIONS.find(y => y.id === x)?.short).filter(Boolean).join(', ');
 const monthName = (key: string) => new Date(key + '-01T12:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const dayLabel = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
@@ -40,40 +47,65 @@ const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map
   return { key, cells };
 });
 ---
-<Base title="California Off-Road Event Calendar | Go Wheel with Jon" description="Upcoming California 4x4 and off-road events, club runs and public meetings by month, with a calendar, official links and confirmed or tentative status." collection={true}>
-<h1 class="pt">California offroad event calendar</h1>
-<p class="lede">Off-road events, club meetings and public meetings that matter to wheelers. Dates change, so check with the organizer before you travel. Looking for people to wheel with? See <a href="/find-a-club">Find a Local 4x4 Club</a> and the <a href="/trails">trail reviews</a>.</p>
+<Base title="California & Nevada Off-Road Events | Go Wheel with Jon" description="Upcoming California and Nevada 4x4 and off-road events: jamborees, poker runs, trail runs, desert racing, expos, training and club events. Filter by region and category, with official links and confirmed or tentative status." collection={true}>
+<h1 class="pt">California &amp; Nevada Off-Road Events</h1>
+<p class="lede">Off-road events, club meetings and public meetings that matter to wheelers in California and Nevada. Dates change, so check with the organizer before you travel. Looking for people to wheel with? See <a href="/find-a-club">Find a Local 4x4 Club</a> and the <a href="/trails">trail reviews</a>.</p>
+
+<section class="evf" aria-labelledby="evf-h">
+  <h2 id="evf-h" class="sr">Filter events by region and category</h2>
+  <details class="mapbox" open>
+    <summary>Region map</summary>
+    <svg class="map" viewBox="0 0 292 332" role="group" aria-label="Map of California and Nevada. Select a region to filter the events." focusable="false">
+      <g class="rg" data-region="norcal" role="button" tabindex="0" aria-pressed="false" aria-label="NorCal"><path d="M10.6 3.4 L10.9 11.9 L12.2 35.7 L5.2 56.4 L14.4 70.4 L24.8 107.1 L42.2 129.2 L43.0 139.4 L57.1 146.2 L57.1 156.4 L62.6 166.6 L70.7 164.9 L83.0 153.0 L89.8 125.8 L147.0 125.8 L125.1 105.4 L125.1 3.4Z" /><text x="68" y="58" text-anchor="middle"><tspan class="rn" x="68">NorCal</tspan><tspan class="rc" x="68" dy="17" data-count="norcal">{regionCount('norcal')}</tspan></text></g>
+      <g class="rg" data-region="central" role="button" tabindex="0" aria-pressed="false" aria-label="Central"><path d="M62.6 166.6 L70.7 164.9 L83.0 153.0 L89.8 125.8 L147.0 125.8 L172.6 149.6 L174.1 149.6 L163.2 158.1 L163.2 210.8 L160.5 234.6 L144.2 243.1 L144.2 265.2 L133.3 261.8 L112.3 260.1 L107.4 255.7 L107.4 244.8 L101.5 228.8 L90.3 218.6 L73.4 197.2 L73.4 187.0 L69.9 175.1Z" /><text x="114" y="176" text-anchor="middle"><tspan class="rn" x="114">Central</tspan><tspan class="rc" x="114" dy="17" data-count="central">{regionCount('central')}</tspan></text></g>
+      <g class="rg" data-region="socal" role="button" tabindex="0" aria-pressed="false" aria-label="SoCal"><path d="M144.2 265.2 L144.2 243.1 L160.5 234.6 L163.2 210.8 L163.2 158.1 L174.1 149.6 L271.2 241.4 L276.6 255.0 L280.4 270.3 L274.7 278.8 L270.1 295.8 L274.2 308.4 L268.7 318.9 L203.5 325.4 L199.9 319.6 L199.4 314.5 L195.8 302.6 L187.7 294.1 L182.2 289.0 L174.1 283.9 L168.1 283.9 L165.9 275.4 L160.5 274.4 L150.7 272.3 L144.2 265.2Z" /><text x="206" y="262" text-anchor="middle"><tspan class="rn" x="206">SoCal</tspan><tspan class="rc" x="206" dy="17" data-count="socal">{regionCount('socal')}</tspan></text></g>
+      <g class="rg" data-region="nevada" role="button" tabindex="0" aria-pressed="false" aria-label="Nevada"><path d="M125.1 3.4 L287.2 3.4 L287.2 173.4 L287.0 200.6 L277.4 202.3 L268.2 206.7 L269.8 221.0 L272.8 235.3 L271.2 241.4 L125.1 105.4Z" /><text x="206" y="66" text-anchor="middle"><tspan class="rn" x="206">Nevada</tspan><tspan class="rc" x="206" dy="17" data-count="nevada">{regionCount('nevada')}</tspan></text></g>
+    </svg>
+  </details>
+  <div class="evctl">
+    <div class="rbtns" role="group" aria-label="Filter by region">
+      <button type="button" class="rb" data-region="all" aria-pressed="true">All Events <span class="n" data-count="all">{list.length}</span></button>
+      {REGIONS.map(r => <button type="button" class="rb" data-region={r.id} aria-pressed="false">{r.short} <span class="n" data-count={r.id}>{regionCount(r.id)}</span></button>)}
+    </div>
+    <p class="cat"><label for="evcat">Category</label>
+      <select id="evcat"><option value="">All categories</option>{catList.map(c => <option value={c}>{c}</option>)}</select></p>
+    <p id="ev-status" class="meta" role="status" aria-live="polite"></p>
+    <p class="meta fine">Numbers are upcoming dated events. An event that spans regions is counted in each one but listed once. Regions are recreational areas, not official boundaries.</p>
+  </div>
+</section>
 
 <h2>Calendar</h2>
-<div class="cals">{cals.map(c => <div class="cal">
+<div class="cals">{cals.map(c => <div class="cal" data-month={c.key}>
   <h3>{monthName(c.key)}</h3>
   <div class="cgrid" role="grid" aria-label={monthName(c.key)}>
     {['S','M','T','W','T','F','S'].map(d => <div class="dow">{d}</div>)}
     {c.cells.map(cell => cell === null ? <div class="day blank"></div> :
-      cell.ev.length > 0 ? <a class="day has" href={`#${cell.ev[0].id}`} title={cell.ev.map(e => e.title).join(', ')}>{cell.n}</a> : <div class="day">{cell.n}</div>)}
+      cell.ev.length > 0 ? <a class="day has" href={`#${cell.ev[0].id}`} data-ids={cell.ev.map(e => e.id).join(' ')} title={cell.ev.map(e => e.title).join(', ')}>{cell.n}</a> : <div class="day">{cell.n}</div>)}
   </div>
 </div>)}</div>
 
 <h2>Coming up</h2>
-{months.map(m => <>
+{months.map(m => <div class="mgrp" data-month={m.key}>
   <h3 class="mh">{monthName(m.key)}</h3>
-  <div class="grid">{m.items.map(e => <div class="card" id={e.id}><div>
+  <div class="grid">{m.items.map(e => <div class="card ev-card" id={e.id} data-end={e.end ?? e.date} data-regions={rg(e.regions)} data-cat={e.category ?? ''}><div>
     <h3>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</h3>
     <p class="meta">{e.end ? `${dayLabel(e.date)} to ${dayLabel(e.end)}` : dayLabel(e.date)}</p>
-    {e.status && <p><span class={`tag ${e.status === 'confirmed' ? 'good' : 'warn'}`}>{e.status === 'confirmed' ? 'Dates confirmed with the organizer' : 'Dates tentative: confirm with the organizer'}</span></p>}
+    <p class="chips">{e.category && <span class="tag">{e.category}</span>}{e.regions && e.regions.length > 0 && <span class="tag">{rname(e.regions)}</span>}{e.status && <span class={`tag ${e.status === 'confirmed' ? 'good' : 'warn'}`}>{e.status === 'confirmed' ? 'Dates confirmed with the organizer' : 'Dates tentative: confirm with the organizer'}</span>}</p>
+    {(e.where || e.organizer) && <p class="meta">{[e.where, e.organizer && `Organizer: ${e.organizer}`].filter(Boolean).join(' · ')}</p>}
     {e.note && <p>{e.note}</p>}
-    <p class="meta"><a href={`/events/${e.slug}`}>Event page</a></p>
+    <p class="meta"><a href={`/events/${e.slug}`}>Event page</a>{e.reg && e.reg !== e.url && <> · <a href={e.reg}>Register</a></>}</p>
   </div></div>)}</div>
-</>)}
+</div>)}
+<p id="ev-none" class="meta" hidden>No upcoming events match these filters. Try All Events or another category.</p>
 {list.length === 0 && <p class="meta">No upcoming events listed.</p>}
 
 <h2>Dates to be announced</h2>
 <p class="lede">Annual events that have not published their 2027 dates yet.</p>
-<div class="grid">{tbdEvents.map(e => <div class="card"><div><h3>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</h3><p class="meta">{e.when}</p><p>{e.note}</p></div></div>)}</div>
+<div class="grid">{tbdEvents.map(e => <div class="card tbd-card" data-regions={rg(e.regions)} data-cat={e.category ?? ''}><div><h3>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</h3><p class="meta">{e.when}</p><p class="chips">{e.category && <span class="tag">{e.category}</span>}{e.regions && e.regions.length > 0 && <span class="tag">{rname(e.regions)}</span>}</p><p>{e.note}</p></div></div>)}</div>
 
 <h2>Clubs and runs to watch</h2>
 <p class="lede">These groups hold regular runs and work parties. I have not verified their 2027 schedules, so check with each one.</p>
-<ul>{watchList.map(w => <li>{w.url ? <a href={w.url}>{w.title}</a> : w.title}: {w.note}</li>)}</ul>
+<ul class="watch">{watchList.map(w => <li data-regions={rg(w.regions)}>{w.url ? <a href={w.url}>{w.title}</a> : w.title}: {w.note}</li>)}</ul>
 
 <h2>Find more events</h2>
 <p class="lede">Each group posts its own calendar. Check them before you plan a trip.</p>
@@ -82,8 +114,48 @@ const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map
   <li><a href="https://corva.org/">CORVA</a></li>
   <li><a href="https://www.rubicontrailfoundation.org/">Rubicon Trail Foundation</a></li>
   <li><a href="https://jeepjamboreeusa.com/">Jeep Jamboree USA</a></li>
+  <li><a href="https://bitd.com/schedule/">Best in the Desert</a> for Nevada desert races</li>
   <li><a href="https://www.blm.gov/">BLM</a> and your <a href="/resources#forests">national forest</a> for public meetings</li>
 </ul>
+
+<script is:inline>
+(function(){
+  var REG=['all','norcal','central','socal','nevada'],NAMES={all:'All Events',norcal:'Northern California',central:'Central California',socal:'Southern California',nevada:'Nevada'};
+  var sel={region:'all',cat:''};
+  var $=function(q,r){return Array.prototype.slice.call((r||document).querySelectorAll(q))};
+  var today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
+  var cards=$('.ev-card'),tbd=$('.tbd-card'),watch=$('.watch li'),status=document.getElementById('ev-status'),none=document.getElementById('ev-none'),catSel=document.getElementById('evcat');
+  /* Finished events (by end date, Pacific time) are dropped here even if the page was built earlier. */
+  cards.forEach(function(c){c.setAttribute('data-past',c.getAttribute('data-end')<today?'1':'')});
+  var has=function(c,r){return r==='all'||(' '+c.getAttribute('data-regions')+' ').indexOf(' '+r+' ')>-1};
+  function counts(){var up=cards.filter(function(c){return !c.getAttribute('data-past')});
+    $('[data-count]').forEach(function(n){var r=n.getAttribute('data-count');n.textContent=up.filter(function(c){return has(c,r)}).length});
+    return up}
+  function apply(push){
+    var up=counts(),shown=0;
+    cards.forEach(function(c){var ok=!c.getAttribute('data-past')&&has(c,sel.region)&&(!sel.cat||c.getAttribute('data-cat')===sel.cat);c.hidden=!ok;if(ok)shown++});
+    $('.mgrp').forEach(function(g){g.hidden=!$('.ev-card',g).some(function(c){return !c.hidden})});
+    tbd.forEach(function(c){c.hidden=!(has(c,sel.region)&&(!sel.cat||c.getAttribute('data-cat')===sel.cat))});
+    watch.forEach(function(li){li.hidden=!has(li,sel.region)});
+    var vis={};cards.forEach(function(c){if(!c.hidden)vis[c.id]=1});
+    $('.cal').forEach(function(m){var any=false;$('.day.has',m).forEach(function(d){var on=d.getAttribute('data-ids').split(' ').some(function(i){return vis[i]});d.classList.toggle('off',!on);if(on)any=true});m.hidden=!any});
+    $('.rb').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-region')===sel.region?'true':'false')});
+    $('.rg').forEach(function(g){var r=g.getAttribute('data-region'),on=r===sel.region;g.setAttribute('aria-pressed',on?'true':'false');var n=up.filter(function(c){return has(c,r)}).length;g.setAttribute('aria-label',NAMES[r]+', '+n+' upcoming event'+(n===1?'':'s')+(on?', selected. Press to show all events.':'. Press to filter.'))});
+    if(none)none.hidden=shown>0||!cards.length;
+    if(status)status.textContent='Showing '+shown+' upcoming event'+(shown===1?'':'s')+(sel.region==='all'?'':' in '+NAMES[sel.region])+(sel.cat?', category '+sel.cat:'')+'.';
+    if(push){try{var u=new URL(location.href);u.searchParams.delete('region');u.searchParams.delete('category');if(sel.region!=='all')u.searchParams.set('region',sel.region);if(sel.cat)u.searchParams.set('category',sel.cat);history.replaceState(null,'',u)}catch(e){}}
+  }
+  function pick(r){sel.region=(sel.region===r&&r!=='all')?'all':r;apply(true)}
+  $('.rb').forEach(function(b){b.addEventListener('click',function(){pick(b.getAttribute('data-region'))})});
+  $('.rg').forEach(function(g){g.addEventListener('click',function(){pick(g.getAttribute('data-region'))});g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.getAttribute('data-region'))}})});
+  if(catSel)catSel.addEventListener('change',function(){sel.cat=catSel.value;apply(true)});
+  /* A shared link like /events?region=socal opens already filtered. */
+  try{var q=new URL(location.href).searchParams,r=q.get('region'),c=q.get('category');if(REG.indexOf(r)>-1)sel.region=r;if(c&&catSel){catSel.value=c;if(catSel.value===c)sel.cat=c}}catch(e){}
+  /* The map starts collapsed on phones so the listings stay close to the top. */
+  var mb=document.querySelector('.mapbox');if(mb&&matchMedia('(max-width: 700px)').matches)mb.open=false;
+  apply(false);
+})();
+</script>
 </Base>
 
 <style>
@@ -95,5 +167,32 @@ const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map
   .day{padding:.35rem 0;border-radius:3px;font-size:.9rem;color:var(--muted)}
   .day.has{background:var(--accent);color:#181c1b;font-weight:700;text-decoration:none}
   .day.has:hover{background:#fff}
+  .day.has.off{background:transparent;color:var(--muted);font-weight:400;pointer-events:none}
   .mh{font-size:1.7rem;margin:2rem 0 .75rem;color:var(--accent)}
+  [hidden]{display:none!important}
+  .chips{margin:.2rem 0 .35rem}
+  /* region + category filter */
+  .evf{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:1.5rem;align-items:start;margin:1.2rem 0 1.6rem;padding:1rem 1.1rem;background:var(--surface);border:1px solid var(--line);border-radius:4px}
+  .mapbox summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin-bottom:.4rem}
+  .map{display:block;width:100%;max-width:250px;height:auto}
+  .rg{cursor:pointer;outline:none}
+  .rg path{stroke:#efeadb;stroke-width:1.2;stroke-linejoin:round;transition:fill .15s}
+  .rg[data-region="norcal"] path{fill:#2f4a42}.rg[data-region="central"] path{fill:#4b5436}.rg[data-region="socal"] path{fill:#5a4630}.rg[data-region="nevada"] path{fill:#343a52}
+  .rg:hover path{fill:#6b6020}
+  .rg:focus-visible path{stroke:var(--accent);stroke-width:3}
+  .rg[aria-pressed="true"] path{fill:var(--accent)}
+  .rg text{fill:#efeadb;pointer-events:none;font-family:'Barlow Condensed','Arial Narrow',sans-serif}
+  .rg .rn{font-size:17px;font-weight:700}.rg .rc{font-size:15px;font-weight:600}
+  .rg[aria-pressed="true"] text{fill:#181c1b}
+  .rbtns{display:flex;flex-wrap:wrap;gap:.5rem}
+  .rb{font:inherit;font-weight:600;font-size:.95rem;padding:.5rem .9rem;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+  .rb .n{margin-left:.3rem;color:var(--muted);font-weight:600}
+  .rb:hover{border-color:var(--accent)}
+  .rb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#181c1b}.rb[aria-pressed="true"] .n{color:#181c1b}
+  .cat{margin:.9rem 0 .4rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+  .cat label{font-weight:600}
+  .cat select{font:inherit;padding:.45rem .6rem;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--text);max-width:100%}
+  .fine{font-size:.85rem}
+  .watch li{margin:.25rem 0}
+  @media(max-width:700px){.evf{grid-template-columns:minmax(0,1fr)}.map{margin:0 auto}.evctl{order:-1}}
 </style>

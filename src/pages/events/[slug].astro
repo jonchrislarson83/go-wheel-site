@@ -6,7 +6,7 @@ export async function getStaticPaths() { return (await getEventItems()).map(e =>
 const { e } = Astro.props;
 // Events written as articles (src/content/events/<name>/index.md) can have a full write-up.
 const Body = e.post ? (await render(e.post.entry)).Content : null;
-const today = new Date().toISOString().slice(0, 10);
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
 const over = (e.end ?? e.date) < today;
 const mon = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const when = !e.end || e.end === e.date ? mon(e.date) : `${mon(e.date)} to ${mon(e.end)}`;
@@ -14,7 +14,7 @@ const path = `/events/${e.slug}`;
 // SEO title and description are built from the event's own data (name, date, place). Nothing is added that the calendar does not already say.
 const sd = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const seoTitle = `${e.title}, ${sd(e.date)}`;
-const generated = `${e.title}: ${when}${e.where ? `, ${e.where}` : ''}. California off-road event. Confirm dates and details with the organizer before you go.`;
+const generated = `${e.title}: ${when}${e.where ? `, ${e.where}` : ''}. ${e.state === 'NV' ? 'Nevada' : 'California'} off-road event. Confirm dates and details with the organizer before you go.`;
 const seoDescription = e.note && e.note.length >= 70 ? e.note : generated;
 const ld = {
   '@context': 'https://schema.org', '@type': 'Event', name: e.title, startDate: e.date, endDate: e.end ?? e.date,
@@ -27,15 +27,19 @@ const specs = [
   { label: 'Date', value: when },
   ...(e.time ? [{ label: 'Time', value: e.time }] : []),
   ...(e.where ? [{ label: 'Where', value: e.where }] : []),
+  ...(e.organizer ? [{ label: 'Organizer', value: e.organizer }] : []),
+  ...(e.category ? [{ label: 'Category', value: e.category }] : []),
+  ...(e.state ? [{ label: 'State', value: e.state === 'NV' ? 'Nevada' : 'California' }] : []),
 ];
 ---
-<ContentPage title={e.title} seoTitle={seoTitle} seoDescription={seoDescription} description={e.note || `${e.title}, ${when}${e.where ? ', ' + e.where : ''}. California off-road event.`} path={path}
-  crumbs={[{ name: 'Home', href: '/' }, { name: 'CA offroad event calendar', href: '/events' }]}
+<ContentPage title={e.title} seoTitle={seoTitle} seoDescription={seoDescription} description={e.note || `${e.title}, ${when}${e.where ? ', ' + e.where : ''}. ${e.state === 'NV' ? 'Nevada' : 'California'} off-road event.`} path={path}
+  crumbs={[{ name: 'Home', href: '/' }, { name: 'California & Nevada Off-Road Events', href: '/events' }]}
   draft={e.post?.data.draft} specs={specs} specsTitle="Event details" extraLd={[ld]}>
   <Fragment slot="top">{over && <p><span class="tag warn">This event has passed</span></p>}</Fragment>
   {e.note && <p>{e.note}</p>}
   {Body && <Body />}
   {e.details && <p>{e.details}</p>}
+  {e.reg && e.reg !== e.url && <p><a class="btn ghost" href={e.reg} rel="noopener">Register &rarr;</a></p>}
   {e.url ? <p><a class="btn" href={e.url} rel="noopener">Official event page &rarr;</a></p> : <p class="meta">No official link posted yet. Check back or ask the organizer.</p>}
   <p class="meta">Dates and details can change. Confirm with the organizer before you go. <a href="/events">Back to the calendar</a></p>
 </ContentPage>

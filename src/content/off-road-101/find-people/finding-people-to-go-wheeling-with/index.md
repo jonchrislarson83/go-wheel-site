@@ -58,7 +58,7 @@ Organized events are another great way to meet people. Look for club runs, poker
 
 In California, events like Jeepers Jamboree, Jeep Jamboree USA runs and local club events bring together people from all over the place.
 
-Check out the [California Off-Road Event Calendar](/events) on this website to find upcoming events. Review vehicle requirements, trail difficulty and registration requirements before signing up.
+Check out the [California & Nevada Off-Road Events](/events) on this website to find upcoming events. Review vehicle requirements, trail difficulty and registration requirements before signing up.
 
 ## Volunteer at Trail Work Parties
 
