@@ -70,8 +70,11 @@ const techCards = (await Promise.all(featuredTech.map(async f => {
   <script is:inline>(function(){var v=document.currentScript.previousElementSibling;if(!v)return;var c=navigator.connection||{};
   /* Reduced motion or Data Saver: no video at all (nothing is downloaded), the poster image stays. */
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData){v.remove();return}
-  function go(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
-  v.addEventListener('playing',function(){v.classList.add('is-playing')});
+  var b=null,held=false;
+  function go(){if(held)return;var p=v.play();if(p&&p.catch)p.catch(function(){})}
+  /* The pause/play button only appears once the video is actually playing. */
+  function ctl(){if(b)return b;b=document.getElementById('hero-ctl');if(b)b.addEventListener('click',function(){held=!held;b.classList.toggle('is-paused',held);b.setAttribute('aria-label',held?'Play background video':'Pause background video');if(held)v.pause();else go()});return b}
+  v.addEventListener('playing',function(){v.classList.add('is-playing');var c=ctl();if(c)c.hidden=false});
   /* The video starts only after the page (and the poster image) has finished loading. Phones (same 760px breakpoint as the CSS) get the smaller 720 x 1280 files. */
   function start(){
     if(matchMedia('(max-width: 760px)').matches){var s=v.querySelectorAll('source');s[0].src='/videos/hero-loop-720.webm';s[1].src='/videos/hero-loop-720.mp4';v.load()}
@@ -84,6 +87,10 @@ const techCards = (await Promise.all(featuredTech.map(async f => {
     <div class="hp-hero-sub"><p>Real-world Jeep builds, trail reviews, technical advice and camping gear backed by over {YEARS} years of off-road experience.</p>
     <div class="hp-hero-btns"><a class="btn" href="/trails">Find Your Next Trail</a><a class="btn ghost" href="/map">Explore the Trail Map</a></div></div>
   </div></div>
+  <button type="button" class="hero-ctl" id="hero-ctl" aria-label="Pause background video" hidden>
+    <svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    <svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 4l13 8-13 8z"/></svg>
+  </button>
 </section>
 
 <div class="wrap">
@@ -116,6 +123,16 @@ const techCards = (await Promise.all(featuredTech.map(async f => {
       <p class="more"><a href="/news">View All Off-Road News &rarr;</a></p>
     </section>
   </div>
+  <script is:inline>(function(){var g=document.currentScript.previousElementSibling;if(!g||!g.classList.contains('verts'))return;
+  /* Phones/tablets (same 980px breakpoint as the CSS): move the existing sections into the order they are shown in (News, Trails, Events), so keyboard and screen-reader order match what is on screen. Desktop restores Trails, Events, News. Nothing is copied. */
+  var n=g.querySelector('.vert-news'),t=g.querySelector('.vert-trails'),e=g.querySelector('.vert-events');if(!n||!t||!e)return;
+  var mq=matchMedia('(max-width: 980px)');
+  function fix(){var want=mq.matches?[n,t,e]:[t,e,n],cur=[].slice.call(g.children);
+    if(cur.length===3&&cur.every(function(x,i){return x===want[i]}))return;
+    var a=document.activeElement,keep=a&&g.contains(a)?a:null;
+    want.forEach(function(x){g.appendChild(x)});
+    if(keep&&document.activeElement!==keep)keep.focus({preventScroll:true})}
+  fix();if(mq.addEventListener)mq.addEventListener('change',fix);else mq.addListener(fix)})();</script>
 
   {fv && <section class="fv" aria-labelledby="fv-h">
     <div class="yt" data-yt={fv.id} data-title={fvTitle}><a class="yt-play" href={`https://www.youtube.com/watch?v=${fv.id}`} aria-label={`Play video: ${fvTitle}`}><img src={`https://i.ytimg.com/vi/${fv.id}/sddefault.jpg`} alt="" width="640" height="480" loading="lazy" decoding="async" onerror={`this.onerror=null;this.src='https://i.ytimg.com/vi/${fv.id}/hqdefault.jpg'`} /><span class="yt-btn" aria-hidden="true"></span></a></div>
@@ -160,9 +177,15 @@ main{max-width:none;padding:0 0 3rem}
 .hp-hero p{max-width:34rem;margin-left:auto;margin-right:auto;font-size:clamp(1.05rem,1.7vw,1.3rem);line-height:1.5;color:#efeadb;margin-bottom:1.6rem;text-shadow:0 1px 10px rgba(0,0,0,.55)}
 .hp-hero-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem}
 .hp-hero-btns .btn{padding:.9rem 1.6rem;font-size:1.05rem}
+.hero-ctl{position:absolute;z-index:3;right:1rem;bottom:1rem;width:2.5rem;height:2.5rem;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(246,241,227,.55);background:rgba(12,15,14,.55);color:#f6f1e3;cursor:pointer;opacity:.8;transition:opacity .2s,background .2s}
+.hero-ctl[hidden]{display:none}
+.hero-ctl:hover{opacity:1;background:rgba(12,15,14,.8)}
+.hero-ctl:focus-visible{opacity:1;outline:2px solid var(--accent,#f6f1e3);outline-offset:2px}
+.hero-ctl .i-play{display:none}.hero-ctl.is-paused .i-play{display:block}.hero-ctl.is-paused .i-pause{display:none}
 @media(max-width:760px){
   .hp-hero{min-height:calc(100svh - 4.5rem);min-height:calc(100dvh - 4.5rem);min-height:max(33rem,calc(100dvh - 4.5rem));align-items:stretch}
   .hero-poster,.hero-video{object-position:50% 50%}
+  .hero-ctl{top:.75rem;bottom:auto;right:.75rem}
   .hp-hero-in .wrap{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-top:1.4rem;padding-bottom:1.6rem}
   .hp-hero h1{font-size:3.4rem;margin:0}
   .hp-hero p{font-size:1rem;margin-bottom:1rem}
