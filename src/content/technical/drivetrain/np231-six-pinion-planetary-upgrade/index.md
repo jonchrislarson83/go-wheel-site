@@ -8,6 +8,10 @@ category: drivetrain
 vehicles: [xj]
 difficulty: advanced
 tags: [jeep, cherokee-xj, np231, np241, np205, dana-300, doubler, transfer-case, drivetrain]
+cover: ./cover.webp
+coverAlt: "NP231 planetary gear carriers side by side, a six-pinion assembly next to a three-pinion assembly, with a Jeep on a rock trail"
+coverCaption: "AI-generated drivetrain illustration for educational purposes."
+coverPos: "50% 50%"
 sources:
   - { title: "Randy's Worldwide, GM NP241 1988-2000 parts catalog (planetary assembly numbers by year and pinion count)", url: "https://www.randysworldwide.com/import_export/NP241_1988-2000_GM_NP241.pdf" }
   - { title: "Torque King, NP241D transfer case input shaft and planet gear tooth differences (aftermarket manufacturer technical page, covers the Dodge NP241D)", url: "https://torqueking.com/products/sku-idn-400-np241d-transfer-case-input-shaft-planet-gear-tooth-differences" }

@@ -7,6 +7,10 @@ category: driveshafts
 vehicles: [xj, tj, jk, jlur]
 difficulty: intermediate
 tags: [driveshafts, vibration, pinion-angle, universal-joints, double-cardan, jeep]
+cover: ./cover.webp
+coverAlt: "Muddy U-joint and driveshaft on a rock trail with a lifted Jeep Wrangler Rubicon in the background"
+coverCaption: "AI-generated drivetrain illustration for educational purposes."
+coverPos: "50% 50%"
 sources:
   - { title: "Dana Spicer, Driveline Operating Angle Calculator", url: "https://spicerparts.com/calculators/driveline-operating-angle-calculator" }
   - { title: "Dana Spicer, Measuring Angles", url: "https://spicerparts.com/anglemaster/measuring-angles" }

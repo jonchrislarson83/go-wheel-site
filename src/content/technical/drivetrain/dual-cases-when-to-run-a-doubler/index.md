@@ -8,6 +8,10 @@ category: drivetrain
 vehicles: [xj, wagoneer, jlur]
 difficulty: advanced
 tags: [jeep, cherokee-xj, wagoneer, np231, dana-300, np205, atlas, doubler, dual-cases, crawl-ratio, drivetrain, rock-crawling, frogfab, six-pinion-planetary]
+cover: ./cover.webp
+coverAlt: "Two NP231 transfer cases bolted together as a doubler, one with the housing cut away to show the internal gears and chain"
+coverCaption: "AI-generated drivetrain illustration for educational purposes."
+coverPos: "50% 50%"
 sources:
   - { title: "FrogFab, doubler kits", url: "https://frogfab.myshopify.com/en-us/collections/kit-de-doubleur" }
   - { title: "Froehlich Suspension Technology, NP231 doubler adapter", url: "https://froehlichsuspension-com.3dcartstores.com/np231-doubler-adapter_p_14.html" }

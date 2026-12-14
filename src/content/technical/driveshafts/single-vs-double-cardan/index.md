@@ -7,6 +7,10 @@ category: driveshafts
 vehicles: [xj, tj, jk, jlur]
 difficulty: intermediate
 tags: [driveshafts, single-cardan, double-cardan, cv-joints, pinion-angle]
+cover: ./cover.webp
+coverAlt: "A single-cardan U-joint shown above a double-cardan (CV) joint on driveshafts"
+coverCaption: "AI-generated drivetrain illustration for educational purposes."
+coverPos: "50% 50%"
 sources:
   - { title: "Tom Wood's Custom Driveshafts, Driveline Geometry 101", url: "https://4xshaft.com/blogs/general-tech-info-articles/driveshaft-angles" }
   - { title: "Tom Wood's Custom Driveshafts, Choosing Between Single and Double Cardan Drive Shafts", url: "https://4xshaft.com/blogs/general-tech-info-articles/choosing-between-single-and-double-cardan-drive-shafts-for-your-jeep-or-truck" }
