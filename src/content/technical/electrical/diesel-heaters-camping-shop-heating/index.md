@@ -6,6 +6,10 @@ draft: false
 category: electrical
 vehicles: [universal]
 tags: [diesel-heater, camping, shop-heating, hcalory, jackery, power-station]
+cover: ./cover.webp
+coverAlt: "Red portable diesel heater blowing warm air, with a snowy tent camp on one side and a Jeep in a shop on the other"
+coverCaption: "AI-generated illustration, not a photo of my heater."
+coverPos: "50% 50%"
 ---
 
 I've been using diesel heaters for both supplemental shop heating and cold-weather camping. They're a relatively inexpensive heat source, but there are several things to consider when it comes to heating performance, installation and battery consumption.

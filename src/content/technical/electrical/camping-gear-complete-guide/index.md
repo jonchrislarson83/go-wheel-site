@@ -6,6 +6,10 @@ draft: false
 category: electrical
 vehicles: [universal]
 tags: [camping-gear, off-road-camping, trip-preparation, portable-power, jackery, cpap, diesel-heaters, recovery-equipment]
+cover: ./cover.webp
+coverAlt: "Off-road camp at sunset with a Jeep, rooftop tent, camp stove, cooler, portable power station, lantern and campfire"
+coverCaption: "AI-generated illustration, not my actual camp setup."
+coverPos: "50% 50%"
 affiliateDisclosure: true
 ---
 Over the years, I've accumulated a lot of camping equipment while exploring trails, attending off-road events, camping in the mountains and taking multi-day wheeling trips.

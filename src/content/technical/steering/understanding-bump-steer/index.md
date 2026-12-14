@@ -10,6 +10,10 @@ tags: [bump-steer, track-bar, drag-link, steering-geometry, solid-axle]
 sources:
   - { title: "Synergy Manufacturing, JL/JLU/JT Steering Correction Kit, part 8811-01 (manufacturer product page)", url: "https://www.synergymfg.com/jeep/jeep-jl-jlu/suspension-parts/jeep-jl-jlu-jt-steering-correction-kit.html" }
 related: ["technical/suspension/control-arms-vs-drop-brackets-vs-long-arms"]
+cover: ./cover.webp
+coverAlt: "Front of a lifted Jeep on rocks with the drag link and tie rod labeled and the front wheels flexing"
+coverCaption: "AI-generated steering illustration for educational purposes."
+coverPos: "50% 50%"
 ---
 
 <link rel="stylesheet" href="/css/gear-calc.css">

@@ -11,6 +11,9 @@ sources:
   - { title: "AEV, JL/JT Geometry Correction Brackets (manufacturer product page)", url: "https://aev-conversions.com/products/aev-jl-jt-geometry-correction-brackets" }
   - { title: "MetalCloak, HD Control Arm Pro'lignment Kit (manufacturer product page)", url: "https://metalcloak.com/jl-wrangler-hd-control-arm-pro-lignment-kit.html" }
 related: ["technical/steering/understanding-bump-steer", "rig-builds/big-red-xj"]
+cover: ./cover.webp
+coverAlt: "Four Jeeps in a line on a dry, rocky desert trail with mountains and a cloudy sky behind them"
+coverPos: "50% 50%"
 ---
 
 <link rel="stylesheet" href="/css/gear-calc.css">
