@@ -1,3 +1,4 @@
+import { social } from './site';
 // AMAZON STORE: every Amazon link in the header menu comes from this one file.
 // To add an Amazon Idea List: paste its full link between the quotes on its line below. An empty '' means "not ready":
 // that item is simply left out of the menu, so there is never a broken or placeholder link. Keep the ?tag=jonlarsongowh-20 part
@@ -19,9 +20,8 @@ export const AMAZON_MENU: { title: string; url: string }[] = [
 // Full-address sanity check used by the build tests: every Amazon link must carry the tracking tag.
 export const AMAZON_TAG = 'jonlarsongowh-20';
 
-// Header YouTube icon. This is the channel address Jon gave for the header icon.
-// (The footer and Videos page use social.youtube in site.ts, which is a different address. See the note in the update summary.)
-export const HEADER_YOUTUBE_URL = 'https://www.youtube.com/@blondejon83';
+// Header YouTube icon. Uses the same channel address as the footer and Videos page (social.youtube in site.ts), so there is one place to change it.
+export const HEADER_YOUTUBE_URL = social.youtube;
 
 // Link attributes every Amazon affiliate link must carry.
 export const AMAZON_REL = 'sponsored noopener noreferrer';
