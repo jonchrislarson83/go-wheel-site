@@ -30,6 +30,7 @@ export const navMain: NavItem[] = [
   { title: 'Home', href: '/' },
   { title: 'Trails', children: [{ title: 'Trail Reviews', href: '/trails' }, { title: 'National Forests', href: '/resources#forests' }] },
   { title: 'Trail Map', href: '/map' },
+  { title: 'Off-Road 101', href: '/off-road-101' },
   { title: 'Tech & Gear', children: [{ title: 'Technical Articles', href: '/technical' }, { title: 'Camping Gear', href: '/camping-gear' }, { title: 'My Rig Builds', href: '/rig-builds' }, { title: 'Build a Rig', href: '/build-a-rig' }] },
   // Amazon affiliate links (open in a new tab, rel=sponsored). Items with no address yet in src/data/amazon.ts are left out.
   { title: 'Amazon Store', amazon: true, children: AMAZON_MENU.filter(m => m.url).map(m => ({ title: m.title, href: m.url, external: true })) },
