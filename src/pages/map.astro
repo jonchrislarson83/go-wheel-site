@@ -1,52 +1,293 @@
 ---
 import Base from '../layouts/Base.astro';
-import { trails } from '../data/trails';
-import { pins } from '../data/pins';
 import Disclaimer from '../components/Disclaimer.astro';
-const marks = trails.filter(t => pins[t.slug]).map(t => ({ name: t.name, where: t.where, url: `/trails/${t.slug}`, video: t.videos[0]?.id ?? null, ll: pins[t.slug] }));
-const missing = trails.filter(t => !pins[t.slug]);
+import { getMapTrails, AVAIL } from '../lib/trailMap';
+// All trail data comes from src/lib/trailMap.ts (built from trails.ts + pins.ts + reviews + videos). Nothing to edit here.
+const { mapped, unpinned } = await getMapTrails();
+const diffs = [...new Set(mapped.map(t => t.difficulty).filter((d): d is string => !!d))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+const cats = (Object.keys(AVAIL) as (keyof typeof AVAIL)[]).map(k => ({ key: k, ...AVAIL[k] }));
+const config = { cats: Object.fromEntries(cats.map(c => [c.key, { label: c.label, color: c.color, glyph: c.glyph }])) };
 ---
 <Base title="California Off-Road Trail Map | Go Wheel with Jon" description="Explore California 4x4 trails with an interactive trail map featuring trail locations, reviews, videos and off-road planning resources.">
 <link slot="head" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <h1 class="pt">Trail review map</h1>
-<p class="lede">Trails from the reviews, zoom in to see each one. Pins show the general area of each trail, not the trailhead. Click a pin to open the review. Always check the <a href="/resources#forests">land manager and MVUM</a> before you go.</p>
+<p class="lede">Trails from the reviews, zoom in to see each one. Pins show the general area of each trail, not the trailhead. Hover or tap a pin for a quick preview, then open the review or watch the video. Always check the <a href="/resources#forests">land manager and MVUM</a> before you go.</p>
 <Disclaimer kind="map" />
-<div id="map" style="position:relative;left:50%;transform:translateX(-50%);width:min(1500px,96vw);height:82vh;min-height:560px;border:1px solid var(--line);border-radius:4px" role="application" aria-label="Map of California and Nevada trail reviews"></div>
-<script id="pins" type="application/json" set:html={JSON.stringify(marks)}></script>
+
+<div class="tm" id="tm">
+  <aside class="tm-side" id="tm-side" aria-label="Trail directory">
+    <div class="tm-tools">
+      <label class="sr" for="tm-q">Search trails by name or location</label>
+      <input id="tm-q" type="search" placeholder="Search name or location" autocomplete="off" />
+      <div class="tm-row">
+        <label class="sr" for="tm-diff">Filter by difficulty</label>
+        <select id="tm-diff"><option value="">All difficulties</option>{diffs.map(d => <option value={d}>{d}</option>)}</select>
+        <label class="sr" for="tm-av">Filter by content</label>
+        <select id="tm-av"><option value="all">All content</option>{cats.map(c => <option value={c.key}>{c.label}</option>)}<option value="custom" hidden>Custom (legend)</option></select>
+      </div>
+      <p class="tm-count" id="tm-count" role="status" aria-live="polite"></p>
+    </div>
+    <ul class="tm-list" id="tm-list">
+      {mapped.map(t => (
+        <li data-id={t.id}>
+          <button type="button" class="tm-item" data-id={t.id} aria-label={`${t.name}, ${t.location}. ${AVAIL[t.avail].label}. Show on map`}>
+            <span class="tm-th">{t.thumb ? <img src={t.thumb} alt="" width="96" height="54" loading="lazy" decoding="async" /> : <span class="tm-ph">GWWJ</span>}</span>
+            <span class="tm-tx">
+              <strong>{t.name}</strong>
+              <span class="tm-loc">{t.location}</span>
+              <span class="tm-meta">{t.difficulty && <span class="tm-diff">{t.difficulty}</span>}<span class="tm-badge" style={`--c:${AVAIL[t.avail].color}`}>{AVAIL[t.avail].label}</span></span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+    <p class="tm-none" id="tm-none" hidden>No trails match. Try a different search or reset the filters.</p>
+  </aside>
+
+  <div class="tm-mapwrap">
+    <button type="button" class="tm-toggle" id="tm-toggle" aria-controls="tm-side" aria-expanded="true">Hide directory</button>
+    <div id="map" role="application" aria-label="Map of California and Nevada trails. Each pin is a trail; use the directory for a text list."></div>
+    <div class="tm-leg" id="tm-leg">
+      <button type="button" class="tm-legtoggle" id="tm-legtoggle" aria-expanded="true" aria-controls="tm-legbody">Legend</button>
+      <div id="tm-legbody">
+        <ul>
+          {cats.map(c => (
+            <li><button type="button" class="tm-cat" data-cat={c.key} aria-pressed="true"><i style={`background:${c.color}`}>{c.glyph}</i><span>{c.label}</span><b data-n={c.key}>0</b></button></li>
+          ))}
+        </ul>
+        <div class="tm-legbtns"><button type="button" id="tm-reset">Show all / reset</button><button type="button" id="tm-fit">Fit map</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="tm-data" type="application/json" set:html={JSON.stringify({ trails: mapped, ...config })}></script>
 <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script is:inline>
-  var marks = JSON.parse(document.getElementById('pins').textContent);
-  var map = L.map('map').setView([38.5, -98.0], 4);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
-  marks.forEach(function (m) {
-    var el = document.createElement('div');
-    var a = document.createElement('a'); a.href = m.url; a.textContent = m.name + ' (open the review)'; a.style.fontWeight = '600';
-    var p = document.createElement('div'); p.textContent = m.where;
-    var holder = document.createElement('div'); holder.style.marginTop = '.5rem';
-    el.append(a, p, holder);
-    var marker = L.marker(m.ll).addTo(map).bindPopup(el, { minWidth: 320, maxWidth: 340 });
-    marker.on('popupopen', function () {
-      if (!m.video) { holder.textContent = 'Video coming soon.'; return; }
-      // Shows the video's picture first. The real player loads only when you click it.
-      var a = document.createElement('a'); a.href = 'https://www.youtube.com/watch?v=' + m.video; a.className = 'mapyt'; a.setAttribute('aria-label', 'Play video: ' + m.name);
-      var im = document.createElement('img'); im.src = 'https://i.ytimg.com/vi/' + m.video + '/hqdefault.jpg'; im.alt = ''; im.width = 320; im.height = 180;
-      var pb = document.createElement('span'); pb.className = 'mapyt-btn'; pb.setAttribute('aria-hidden', 'true');
-      a.append(im, pb);
+(function () {
+  var D = JSON.parse(document.getElementById('tm-data').textContent);
+  var T = D.trails, CATS = D.cats;
+  var $ = function (id) { return document.getElementById(id); };
+  var root = $('tm'), list = $('tm-list'), qEl = $('tm-q'), dEl = $('tm-diff'), aEl = $('tm-av');
+  if (typeof L === 'undefined') { $('map').textContent = 'The map could not load. The directory on the left still lists every trail.'; $('map').className = 'tm-fail'; }
+  var touch = window.matchMedia('(hover: none)').matches;
+  var narrow = window.matchMedia('(max-width: 820px)');
+  var map = null, byId = {}, active = null, hot = null;
+  T.forEach(function (t) { byId[t.id] = { t: t, marker: null, li: list.querySelector('li[data-id="' + t.id + '"]'), shown: true }; });
+  var on = {}; Object.keys(CATS).forEach(function (k) { on[k] = true; });
+
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function badge(a) { var b = el('span', 'tm-badge', CATS[a].label); b.style.setProperty('--c', CATS[a].color); return b; }
+  function card(t, full) {
+    var c = el('div', 'tm-card');
+    var th = el('div', 'tm-cth');
+    if (t.thumb) { var im = document.createElement('img'); im.src = t.thumb; im.alt = ''; im.width = 320; im.height = 180; if (!full) im.loading = 'lazy'; th.appendChild(im); }
+    else th.appendChild(el('span', 'tm-ph', 'Go Wheel with Jon'));
+    c.appendChild(th);
+    c.appendChild(el('strong', 'tm-cn', t.name));
+    c.appendChild(el('span', 'tm-loc', t.location));
+    var m = el('span', 'tm-meta'); if (t.difficulty) m.appendChild(el('span', 'tm-diff', t.difficulty)); m.appendChild(badge(t.avail)); c.appendChild(m);
+    return { box: c, thumb: th };
+  }
+  function popupFor(t) {
+    var p = card(t, true), box = p.box, th = p.thumb;
+    if (t.videoId) {
+      // The picture links to the video. The real player loads only when it is clicked.
+      var img = th.querySelector('img');
+      var a = el('a', 'tm-play'); a.href = t.videoUrl; a.setAttribute('aria-label', 'Play video: ' + t.name);
+      if (img) a.appendChild(img); a.appendChild(el('span', 'tm-playbtn')); th.replaceChildren(a);
       a.addEventListener('click', function (ev) {
         ev.preventDefault();
         var f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + m.video + '?autoplay=1';
-        f.title = m.name + ' video'; f.width = '320'; f.height = '180'; f.style.border = '0';
-        f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
-        holder.replaceChildren(f); f.focus();
+        f.src = 'https://www.youtube-nocookie.com/embed/' + t.videoId + '?autoplay=1'; f.title = t.name + ' video';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.setAttribute('loading', 'lazy');
+        th.replaceChildren(f); f.focus();
       });
-      holder.replaceChildren(a);
+    }
+    var links = el('div', 'tm-links');
+    if (t.reviewUrl) { var r = el('a', 'tm-btn', 'Read Trail Review'); r.href = t.reviewUrl; links.appendChild(r); }
+    if (t.videoUrl) { var w = el('a', 'tm-btn alt', 'Watch Video'); w.href = t.videoUrl; w.target = '_blank'; w.rel = 'noopener'; links.appendChild(w); }
+    if (!t.reviewUrl && !t.videoUrl) links.appendChild(el('span', 'tm-btn off', 'Coming Soon'));
+    box.appendChild(links);
+    return box;
+  }
+
+  // ---- filtering: one function decides what is visible, for the list, the pins and the legend counts
+  function textOk(t, q) { return !q || (t.name + ' ' + t.location + ' ' + (t.state || '')).toLowerCase().indexOf(q) > -1; }
+  function baseOk(t) { return textOk(t, qEl.value.trim().toLowerCase()) && (!dEl.value || t.difficulty === dEl.value); }
+  function apply() {
+    var shownN = 0, counts = {}; Object.keys(CATS).forEach(function (k) { counts[k] = 0; });
+    T.forEach(function (t) {
+      var r = byId[t.id], b = baseOk(t), vis = b && on[t.avail];
+      if (b) counts[t.avail]++;
+      r.shown = vis; if (vis) shownN++;
+      r.li.hidden = !vis;
+      if (map && r.marker) { if (vis && !map.hasLayer(r.marker)) r.marker.addTo(map); if (!vis && map.hasLayer(r.marker)) { if (active === t.id) map.closePopup(); map.removeLayer(r.marker); } }
     });
-    marker.on('popupclose', function () { holder.replaceChildren(); });
+    Object.keys(counts).forEach(function (k) { root.querySelector('[data-n="' + k + '"]').textContent = counts[k]; });
+    $('tm-count').textContent = 'Showing ' + shownN + ' of ' + T.length + ' trails';
+    $('tm-none').hidden = shownN > 0;
+    var keys = Object.keys(CATS), onK = keys.filter(function (k) { return on[k]; });
+    var custom = aEl.querySelector('option[value="custom"]');
+    if (onK.length === keys.length) aEl.value = 'all';
+    else if (onK.length === 1) aEl.value = onK[0];
+    else { custom.hidden = false; aEl.value = 'custom'; }
+    if (aEl.value !== 'custom') custom.hidden = true;
+    Array.prototype.forEach.call(root.querySelectorAll('.tm-cat'), function (b) { b.setAttribute('aria-pressed', on[b.dataset.cat] ? 'true' : 'false'); });
+  }
+  function setHot(id) {
+    if (hot && byId[hot]) { byId[hot].li.classList.remove('is-hl'); var e = byId[hot].marker && byId[hot].marker.getElement(); if (e) e.classList.remove('is-hl'); }
+    hot = id;
+    if (id && byId[id]) { byId[id].li.classList.add('is-hl'); var e2 = byId[id].marker && byId[id].marker.getElement(); if (e2) e2.classList.add('is-hl'); }
+  }
+  function setActive(id) {
+    if (active && byId[active]) byId[active].li.classList.remove('is-active');
+    active = id;
+    if (id) { byId[id].li.classList.add('is-active'); var li = byId[id].li, box = list; var top = li.offsetTop, h = li.offsetHeight;
+      if (top < box.scrollTop || top + h > box.scrollTop + box.clientHeight) box.scrollTop = Math.max(0, top - (box.clientHeight - h) / 2); }
+  }
+
+  // ---- map
+  if (map === null && typeof L !== 'undefined') {
+    map = L.map('map', { worldCopyJump: false }).setView([38.5, -98.0], 4);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+    T.forEach(function (t) {
+      var c = CATS[t.avail];
+      var icon = L.divIcon({ className: 'tm-pinwrap', html: '<span class="tm-pin" style="background:' + c.color + '">' + c.glyph + '</span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14], tooltipAnchor: [0, -14] });
+      var m = L.marker([t.lat, t.lng], { icon: icon, title: t.name + ' (' + c.label + ')', alt: t.name + ', ' + c.label, riseOnHover: true });
+      if (!touch) m.bindTooltip(function () { return card(t, false).box; }, { direction: 'top', opacity: 1, className: 'tm-tip' });
+      m.bindPopup(function () { return popupFor(t); }, { minWidth: 260, maxWidth: 300, className: 'tm-pop', autoPanPadding: [20, 20] });
+      m.on('mouseover', function () { setHot(t.id); }); m.on('mouseout', function () { setHot(null); });
+      m.on('popupopen', function () { setActive(t.id); setHot(t.id); if (narrow.matches) leg(false); });
+      m.on('popupclose', function () { if (active === t.id) setActive(null); });
+      m.on('add', function () { if (hot === t.id) setHot(t.id); });
+      byId[t.id].marker = m; m.addTo(map);
+    });
+    fit();
+    map.on('click', function () { setHot(null); });
+  }
+  function fit() { if (map && T.length > 1) map.fitBounds(T.map(function (t) { return [t.lat, t.lng]; }), { padding: [40, 40] }); }
+  function resize() { if (map) map.invalidateSize(); }
+
+  // ---- directory <-> map
+  list.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.tm-item'); if (!b || !map) return;
+    var r = byId[b.dataset.id]; if (!r.shown) return;
+    map.setView(r.marker.getLatLng(), Math.max(map.getZoom(), 10), { animate: true });
+    r.marker.openPopup();
+    if (narrow.matches) { document.getElementById('map').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   });
-  if (marks.length > 1) map.fitBounds(marks.map(function (m) { return m.ll; }), { padding: [40, 40] });
+  list.addEventListener('mouseover', function (ev) { var b = ev.target.closest('.tm-item'); if (b && !touch) setHot(b.dataset.id); });
+  list.addEventListener('mouseleave', function () { setHot(null); });
+  list.addEventListener('focusin', function (ev) { var b = ev.target.closest('.tm-item'); if (b) setHot(b.dataset.id); });
+  list.addEventListener('focusout', function () { setHot(null); });
+
+  // ---- controls (position of the map is left alone when filtering)
+  var t0; qEl.addEventListener('input', function () { clearTimeout(t0); t0 = setTimeout(apply, 80); });
+  dEl.addEventListener('change', apply);
+  aEl.addEventListener('change', function () {
+    var v = aEl.value; if (v === 'custom') return;
+    Object.keys(on).forEach(function (k) { on[k] = (v === 'all' || v === k); }); apply();
+  });
+  root.querySelectorAll('.tm-cat').forEach(function (b) { b.addEventListener('click', function () { on[b.dataset.cat] = !on[b.dataset.cat]; apply(); }); });
+  $('tm-reset').addEventListener('click', function () { qEl.value = ''; dEl.value = ''; Object.keys(on).forEach(function (k) { on[k] = true; }); apply(); });
+  $('tm-fit').addEventListener('click', fit);
+
+  // ---- collapsible directory and legend
+  var tg = $('tm-toggle'), lg = $('tm-legtoggle');
+  function dir(open) { root.classList.toggle('dir-closed', !open); tg.setAttribute('aria-expanded', open ? 'true' : 'false'); tg.textContent = open ? 'Hide directory' : 'Show directory'; setTimeout(resize, 260); resize(); }
+  function leg(open) { $('tm-legbody').hidden = !open; lg.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  tg.addEventListener('click', function () { dir(root.classList.contains('dir-closed')); });
+  lg.addEventListener('click', function () { leg($('tm-legbody').hidden); });
+  function layoutMode() { if (narrow.matches) { if (!root.dataset.m) { dir(false); leg(false); } root.dataset.m = '1'; } else { if (root.dataset.m) { dir(true); leg(true); } delete root.dataset.m; } resize(); }
+  (narrow.addEventListener ? narrow.addEventListener('change', layoutMode) : narrow.addListener(layoutMode));
+  layoutMode();
+  if (window.ResizeObserver && map) new ResizeObserver(function () { resize(); }).observe($('map'));
+  window.addEventListener('resize', resize);
+  if (typeof L !== 'undefined' && L.DomEvent) { L.DomEvent.disableClickPropagation($('tm-leg')); L.DomEvent.disableScrollPropagation($('tm-leg')); }
+  apply();
+})();
 </script>
-<style>.mapyt{position:relative;display:block;width:320px;height:180px;background:#000}.mapyt img{display:block;width:320px;height:180px;object-fit:cover}.mapyt-btn{position:absolute;left:50%;top:50%;width:60px;height:42px;margin:-21px 0 0 -30px;background:#e3b505;border-radius:10px}.mapyt-btn::after{content:"";position:absolute;left:23px;top:11px;border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #181c1b}</style>
+<style is:global>
+.tm{position:relative;left:50%;transform:translateX(-50%);width:min(1800px,98vw);height:82vh;min-height:560px;display:grid;grid-template-columns:minmax(290px,25%) 1fr;border:1px solid var(--line);border-radius:4px;background:var(--bg);overflow:hidden;transition:grid-template-columns .22s}
+.tm.dir-closed{grid-template-columns:0 1fr}
+.tm-side{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface);border-right:1px solid var(--line);overflow:hidden}
+.tm.dir-closed .tm-side{visibility:hidden;border:0}
+.tm-tools{padding:.7rem .7rem .5rem;border-bottom:1px solid var(--line);display:grid;gap:.45rem}
+.tm-tools input,.tm-tools select{width:100%;min-height:2.4rem;padding:.4rem .6rem;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;font:inherit;font-size:.92rem}
+.tm-tools input:focus,.tm-tools select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.tm-row{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.tm-count{margin:0;font-size:.82rem;color:var(--muted)}
+.tm-list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;position:relative;overscroll-behavior:contain}
+.tm-list li[hidden]{display:none}
+.tm-item{display:flex;gap:.65rem;width:100%;padding:.6rem .7rem;background:none;border:0;border-bottom:1px solid var(--line);border-left:4px solid transparent;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.tm-item:hover,.tm-list li.is-hl .tm-item{background:rgba(227,181,5,.10)}
+.tm-list li.is-active .tm-item{border-left-color:var(--accent);background:rgba(227,181,5,.16)}
+.tm-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tm-th{flex:none;width:96px;height:54px;background:#101413;border-radius:3px;overflow:hidden;display:block}
+.tm-th img{width:96px;height:54px;object-fit:cover;display:block}
+.tm-ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#2a302d;color:var(--accent);font:700 .7rem/1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-align:center}
+.tm-tx{display:grid;gap:.15rem;min-width:0;align-content:start}
+.tm-tx strong{font-size:.95rem;line-height:1.2}
+.tm-loc{font-size:.8rem;color:var(--muted);line-height:1.3;display:block}
+.tm-meta{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin-top:.1rem}
+.tm-diff{font-size:.72rem;padding:.08rem .4rem;border:1px solid var(--line);border-radius:999px;color:var(--text)}
+.tm-badge{font-size:.72rem;padding:.08rem .45rem;border-radius:999px;background:var(--c);color:#fff;font-weight:600}
+.tm-none{padding:1rem;color:var(--muted);margin:0}
+.tm-mapwrap{position:relative;min-width:0;min-height:0}
+#map{position:absolute;inset:0;background:#10151a}
+#map.tm-fail{display:flex;align-items:center;justify-content:center;padding:1rem;color:var(--muted);text-align:center}
+.tm-toggle{position:absolute;z-index:900;top:10px;left:54px;min-height:2.3rem;padding:.3rem .8rem;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:4px;font:600 .85rem 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer}
+.tm-toggle:hover,.tm-toggle:focus-visible,.tm-legbtns button:hover,.tm-cat:hover,.tm-legtoggle:hover{border-color:var(--accent);color:var(--accent)}
+.tm-toggle:focus-visible,.tm-cat:focus-visible,.tm-legbtns button:focus-visible,.tm-legtoggle:focus-visible,.tm-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tm-leg{position:absolute;z-index:900;top:10px;right:10px;background:rgba(34,40,38,.96);border:1px solid var(--line);border-radius:6px;padding:.35rem;color:var(--text);font-size:.82rem;max-width:min(240px,70vw)}
+.tm-leg ul{list-style:none;margin:0;padding:0;display:grid;gap:.2rem}
+.tm-legtoggle{display:block;width:100%;background:none;border:0;color:var(--accent);font:700 .8rem 'IBM Plex Sans',system-ui,sans-serif;text-align:left;padding:.25rem .35rem;cursor:pointer;text-transform:uppercase;letter-spacing:.06em}
+.tm-cat{display:flex;align-items:center;gap:.5rem;width:100%;min-height:2.1rem;padding:.2rem .4rem;background:none;border:1px solid transparent;border-radius:4px;color:var(--text);cursor:pointer;font:inherit;font-size:.82rem;text-align:left}
+.tm-cat i{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:20px;padding:0 3px;border-radius:999px;color:#fff;font:700 .62rem/1 system-ui,sans-serif;font-style:normal}
+.tm-cat span{flex:1}.tm-cat b{font-weight:600;color:var(--muted)}
+.tm-cat[aria-pressed=false]{opacity:.45}.tm-cat[aria-pressed=false] span{text-decoration:line-through}
+.tm-legbtns{display:flex;gap:.3rem;margin-top:.3rem;border-top:1px solid var(--line);padding-top:.35rem}
+.tm-legbtns button{flex:1;min-height:2.1rem;padding:.2rem .4rem;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;font:inherit;font-size:.76rem;cursor:pointer}
+.tm-pinwrap{background:none;border:0}
+.tm-pin{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.6);color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:-.02em;transition:transform .12s}
+.tm-pinwrap.is-hl .tm-pin,.tm-pinwrap:focus .tm-pin{transform:scale(1.3);box-shadow:0 0 0 3px #e3b505,0 2px 8px rgba(0,0,0,.7)}
+.tm-pinwrap:focus-visible{outline:none}
+.tm-pinwrap:focus-visible .tm-pin{box-shadow:0 0 0 3px #e3b505}
+.tm-tip.leaflet-tooltip,.tm-pop .leaflet-popup-content-wrapper{background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:6px;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.tm-tip.leaflet-tooltip-top:before{border-top-color:var(--accent)}
+.tm-pop .leaflet-popup-tip{background:var(--surface)}
+.tm-pop .leaflet-popup-content{margin:0;width:260px!important}
+.tm-pop a.leaflet-popup-close-button{color:#fff;background:rgba(0,0,0,.55);border-radius:0 6px 0 6px;width:28px;height:28px;padding:5px 0 0;font-size:20px;z-index:3}
+.tm-card{display:grid;gap:.2rem;width:260px;padding:0 0 .55rem;white-space:normal}
+.tm-card>*:not(.tm-cth){margin:0 .6rem}
+.tm-cth{aspect-ratio:16/9;background:#101413;border-radius:5px 5px 0 0;overflow:hidden;position:relative;margin-bottom:.3rem}
+.tm-cth img,.tm-cth iframe{width:100%;height:100%;display:block;object-fit:cover;border:0}
+.tm-cn{font-size:.98rem;line-height:1.2}
+.tm-play{display:block;position:relative;width:100%;height:100%}
+.tm-playbtn{position:absolute;left:50%;top:50%;width:54px;height:38px;margin:-19px 0 0 -27px;border-radius:10px;background:rgba(0,0,0,.72)}
+.tm-playbtn:after{content:'';position:absolute;left:21px;top:11px;border-left:16px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.tm-play:hover .tm-playbtn,.tm-play:focus-visible .tm-playbtn{background:#d6343b}
+.tm-links{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem!important}
+.tm-btn{display:inline-flex;align-items:center;min-height:2.2rem;padding:.25rem .7rem;border-radius:4px;background:var(--accent);color:#181c1b!important;font:600 .82rem 'IBM Plex Sans',system-ui,sans-serif;text-decoration:none!important}
+.tm-btn.alt{background:transparent;color:var(--accent)!important;border:1px solid var(--accent)}
+.tm-btn.off{background:#2a302d;color:var(--muted)!important}
+.tm-btn:hover{filter:brightness(1.1)}
+.leaflet-container{font-family:'IBM Plex Sans',system-ui,sans-serif}
+@media (max-width:820px){
+  .tm{display:flex;flex-direction:column;height:auto;min-height:0;transition:none;width:100vw;border-left:0;border-right:0;border-radius:0}
+  .tm-mapwrap{order:1;height:68vh;min-height:420px;flex:none}
+  .tm-side{order:2;max-height:60vh;border-right:0;border-top:1px solid var(--line)}
+  .tm.dir-closed .tm-side{display:none}
+  .tm-toggle{left:10px;top:auto;bottom:10px}
+  .tm-leg{max-width:210px}
+  .tm-card,.tm-pop .leaflet-popup-content{width:240px!important}
+}
+@media (prefers-reduced-motion:reduce){.tm,.tm-pin{transition:none}}
+</style>
+
+{unpinned.length > 0 && <>
 <h2>Pins coming</h2>
-<p class="meta">These trails don't have a map pin yet: {missing.map((t, i) => <><a href={`/trails/${t.slug}`}>{t.name}</a>{i < missing.length - 1 ? ', ' : ''}</>)}.</p>
+<p class="meta">These trails don't have a map pin yet: {unpinned.map((t, i) => <><a href={`/trails/${t.slug}`}>{t.name}</a>{i < unpinned.length - 1 ? ', ' : ''}</>)}.</p>
+</>}
 </Base>
