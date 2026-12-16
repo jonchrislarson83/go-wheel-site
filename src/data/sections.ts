@@ -1,3 +1,4 @@
+import { AMAZON_MENU } from './amazon';
 // Menu: two rows, everything visible, no dropdown.
 export const navRow1 = [
   { href: '/', title: 'Home' },
@@ -24,12 +25,14 @@ export const navRow2 = [
 ];
 
 // Main header menu (single row on desktop, accordion on mobile). A link with children becomes a dropdown.
-export type NavItem = { title: string; href?: string; icon?: 'search'; children?: { title: string; href: string }[] };
+export type NavItem = { title: string; href?: string; icon?: 'search'; amazon?: boolean; children?: { title: string; href: string; external?: boolean }[] };
 export const navMain: NavItem[] = [
   { title: 'Home', href: '/' },
   { title: 'Trails', children: [{ title: 'Trail Reviews', href: '/trails' }, { title: 'National Forests', href: '/resources#forests' }] },
   { title: 'Trail Map', href: '/map' },
   { title: 'Tech & Gear', children: [{ title: 'Technical Articles', href: '/technical' }, { title: 'Camping Gear', href: '/camping-gear' }, { title: 'My Rig Builds', href: '/rig-builds' }, { title: 'Build a Rig', href: '/build-a-rig' }] },
+  // Amazon affiliate links (open in a new tab, rel=sponsored). Items with no address yet in src/data/amazon.ts are left out.
+  { title: 'Amazon Store', amazon: true, children: AMAZON_MENU.filter(m => m.url).map(m => ({ title: m.title, href: m.url, external: true })) },
   { title: 'Calculators', href: '/tools' },
   { title: 'Videos', href: '/videos' },
   { title: 'Resources', children: [{ title: 'Off-Road 101', href: '/off-road-101' }, { title: 'Planning Your First Off-Road Trip', href: '/off-road-101/trip-planning/planning-your-first-off-road-trip' }, { title: 'Upcoming Events', href: '/events' }, { title: 'Weekly Off-Road News', href: '/news' }, { title: 'Trip Planner (Excel)', href: '/trip-planner' }, { title: 'Free Downloads & Checklists', href: '/free-downloads' }, { title: 'Permits & Regulations', href: '/permits-and-conditions' }, { title: 'Recommended Shops & Parts', href: '/recommended-shops' }, { title: 'Find a Local 4x4 Club', href: '/find-a-club' }, { title: 'All Resources', href: '/resources' }] },

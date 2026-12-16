@@ -1,9 +1,11 @@
 ---
 import { navMain } from '../data/sections';
+import { AMAZON_REL, HEADER_YOUTUBE_URL } from '../data/amazon';
+import { AMAZON_LINE } from '../data/legal';
 const { path } = Astro.props as { path: string };
 // A link counts as active when the page is at or under it. Links with a #anchor never count (they share a page with another link).
 const on = (h: string) => { if (h.includes('#')) return false; return h === '/' ? path === '/' : path === h || path.startsWith(h + '/'); };
-const items = navMain.map((n, i) => ({ ...n, id: 'dd' + i, active: n.href ? on(n.href) : (n.children ?? []).some(c => on(c.href)) }));
+const items = navMain.filter(n => !n.children || n.children.length > 0).map((n, i) => ({ ...n, id: 'dd' + i, active: n.href ? on(n.href) : (n.children ?? []).some(c => on(c.href)) }));
 ---
 <div class="mnav-wrap">
 <button class="mnav-toggle" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menu"><span class="bars" aria-hidden="true"></span><span class="mt">Menu</span></button>
@@ -13,7 +15,10 @@ const items = navMain.map((n, i) => ({ ...n, id: 'dd' + i, active: n.href ? on(n
       <li class={['dd', n.active && 'is-active'].filter(Boolean).join(' ')}>
         <button class="dd-btn" type="button" aria-expanded="false" aria-controls={n.id} aria-haspopup="true">{n.title}<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
         <ul class="dd-menu" id={n.id}>
-          {n.children.map(c => <li><a href={c.href} aria-current={on(c.href) ? 'page' : undefined}>{c.title}</a></li>)}
+          {n.children.map(c => c.external
+            ? <li><a href={c.href} target="_blank" rel={AMAZON_REL}>{c.title}<svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5l-6 6"/></svg><span class="sr"> (Amazon, opens in a new tab)</span></a></li>
+            : <li><a href={c.href} aria-current={on(c.href) ? 'page' : undefined}>{c.title}</a></li>)}
+          {n.amazon && <li class="dd-note" role="presentation">{AMAZON_LINE}</li>}
         </ul>
       </li>
     ) : (
@@ -25,6 +30,7 @@ const items = navMain.map((n, i) => ({ ...n, id: 'dd' + i, active: n.href ? on(n
     ))}
   </ul>
 </nav>
+<a class="yt-ico" href={HEADER_YOUTUBE_URL} target="_blank" rel="noopener noreferrer" aria-label="Go Wheel with Jon on YouTube (opens in a new tab)"><svg viewBox="0 0 28 20" aria-hidden="true" focusable="false"><rect width="28" height="20" rx="5.5" fill="#f00"/><path d="M11 5.8v8.4L18.5 10z" fill="#fff"/></svg></a>
 </div>
 <script is:inline>
 (function () {
@@ -53,8 +59,8 @@ const items = navMain.map((n, i) => ({ ...n, id: 'dd' + i, active: n.href ? on(n
     });
     dd.addEventListener('focusout', function (e) { if (!dd.contains(e.relatedTarget)) setDD(dd, false); });
     // Mouse: open on hover (desktop layout only)
-    dd.addEventListener('mouseenter', function () { if (window.matchMedia('(min-width:1241px) and (hover:hover)').matches) { closeAll(dd); setDD(dd, true); } });
-    dd.addEventListener('mouseleave', function () { if (window.matchMedia('(min-width:1241px) and (hover:hover)').matches) setDD(dd, false); });
+    dd.addEventListener('mouseenter', function () { if (window.matchMedia('(min-width:1321px) and (hover:hover)').matches) { closeAll(dd); setDD(dd, true); } });
+    dd.addEventListener('mouseleave', function () { if (window.matchMedia('(min-width:1321px) and (hover:hover)').matches) setDD(dd, false); });
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
@@ -63,11 +69,16 @@ const items = navMain.map((n, i) => ({ ...n, id: 'dd' + i, active: n.href ? on(n
     else if (nav.classList.contains('open')) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
   });
   document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) { closeAll(); } });
-  window.addEventListener('resize', function () { if (window.innerWidth > 1240) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); } });
+  window.addEventListener('resize', function () { if (window.innerWidth > 1320) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); } });
 })();
 </script>
 <style is:global>
-.mnav-wrap{position:relative}
+.mnav-wrap{position:relative;display:flex;align-items:center;gap:.5rem}
+.yt-ico{display:inline-flex;align-items:center;justify-content:center;width:2.6rem;height:2.6rem;border-radius:4px;flex:none}
+.yt-ico svg{width:1.7rem;height:auto;display:block;transition:transform .15s}
+.yt-ico:hover svg{transform:scale(1.1)}
+.ext{width:.7rem;height:.7rem;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7;flex:none;margin-left:.15rem}
+.dd-note{padding:.5rem .8rem .35rem;margin-top:.3rem;border-top:1px solid var(--line);font-size:.78rem;line-height:1.35;color:var(--muted);max-width:16rem}
 .mnav-toggle{display:none;align-items:center;gap:.55rem;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:.5rem .8rem;font:600 1rem 'IBM Plex Sans',sans-serif;cursor:pointer}
 .mnav-toggle:hover{border-color:var(--accent);color:var(--accent)}
 .mnav-toggle .bars,.mnav-toggle .bars::before,.mnav-toggle .bars::after{display:block;width:1.2rem;height:2px;background:currentColor;position:relative}
@@ -92,11 +103,12 @@ nav.mnav a[aria-current=page]{color:var(--accent)}
 .dd-menu a{padding:.55rem .8rem;white-space:normal}
 .dd-menu a:hover,.dd-menu a:focus-visible{background:rgba(227,181,5,.12);color:var(--accent)}
 .mnav-list>li:last-child .dd-menu,.mnav-list>li:nth-last-child(2) .dd-menu{left:auto;right:0}
-@media(max-width:1240px){
+@media(max-width:1320px){
   header{flex-wrap:nowrap!important;gap:.5rem 1rem!important}
   header .logo{min-width:0;font-size:1.4rem!important;white-space:nowrap}
   header .logo img{height:2.4rem!important;margin-right:.5rem!important}
   .mnav-toggle{display:inline-flex}
+  .yt-ico{width:2.4rem;height:2.4rem}
   nav.mnav{display:none;position:fixed;left:0;right:0;top:var(--hh,4.5rem);max-height:calc(100vh - var(--hh,4.5rem));overflow-y:auto;background:var(--bg);border-bottom:1px solid var(--line);padding:.5rem 1.5rem 1rem}
   nav.mnav.open{display:block}
   .mnav-list{flex-direction:column;align-items:stretch;gap:0}
@@ -107,4 +119,5 @@ nav.mnav a[aria-current=page]{color:var(--accent)}
   .dd-menu,.mnav-list>li:last-child .dd-menu,.mnav-list>li:nth-last-child(2) .dd-menu{position:static;box-shadow:none;border:0;border-left:2px solid var(--accent);border-radius:0;background:transparent;margin:0 0 .6rem .5rem;padding:0 0 0 .4rem;min-width:0}
   .mnav-searchtxt{display:inline}.mnav-search{justify-content:flex-start!important;gap:.6rem!important}
 }
+@media(max-width:480px){.mnav-toggle .mt{display:none}.mnav-toggle{padding:.5rem .7rem}.mnav-wrap{gap:.3rem}}
 </style>
