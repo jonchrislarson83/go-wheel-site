@@ -52,7 +52,7 @@ export async function getMapTrails(): Promise<{ mapped: MapTrail[]; unpinned: Tr
       state: STATES.find(s => t.where.includes(s)) ?? null,
       location: t.where, difficulty: difficultyOf(t), thumb,
       // Every trail has a page at /trails/<slug>; "review" is only claimed when a review actually exists.
-      reviewUrl: hasReview ? `/trails/${t.slug}` : null,
+      reviewUrl: hasReview ? `/trails/${t.slug}/` : null,
       videoId: vid, videoUrl: vid ? `https://www.youtube.com/watch?v=${vid}` : null,
       avail,
     });

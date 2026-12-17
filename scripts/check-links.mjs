@@ -150,7 +150,8 @@ if (fileSet.has('/robots.txt')) {
   const r = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
   if (!r.includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) urlIssues.push(`robots.txt: no "Sitemap: ${SITE_URL}/sitemap.xml" line`);
 }
-if (noSlashLinks) warns.push(`${noSlashLinks} internal link(s) are written without a trailing slash and go through one redirect (planned clean-up: Phase 2)`);
+if (noSlashLinks) urlIssues.push(`${noSlashLinks} internal page link(s) in the built HTML have no trailing slash (each costs a redirect). The trailing-slash-links step in astro.config.mjs should have fixed them`);
+if (fileSet.has('/search-index.json')) { try { const bad = JSON.parse(fs.readFileSync(path.join(DIST, 'search-index.json'), 'utf8')).filter(x => x.u && x.u.startsWith('/') && !slashOk(x.u)).length; if (bad) urlIssues.push(`search-index.json: ${bad} result address(es) have no trailing slash`); } catch { /* ignore */ } }
 
 const uniq = a => [...new Set(a)];
 console.log(`\n[check-links] ${info.pages} pages, ${info.links} internal links and files checked`);
