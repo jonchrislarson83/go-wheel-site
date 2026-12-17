@@ -1,7 +1,7 @@
 import { getPublicPosts, getEventItems, categoriesWithCounts, vehiclesWithCounts, tagsWithCounts } from '../lib/content';
 import { trails } from '../data/trails';
 import { staticPaths } from '../data/taxonomy';
-import { SITE_URL } from '../data/site';
+import { absUrl } from '../data/site';
 // Drafts never appear here: getPublicPosts() leaves them out in every kind of build.
 export async function GET() {
   const posts = (await getPublicPosts()).filter(p => p.data.type !== 'trail-review' && p.data.type !== 'event');
@@ -18,6 +18,6 @@ export async function GET() {
     .concat(posts.map(p => ({ u: p.url, m: lm(p.data.updated ?? p.data.date) })));
   // A published trail review also refreshes its trail page's date.
   for (const p of all.filter(p => p.data.type === 'trail-review')) { const x = urls.find(u => u.u === p.url); if (x) x.m = lm(p.data.updated ?? p.data.date); }
-  const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(x => `<url><loc>${SITE_URL}${x.u}</loc>${x.m ? `<lastmod>${x.m}</lastmod>` : ''}</url>`).join('')}</urlset>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(x => `<url><loc>${absUrl(x.u)}</loc>${x.m ? `<lastmod>${x.m}</lastmod>` : ''}</url>`).join('')}</urlset>`;
   return new Response(xml, { headers: { 'Content-Type': 'application/xml' } });
 }

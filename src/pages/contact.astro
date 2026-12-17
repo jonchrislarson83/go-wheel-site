@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Disclaimer from '../components/Disclaimer.astro';
-import { WEB3FORMS_KEY, SITE_URL } from '../data/site';
+import { WEB3FORMS_KEY, absUrl } from '../data/site';
 ---
 <Base title="Contact Go Wheel with Jon" description="Send Jon a message about trails, Jeep builds, technical questions, gear or a broken link on the site.">
 <article>
@@ -11,7 +11,7 @@ import { WEB3FORMS_KEY, SITE_URL } from '../data/site';
   <input type="hidden" name="access_key" value={WEB3FORMS_KEY}>
   <input type="hidden" name="subject" value="New message from the Go Wheel with Jon site">
   <input type="hidden" name="from_name" value="Go Wheel with Jon site">
-  <input type="hidden" name="redirect" value={`${SITE_URL}/thanks`}>
+  <input type="hidden" name="redirect" value={absUrl('/thanks')}>
   <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
   <label for="name">Your name</label><input id="name" name="name" required>
   <label for="email">Your email (so I can reply)</label><input id="email" type="email" name="email" required>

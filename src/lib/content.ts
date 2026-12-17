@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { SITE_URL, SITE_NAME, social } from '../data/site';
+import { SITE_URL, SITE_NAME, social, absUrl } from '../data/site';
 import { categories101 } from '../data/offroad101';
 import { categoryLabel, vehicleLabel, contentTypes, typeForFolder, urlFor, staticPaths, categories, vehicleList, type ContentType } from '../data/taxonomy';
 import { trails } from '../data/trails';
@@ -49,7 +49,7 @@ export const sectionInfo: Record<string, { label: string; href: string; ld: stri
 export const fmtDate = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 export const slugify = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const eventSlug = (e: { date: string; title: string }) => `${e.date}-${slugify(e.title)}`.slice(0, 90).replace(/-$/, '');
-export const abs = (p: string) => (p.startsWith('http') ? p : SITE_URL + p);
+export const abs = absUrl;   // page addresses get the trailing slash; files and full addresses are left alone
 export const tagLabel = (t: string) => t.replace(/-/g, ' ');
 const SLUG_OK = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 

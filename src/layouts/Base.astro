@@ -4,7 +4,7 @@ import { navRow1, navRow2 } from '../data/sections';
 import MainNav from '../components/MainNav.astro';
 import { AMAZON_LINE } from '../data/legal';
 import { seoOverrides, fitTitle, fitDescription } from '../data/seo-overrides';
-import { social, SITE_URL, SITE_NAME, BUTTONDOWN_USER, CF_ANALYTICS_TOKEN, GSC_VERIFICATION, GA_MEASUREMENT_ID, GA_HOSTS, INDEXABLE, SHOW_BUILD, BUILD_LABEL, SOCIAL_IMAGE, SOCIAL_DEFAULT_SIZE, SOCIAL_IMAGE_ALT } from '../data/site';
+import { social, SITE_URL, absUrl, SITE_NAME, BUTTONDOWN_USER, CF_ANALYTICS_TOKEN, GSC_VERIFICATION, GA_MEASUREMENT_ID, GA_HOSTS, INDEXABLE, SHOW_BUILD, BUILD_LABEL, SOCIAL_IMAGE, SOCIAL_DEFAULT_SIZE, SOCIAL_IMAGE_ALT } from '../data/site';
 const { title = SITE_NAME, description = 'Jeep builds, wrenching, trail reviews and camping gear from Jon in Colfax, California.', image, imageWidth, imageHeight, imageAlt, extraJsonLd = [], ogType = 'website', published, modified, noindex = false, collection = false } = Astro.props;
 const path = Astro.url.pathname;
 // Search-engine title and description: a per-page override (src/data/seo-overrides.ts) wins, then the page's own. Brand is added only when it fits in about 60 characters.
@@ -24,8 +24,8 @@ const ogImage: string = image ?? defaultSocial ?? SOCIAL_IMAGE;
 const ogW: number | undefined = image ? imageWidth : defaultSocial ? SOCIAL_DEFAULT_SIZE.width : undefined;
 const ogH: number | undefined = image ? imageHeight : defaultSocial ? SOCIAL_DEFAULT_SIZE.height : undefined;
 const ogAlt: string = image ? (imageAlt || title) : defaultSocial ? SOCIAL_IMAGE_ALT : SOCIAL_IMAGE_ALT + ' logo';
-const abs = (p: string) => p.startsWith('http') ? p : SITE_URL + p;
-const canonical = SITE_URL + (path === '/' ? '/' : path.replace(/\/$/, ''));
+const abs = absUrl;
+const canonical = absUrl(path);
 const jsonld = path === '/' ? [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE_URL + '/', inLanguage: 'en-US', publisher: { '@type': 'Organization', name: SITE_NAME } },
   { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/', logo: abs('/images/logo600.png'), sameAs: [social.youtube, social.instagram, social.facebook].filter(Boolean) },

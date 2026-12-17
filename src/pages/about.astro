@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Pic from '../components/Pic.astro';
-import { social, SITE_URL } from '../data/site';
+import { social, absUrl } from '../data/site';
 import { getPhoto } from '../lib/photos';
 import { fromMeta } from '../lib/photos';
 import bigRedCover from '../content/rig-builds/big-red-xj/cover.webp';
@@ -45,7 +45,7 @@ const rigs = [
     'After spending decades primarily building and wheeling Jeeps, the Ranger Raptor gives me an opportunity to experience a different off-road platform and share my ownership experiences, modifications and lessons learned.'] },
 ];
 ---
-<Base title={title} description={description} extraJsonLd={[{ '@context': 'https://schema.org', '@type': 'ProfilePage', name: title, url: SITE_URL + '/about', mainEntity: { '@type': 'Person', name: 'Jon Larson', url: SITE_URL + '/about', sameAs: [social.youtube, social.instagram, social.facebook].filter(Boolean) } }]}>
+<Base title={title} description={description} extraJsonLd={[{ '@context': 'https://schema.org', '@type': 'ProfilePage', name: title, url: absUrl('/about'), mainEntity: { '@type': 'Person', name: 'Jon Larson', url: absUrl('/about'), sameAs: [social.youtube, social.instagram, social.facebook].filter(Boolean) } }]}>
 <article class="about">
 <h1>About Jon</h1>
 
