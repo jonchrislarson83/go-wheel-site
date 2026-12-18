@@ -53,6 +53,6 @@ For vehicle-based camping, that isn't necessarily a problem, but packed size is 
 
 ## Related camping gear
 
-- [Tents](/camping-gear/tents)
+- [Tents & Canopies](/camping-gear/tents/)
 - [Air Mattresses](/camping-gear/air-mattresses)
 - [Diesel Heaters](/camping-gear/diesel-heaters)

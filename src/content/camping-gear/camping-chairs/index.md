@@ -31,5 +31,5 @@ I found another heavy-duty camping chair that looks like a promising alternative
 
 ## Related camping gear
 
-- [Tents](/camping-gear/tents)
+- [Tents & Canopies](/camping-gear/tents/)
 - [Camp Kitchen](/camping-gear/camp-kitchen)

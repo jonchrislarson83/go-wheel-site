@@ -39,4 +39,4 @@ When camping in colder temperatures, consider adding insulation between yourself
 ## Related camping gear
 
 - [Sleeping Bags](/camping-gear/sleeping-bags)
-- [Tents](/camping-gear/tents)
+- [Tents & Canopies](/camping-gear/tents/)

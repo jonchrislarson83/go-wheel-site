@@ -6,7 +6,7 @@ import { trails } from '../../data/trails';
 const allGear = (await getPosts()).filter(p => p.data.section === 'camping-gear');
 // kind: review in a post's front matter = gear review. Everything else is a trip log.
 const gearSlugs = new Set(gearArticles.map(g => g.slug));
-const reviews = allGear.filter(p => p.data.kind === 'review' && !gearSlugs.has(p.slug));  // the 15 category articles are listed under Gear by type
+const reviews = allGear.filter(p => p.data.kind === 'review' && !gearSlugs.has(p.slug));  // the 16 category articles are listed under Gear by type
 const logs = allGear.filter(p => p.data.kind !== 'review');
 const groups: { name: string; items: typeof logs }[] = [];
 for (const l of logs) {
@@ -47,12 +47,13 @@ for (const l of logs) {
 <div class="cl" data-cl-key="gearChecklist" data-cl-unit="packed">
 <div class="cl-top"><span class="cl-count" aria-live="polite"></span><div class="cl-acts"><button class="cl-print" type="button">Print</button><button class="cl-clear" type="button">Clear all</button></div></div>
 <div class="cl-bar" role="progressbar" aria-label="Packing progress" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span></span></div>
-{checklist.map(g => <><h3 class="cl-group">{g.group}</h3><ul class="cl-list">{g.items.map(i => <li><label class="cl-row"><input type="checkbox" data-k={`${g.group}|${i}`} /><span>{i}</span></label></li>)}</ul></>)}
+{checklist.map(g => <><h3 class="cl-group">{g.group}</h3><ul class="cl-list">{g.items.map(i => { const text = typeof i === 'string' ? i : i.text; return <li><label class="cl-row"><input type="checkbox" data-k={`${g.group}|${text}`} /><span>{text}</span></label>{typeof i !== 'string' && <a class="cl-aff" href={i.url} target="_blank" rel="sponsored nofollow noopener">Check Price on Amazon<span class="aff-label"> (affiliate link)</span></a>}</li>; })}</ul></>)}
 </div>
 </section>
 <link rel="stylesheet" href="/css/checklist.css" />
 <style>
 @media print{header,footer{display:none}}
+.cl-aff{display:inline-block;margin:0 0 .35rem 2.1rem;font-size:.85rem;color:var(--accent)}
 </style>
 <script is:inline src="/js/checklist.js" defer></script>
 {seasons.map(s => <><h2 id={`season-${s.id}`}>{s.title} gear</h2>{logs.filter(l => l.data.season === s.id).length === 0 ? <p class="todo">What I bring in the {s.title.toLowerCase()}: coming soon.</p> : <ul>{logs.filter(l => l.data.season === s.id).map(l => <li><a href={l.url}>{l.data.title}</a></li>)}</ul>}</>)}

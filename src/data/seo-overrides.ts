@@ -27,7 +27,8 @@ export const seoOverrides: Record<string, { title?: string; description?: string
   '/camping-gear/refrigerators-and-coolers': { title: '12V Refrigerator vs Cooler for Camping' },
   '/camping-gear/sleeping-bags': { title: 'Sleeping Bags for Off-Road Camping, Summer to Snow' },
   '/camping-gear/solar-and-battery': { title: 'Portable Power and Solar for Camping', description: 'How I power a CPAP, refrigerator, Starlink and a diesel heater on camping trips with Jackery power stations and a 100-watt solar panel, with real runtimes.' },
-  '/camping-gear/tents': { title: 'Camping Tents for Off-Road Trips', description: 'What I look for in a camping tent, the ALPS Mountaineering Meramac and Ozark Trail pop-up tent I use, and why advertised tent capacity can be misleading.' },
+  '/camping-gear/tents': { title: 'Tents & Canopies for Off-Road Camping', description: 'What I look for in a camping tent, the ALPS Mountaineering Meramac and Ozark Trail pop-up tent I use, my compact canopy, and why advertised tent capacity misleads.' },
+  '/camping-gear/compact-canopies': { title: 'Compact Canopies and EZ Ups for Camping', description: 'A lightweight compact canopy that packs down small and gives shade at camp without eating up cargo space in the Jeep, compared with bulky traditional EZ Ups.' },
   '/camping-gear/tools-and-spare-parts': { title: 'Tools and Spare Parts for Remote Camping, Wheeling' },
   '/camping-gear/trip-preparation': { title: 'Camping and Off-Road Trip Preparation Checklist', description: 'How I plan gear for camping and off-road trips by season, weather, trail difficulty, trip length and charging options, plus my printable camping gear checklist.' },
   // Rig builds

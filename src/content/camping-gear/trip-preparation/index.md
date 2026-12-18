@@ -61,7 +61,8 @@ The checklist includes equipment for:
 ## Related camping gear
 
 - [Sleeping Bags](/camping-gear/sleeping-bags)
-- [Tents](/camping-gear/tents)
+- [Tents & Canopies](/camping-gear/tents/)
+- [Compact Canopies and EZ Ups I Like](/camping-gear/compact-canopies/)
 - [Camping Chairs](/camping-gear/camping-chairs)
 - [Camp Kitchen](/camping-gear/camp-kitchen)
 - [Air Mattresses](/camping-gear/air-mattresses)

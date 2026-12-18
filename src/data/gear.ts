@@ -14,7 +14,7 @@ export const gearBoxes: GearBox[] = [
       'The Deer Hunter bag is big and bulky for a -10\u00b0 rating.',
       'I usually grab a 0\u00b0 XXL Teton. I hate small sleeping bags, and I am 6\'1\" and 240 lbs.',
     ] },
-  { id: 'tents', title: 'Tents', blurb: 'Ground tents, rooftop options and what survives wind.',
+  { id: 'tents', title: 'Tents & Canopies', blurb: 'Ground tents, rooftop options and what survives wind.',
     notes: [
       'I like a two-door, clip-on pole style tent. A lot of cheap tents leak through in heavy rain, and a second door is nice to have.',
     ],
@@ -77,20 +77,23 @@ export const seasons = [
 ] as const;
 
 // Camping checklist, from Jon's gear list. Edit, add or remove items here.
-export const checklist: { group: string; items: string[] }[] = [
+// An item is plain text, or { text, url } to show a "Check Price on Amazon" link beside it.
+export const CANOPY_URL = 'https://link.amazon/B0d8mOlmD';
+export const checklist: { group: string; items: (string | { text: string; url: string })[] }[] = [
   { group: 'Inside the tent', items: ['Tent', 'Sleeping bag(s)', 'Clothing bag', 'Spare boots', 'Spare jacket', 'Air mattress or cot', 'Pump for the mattress', 'CPAP / Jackery', 'Pillow(s)', 'Wool blanket', 'Small table', 'Medications'] },
   { group: 'Kitchen', items: ['Kitchen box', '2.5 gal water jug', 'Water bottles', 'Fold-up table', 'Cooler or 12V fridge', 'Dry food tote', 'Stove and fuel', 'Paper towels'] },
-  { group: 'Camp gear', items: ['Chair(s)', '(2) Sak-It trash bags', 'Fold-up table', 'Ladder golf', 'Ammo', 'Lanterns', 'Headlamp', 'Welding / fire gloves', 'Bluetooth speaker'] },
+  { group: 'Camp gear', items: ['Chair(s)', { text: 'Compact canopy / shade shelter', url: CANOPY_URL }, '(2) Sak-It trash bags', 'Fold-up table', 'Ladder golf', 'Ammo', 'Lanterns', 'Headlamp', 'Welding / fire gloves', 'Bluetooth speaker'] },
   { group: 'Recovery and emergency', items: ['Shovel, axe, chainsaw', 'Tow strap', 'Med kit', 'Maps / apps', 'Freeze-dried food', 'Fire extinguisher'] },
   { group: 'Tools', items: ['Tool bag', 'Spare parts', 'Air compressor', 'Jump starter', 'Fire extinguisher', 'Tire repair kit', 'Duct tape and gloves', 'Ratchet straps', 'Bottle jack', 'Zip ties'] },
   { group: 'Air down', items: ['Tire valve stem remover (for airing down)', 'Tire gauge'] },
   { group: 'Misc', items: ['Radios (GMRS, Ham)', 'Sunscreen and bug spray', 'Paper plates and Sharpies', 'Hand warmers', 'Toilet paper and wag bags', 'Fold-up toilet'] },
 ];
 
-// The 15 camping gear articles (src/content/camping-gear/<slug>/). The landing page lists them from here.
+// The 16 camping gear articles (src/content/camping-gear/<slug>/). The landing page lists them from here.
 export const gearArticles: { slug: string; title: string; blurb: string }[] = [
   { slug: 'sleeping-bags', title: 'Sleeping bags', blurb: 'What I sleep in and what temperature it handles.' },
-  { slug: 'tents', title: 'Tents', blurb: 'Ground tents and choosing the right size.' },
+  { slug: 'tents', title: 'Tents & Canopies', blurb: 'Ground tents, compact canopies, camp shelters and choosing the right size.' },
+  { slug: 'compact-canopies', title: 'Compact Canopies and EZ Ups I Like', blurb: 'Super compact, lightweight canopies that provide shade around camp without taking up a ton of room in the Jeep.' },
   { slug: 'camping-chairs', title: 'Camping chairs', blurb: 'Heavy-duty chairs that last.' },
   { slug: 'camp-kitchen', title: 'Camp kitchen', blurb: 'Stoves, cookware, supplies and the kitchen box.' },
   { slug: 'air-mattresses', title: 'Air mattresses', blurb: 'Sleeping comfort and how long they last.' },

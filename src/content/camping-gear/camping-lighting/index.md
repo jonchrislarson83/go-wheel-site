@@ -46,4 +46,4 @@ Having both hands available makes a headlamp particularly convenient.
 ## Related camping gear
 
 - [Camp Kitchen](/camping-gear/camp-kitchen)
-- [Tents](/camping-gear/tents)
+- [Tents & Canopies](/camping-gear/tents/)

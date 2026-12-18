@@ -23,7 +23,7 @@ export const absUrl = (p: string): string => /^https?:\/\//i.test(p) ? p : SITE_
 export const INDEXABLE = true;
 // Build stamp in the footer. Set SHOW_BUILD to false at launch to hide it.
 export const SHOW_BUILD = true;
-export const BUILD_LABEL = 'Build v97, Dec 17, 2026';
+export const BUILD_LABEL = 'Build v101, Dec 17, 2026';
 // Google Search Console: paste the verification code (the content="..." part) here when you set it up at launch. Blank means off.
 export const GSC_VERIFICATION = '';
 // Social sharing image (1200x630 is ideal). Put the file in public/images. Falls back to the logo until you add it.

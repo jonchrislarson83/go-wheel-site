@@ -53,4 +53,4 @@ Test your own setup before relying on it during a remote camping trip.
 ## Related camping gear
 
 - [Solar and Portable Battery Power](/camping-gear/solar-and-battery)
-- [Tents](/camping-gear/tents)
+- [Tents & Canopies](/camping-gear/tents/)

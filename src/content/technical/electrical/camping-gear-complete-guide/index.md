@@ -68,7 +68,7 @@ For vehicle-based camping, that isn't necessarily a problem, but packed size is 
 
 [Read the full sleeping bags page](/camping-gear/sleeping-bags)
 
-## 2. Tents
+## 2. Tents & Canopies
 
 I primarily use traditional ground tents. I like having enough room to stand up, move around, change clothes and organize my equipment.
 
@@ -108,13 +108,21 @@ With approximately 140 square feet of floor space, we have room for:
 
 The extra space makes camping together much more comfortable.
 
+### Compact Canopies and EZ Ups
+
+I really like my compact canopy because it's super lightweight and packs down incredibly small. Traditional EZ Ups can take up a lot of valuable cargo space, especially when you're packing a Jeep for a multi-day trip. This is a great way to have shade around camp without hauling a bulky canopy.
+
+<p><a class="btn" href="https://link.amazon/B0d8mOlmD" target="_blank" rel="sponsored nofollow noopener">Check Price on Amazon</a> <span class="aff-label">(affiliate link)</span></p>
+
+Read more in [Compact Canopies and EZ Ups I Like](/camping-gear/compact-canopies/).
+
 ### Choosing the right tent size
 
 Think about what will actually be inside your tent rather than relying entirely on the advertised sleeping capacity.
 
 Air mattresses, clothing bags, dogs, medical equipment and other camping gear take up a significant amount of floor space.
 
-[Read the full tents page](/camping-gear/tents)
+[Read the full tents & canopies page](/camping-gear/tents/)
 
 ## 3. Camping Chairs
 
