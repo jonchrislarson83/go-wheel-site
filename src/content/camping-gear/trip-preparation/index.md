@@ -60,6 +60,7 @@ The checklist includes equipment for:
 
 ## Related camping gear
 
+- New to this? Start with [Off-Road Essentials: What to Bring Wheeling](/off-road-101/essential-equipment/off-road-essentials-what-to-bring-wheeling/), with a day trip and multiday packing checklist.
 - [Sleeping Bags](/camping-gear/sleeping-bags)
 - [Tents & Canopies](/camping-gear/tents/)
 - [Compact Canopies and EZ Ups I Like](/camping-gear/compact-canopies/)

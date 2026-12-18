@@ -135,6 +135,8 @@ For shelter, sleeping and cooking gear, see my [Camping Gear guide](/technical/e
 
 Only clear obstacles where permitted and when it can be done safely.
 
+For the longer version, with communications, maps, lighting, camping gear and an interactive packing checklist, read [Off-Road Essentials: What to Bring Wheeling](/off-road-101/essential-equipment/off-road-essentials-what-to-bring-wheeling/).
+
 ## Build Your Equipment Collection Over Time
 
 Your equipment collection will grow alongside your rig and skill set. Every time you're working on your rig in the garage, pay attention to what tools you're using and what parts you might need on the trail.

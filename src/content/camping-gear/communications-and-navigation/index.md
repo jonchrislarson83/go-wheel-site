@@ -56,5 +56,6 @@ I prefer having multiple navigation and communication options available when tra
 
 ## Related camping gear
 
+- New to this? Start with [Off-Road Essentials: What to Bring Wheeling](/off-road-101/essential-equipment/off-road-essentials-what-to-bring-wheeling/), with a day trip and multiday packing checklist.
 - [Solar and Portable Battery Power](/camping-gear/solar-and-battery)
 - [Trip Preparation](/camping-gear/trip-preparation)

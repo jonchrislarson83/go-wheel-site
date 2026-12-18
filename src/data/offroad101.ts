@@ -65,10 +65,12 @@ export const guideSections: { title: string; categories: string[]; articles: { i
   { title: 'Getting Started', categories: ['getting-started', 'know-your-vehicle'], articles: [
     { id: 'off-road-101/getting-started/how-to-get-started-off-roading', label: 'How to Get Started Off-Roading' },
     { id: 'off-road-101/know-your-vehicle/understanding-your-vehicles-capabilities', label: "Understanding Your Vehicle's Capabilities" },
-    { id: 'off-road-101/know-your-vehicle/understanding-4wd-and-lockers', label: 'Understanding 4WD and Lockers' } ] },
+    { id: 'off-road-101/know-your-vehicle/understanding-4wd-and-lockers', label: 'Understanding 4WD and Lockers' },
+    { id: 'off-road-101/know-your-vehicle/what-are-lockers', label: 'What Are Lockers?' } ] },
   { title: 'Preparing for the Trail', categories: ['find-your-first-trail', 'essential-equipment', 'vehicle-modifications'], articles: [
     { id: 'off-road-101/find-your-first-trail/finding-your-first-trail', label: 'Finding Your First Trail' },
     { id: 'off-road-101/find-your-first-trail/understanding-trail-difficulty', label: 'Understanding Trail Difficulty' },
+    { id: 'off-road-101/essential-equipment/off-road-essentials-what-to-bring-wheeling', label: 'Off-Road Essentials: What to Bring Wheeling' },
     { id: 'off-road-101/essential-equipment/essential-off-road-equipment', label: 'Essential Off-Road Equipment' },
     { id: 'off-road-101/vehicle-modifications/vehicle-modifications-what-you-need-and-what-you-dont', label: "What You Need and What You Don't" } ] },
   { title: 'Behind the Wheel', categories: ['driving-techniques', 'getting-unstuck'], articles: [

@@ -67,5 +67,6 @@ Keep bystanders away from loaded recovery equipment.
 
 ## Related camping gear
 
+- New to this? Start with [Off-Road Essentials: What to Bring Wheeling](/off-road-101/essential-equipment/off-road-essentials-what-to-bring-wheeling/), with a day trip and multiday packing checklist.
 - [Tools and Spare Parts](/camping-gear/tools-and-spare-parts)
 - [Trip Preparation](/camping-gear/trip-preparation)

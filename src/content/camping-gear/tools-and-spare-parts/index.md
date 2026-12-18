@@ -54,5 +54,6 @@ I've put together videos covering trail preparation, tools and equipment.
 
 ## Related camping gear
 
+- New to this? Start with [Off-Road Essentials: What to Bring Wheeling](/off-road-101/essential-equipment/off-road-essentials-what-to-bring-wheeling/), with a day trip and multiday packing checklist.
 - [Recovery Equipment](/camping-gear/recovery-equipment)
 - [Trip Preparation](/camping-gear/trip-preparation)

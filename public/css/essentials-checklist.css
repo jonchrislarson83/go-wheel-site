@@ -1,0 +1,24 @@
+/* Extras for the Off-Road Essentials checklist (trip-type switch, optional items, print). Base look: /css/checklist.css. Behaviour: /js/essentials-checklist.js.
+   Without JavaScript the switch is hidden and every item is shown as a plain checkbox list, so the text still reads and prints. */
+.ec .ec-mode{display:flex;gap:.5rem;padding:.8rem 1rem .2rem;flex-wrap:wrap}
+.ec .ec-mode[hidden],.ec .ec-note[hidden]{display:none}
+.ec .ec-m{font:inherit;font-weight:600;font-size:.95rem;margin:0;padding:.5rem 1rem;min-height:44px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;width:auto}
+.ec .ec-m:hover{border-color:var(--accent)}
+.ec .ec-m[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#181c1b}
+.ec .ec-m:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ec .ec-note{margin:.2rem 1rem .4rem;font-size:.9rem;color:var(--muted)}
+.ec li.is-opt .cl-row span::after{content:" (optional)";font-size:.8em;color:var(--muted);font-style:italic}
+.ec .cl-group.is-opt::after{content:" · optional for this trip";text-transform:none;letter-spacing:0;font-weight:400}
+.ec-ptitle{display:none}
+@media(max-width:640px){.ec .ec-mode{padding:.7rem .85rem .2rem}.ec .ec-m{flex:1 1 40%}}
+@media print{
+  html.ec-print body *{visibility:hidden!important}
+  html.ec-print .ec,html.ec-print .ec *{visibility:visible!important}
+  html.ec-print .ec{position:absolute;left:0;top:0;width:100%;border:0;background:#fff;color:#000}
+  html.ec-print .ec .cl-row,html.ec-print .ec .cl-group,html.ec-print .ec .cl-count,html.ec-print .ec .ec-note,html.ec-print .ec .ec-ptitle{color:#000!important;background:none!important}
+  html.ec-print .ec .ec-ptitle{display:block;font-size:1.3rem;font-weight:700;padding:.5rem 1rem}
+  html.ec-print .ec .cl-acts,html.ec-print .ec .ec-mode,html.ec-print .ec .cl-bar{display:none!important}
+  html.ec-print .ec .cl-row input[type=checkbox]{border-color:#000}
+  html.ec-print .ec .cl-group{break-after:avoid}
+  html.ec-print .ec ul.cl-list>li{break-inside:avoid}
+}
