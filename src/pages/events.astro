@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { tbdEvents, watchList, REGIONS, EVENT_CATEGORIES } from '../data/events';
+import { tbdEvents, watchList, REGIONS, EVENT_CATEGORIES, EVENT_GROUPS, groupOf } from '../data/events';
 import { getEventItems } from '../lib/content';
 const events = await getEventItems();
 // Pacific time, so an event stays up through its last day. The page also re-checks this in the visitor's browser (script at the bottom), so a stale build never shows a finished event.
@@ -25,32 +25,59 @@ for (const e of list) {
   m.items.push(e);
 }
 
-// Which event lands on which day (multi-day events fill every day)
-const byDay: Record<string, typeof list> = {};
-for (const e of list) {
-  const start = new Date(e.date + 'T12:00:00Z');
-  const end = new Date((e.end ?? e.date) + 'T12:00:00Z');
-  for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
-    const k = d.toISOString().slice(0, 10);
-    (byDay[k] ||= []).push(e);
-  }
-}
-// Calendar grids, one per month that has an event
-const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map(key => {
+// ---- Large monthly calendar (built into the page so it works without JavaScript) ----
+const MONTHS = (k: string, n: number) => { const [y, m] = k.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); return d.toISOString().slice(0, 7); };
+const todayKey = today.slice(0, 7);
+const lastEvKey = list.reduce((mx, e) => ((e.end ?? e.date).slice(0, 7) > mx ? (e.end ?? e.date).slice(0, 7) : mx), todayKey);
+const endKey = lastEvKey > MONTHS(todayKey, 11) ? lastEvKey : MONTHS(todayKey, 11);
+const monthKeys: string[] = [];
+for (let k = todayKey; k <= endKey; k = MONTHS(k, 1)) monthKeys.push(k);
+const ordOf = new Map(list.slice().sort((a, b) => a.date.localeCompare(b.date) || (b.end ?? b.date).localeCompare(a.end ?? a.date) || a.title.localeCompare(b.title)).map((e, i) => [e.id, i]));
+const fgFor = (gid: string) => (gid === 'jambo' ? '#181c1b' : '#ffffff');
+const shortDate = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const whenText = (e: { date: string; end?: string }) => {
+  const y = e.date.slice(0, 4);
+  if (!e.end || e.end === e.date) return `${shortDate(e.date)}, ${y}`;
+  return e.end.slice(0, 7) === e.date.slice(0, 7) ? `${shortDate(e.date)} to ${new Date(e.end + 'T12:00:00Z').getUTCDate()}, ${e.end.slice(0, 4)}` : `${shortDate(e.date)}, ${y} to ${shortDate(e.end)}, ${e.end.slice(0, 4)}`;
+};
+const searchOf = (e: any) => [e.title, e.where, e.organizer, e.category, e.note].filter(Boolean).join(' ').toLowerCase().replace(/"/g, '');
+const monthViews = monthKeys.map(key => {
   const [y, m] = key.split('-').map(Number);
-  const first = new Date(Date.UTC(y, m - 1, 1));
-  const lead = first.getUTCDay();
-  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const cells: ({ n: number; ev: typeof list } | null)[] = [];
-  for (let i = 0; i < lead; i++) cells.push(null);
-  for (let n = 1; n <= days; n++) cells.push({ n, ev: byDay[`${key}-${String(n).padStart(2, '0')}`] ?? [] });
-  return { key, cells };
+  const lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const nDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const dateOf = (n: number) => `${key}-${String(n).padStart(2, '0')}`;
+  const cells: (number | null)[] = [...Array(lead).fill(null), ...Array.from({ length: nDays }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
+  const weeks = [] as { days: (number | null)[]; bars: { e: typeof list[number]; c1: number; c2: number; lane: number; cl: boolean; cr: boolean }[]; lanes: number }[];
+  for (let w = 0; w < cells.length; w += 7) {
+    const days = cells.slice(w, w + 7);
+    const idx = days.map((d, i) => (d ? i : -1)).filter(i => i >= 0);
+    const firstI = idx[0], lastI = idx[idx.length - 1];
+    const wFirst = dateOf(days[firstI]!), wLast = dateOf(days[lastI]!);
+    const inWeek = list.filter(e => (e.end ?? e.date) >= wFirst && e.date <= wLast).sort((a, b) => ordOf.get(a.id)! - ordOf.get(b.id)!);
+    const occ: boolean[][] = [];
+    const bars = inWeek.map(e => {
+      const s = e.date < wFirst ? firstI : days.indexOf(Number(e.date.slice(8)));
+      const endD = e.end ?? e.date;
+      const t = endD > wLast ? lastI : days.indexOf(Number(endD.slice(8)));
+      let lane = 0;
+      while ((occ[lane] ??= Array(7).fill(false)).slice(s, t + 1).some(Boolean)) lane++;
+      for (let i = s; i <= t; i++) occ[lane][i] = true;
+      return { e, c1: s, c2: t, lane, cl: e.date < wFirst, cr: endD > wLast };
+    });
+    weeks.push({ days, bars, lanes: occ.length });
+  }
+  const monthItems = list.filter(e => (e.end ?? e.date) >= `${key}-01` && e.date <= dateOf(nDays)).sort((a, b) => ordOf.get(a.id)! - ordOf.get(b.id)!);
+  return { key, dateOf, weeks, items: monthItems };
 });
+const legendGroups = EVENT_GROUPS.filter(g => list.some(e => groupOf(e.category).id === g.id) || tbdEvents.some(e => groupOf(e.category).id === g.id));
+const years = [...new Set(monthKeys.map(k => k.slice(0, 4)))];
 ---
 <Base title="California & Nevada Off-Road Events | Go Wheel with Jon" description="Upcoming California and Nevada 4x4 and off-road events: jamborees, poker runs, trail runs, desert racing, expos, training and club events. Filter by region and category, with official links and confirmed or tentative status." collection={true}>
 <h1 class="pt">California &amp; Nevada Off-Road Events</h1>
 <p class="lede">Off-road events, club meetings and public meetings that matter to wheelers in California and Nevada. Dates change, so check with the organizer before you travel. Looking for people to wheel with? See <a href="/find-a-club">Find a Local 4x4 Club</a> and the <a href="/trails">trail reviews</a>.</p>
 
+<script is:inline>document.documentElement.classList.add("evjs")</script>
 <section class="evf" aria-labelledby="evf-h">
   <h2 id="evf-h" class="sr">Filter events by region and category</h2>
   <details class="mapbox" open>
@@ -69,39 +96,85 @@ const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map
     </div>
     <p class="cat"><label for="evcat">Category</label>
       <select id="evcat"><option value="">All categories</option>{catList.map(c => <option value={c}>{c}</option>)}</select></p>
+    <p class="cat"><label for="evq">Search events</label>
+      <input id="evq" type="search" placeholder="Name, place, club or keyword" autocomplete="off" /></p>
     <p id="ev-status" class="meta" role="status" aria-live="polite"></p>
     <p class="meta fine">Numbers are upcoming dated events. An event that spans regions is counted in each one but listed once. Regions are recreational areas, not official boundaries.</p>
   </div>
 </section>
 
-<h2>Calendar</h2>
-<div class="cals">{cals.map(c => <div class="cal" data-month={c.key}>
-  <h3>{monthName(c.key)}</h3>
-  <div class="cgrid" role="grid" aria-label={monthName(c.key)}>
-    {['S','M','T','W','T','F','S'].map(d => <div class="dow">{d}</div>)}
-    {c.cells.map(cell => cell === null ? <div class="day blank"></div> :
-      cell.ev.length > 0 ? <a class="day has" href={`#${cell.ev[0].id}`} data-ids={cell.ev.map(e => e.id).join(' ')} title={cell.ev.map(e => e.title).join(', ')}>{cell.n}</a> : <div class="day">{cell.n}</div>)}
-  </div>
-</div>)}</div>
 
+<h2 class="sr">Event calendar</h2>
+<div class="vtoggle" role="group" aria-label="Calendar view or list view">
+  <button type="button" class="vt" data-view="cal" aria-pressed="true">Calendar view</button>
+  <button type="button" class="vt" data-view="list" aria-pressed="false">List view</button>
+</div>
+<div class="legend" role="group" aria-label="Event color key. Select a color to show only that kind of event.">
+  {legendGroups.map(g => <button type="button" class="lg" data-group={g.id} aria-pressed="false" style={`--c:${g.color}`}><span class="sw" aria-hidden="true"></span>{g.label}</button>)}
+  <span class="lg-note"><span class="sw dash" aria-hidden="true"></span>Dashed outline: dates not confirmed</span>
+</div>
+
+<div class="calview">
+  <div class="cbar">
+    <button type="button" class="cb" id="prev" aria-label="Previous month">&larr;</button>
+    <div class="mpwrap">
+      <button type="button" class="mtitle" id="mtitle" aria-haspopup="true" aria-expanded="false" aria-controls="mp"><span id="mtitle-t">{monthName(monthKeys[0])}</span> <span aria-hidden="true">&#9662;</span></button>
+      <div class="mp" id="mp" hidden role="group" aria-label="Choose a month and year">
+        {years.map(y => <div class="mpy"><strong>{y}</strong><div class="mpm">{monthKeys.filter(k => k.startsWith(y)).map(k => <button type="button" class="mpb" data-month={k}>{new Date(k + '-01T12:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })}</button>)}</div></div>)}
+      </div>
+    </div>
+    <button type="button" class="cb" id="next" aria-label="Next month">&rarr;</button>
+    <button type="button" class="cb today" id="todaybtn">Today</button>
+  </div>
+
+  {monthViews.map(mv => <section class="mcal" data-month={mv.key} aria-label={monthName(mv.key)}>
+    <h3 class="mcal-h">{monthName(mv.key)}</h3>
+    <div class="dowrow" aria-hidden="true">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => <div>{d}</div>)}</div>
+    {mv.weeks.map(w => <div class="wk" style={`--lanes:${w.lanes}`}>
+      {w.days.map((d, i) => d === null ? <div class="dc blank" style={`grid-column:${i + 1}`}></div> : <div class="dc" data-date={mv.dateOf(d)} style={`grid-column:${i + 1}`}><span class="dn">{d}</span></div>)}
+      {w.bars.map(b => { const g = groupOf(b.e.category); return <a class:list={['bar', b.cl && 'cl', b.cr && 'cr', b.e.status === 'tentative' && 'tent']} href={`/events/${b.e.slug}/`}
+        style={`grid-column:${b.c1 + 1} / ${b.c2 + 2};grid-row:${b.lane + 2};--c:${g.color};--f:${fgFor(g.id)}`}
+        data-id={b.e.id} data-end={b.e.end ?? b.e.date} data-regions={rg(b.e.regions)} data-cat={b.e.category ?? ''} data-group={g.id} data-search={searchOf(b.e)}
+        data-c1={b.c1} data-c2={b.c2} data-ord={ordOf.get(b.e.id)}
+        data-title={b.e.title} data-when={whenText(b.e)} data-where={b.e.where ?? ''} data-note={b.e.note ?? ''}
+        aria-label={`${b.e.title}, ${whenText(b.e)}${b.e.where ? `, ${b.e.where}` : ''}`}><span>{b.e.title}</span></a>; })}
+    </div>)}
+  </section>)}
+
+  <p id="m-none" class="meta" hidden>No events match in this month. Try another month, or clear the search and filters.</p>
+  {monthViews.map(mv => <section class="mlist" data-month={mv.key} aria-label={`Events in ${monthName(mv.key)}`}>
+    <h3 class="mh">Events in {monthName(mv.key)}</h3>
+    {mv.items.length === 0 && <p class="meta">No events listed for this month yet.</p>}
+    <ul class="mev">{mv.items.map(e => { const g = groupOf(e.category); return <li class="mev-i" data-id={e.id} data-end={e.end ?? e.date} data-regions={rg(e.regions)} data-cat={e.category ?? ''} data-group={g.id} data-search={searchOf(e)} style={`--c:${g.color}`}>
+      <h4><a href={`/events/${e.slug}/`}>{e.title}</a></h4>
+      <p class="meta"><strong>{whenText(e)}</strong>{e.where && <> · {e.where}</>}{e.organizer && <> · {e.organizer}</>}</p>
+      <p class="chips"><span class="tag cat-tag"><span class="sw" aria-hidden="true"></span>{e.category}</span>{e.regions && e.regions.length > 0 && <span class="tag">{rname(e.regions)}</span>}{e.status === 'tentative' && <span class="tag warn">Dates tentative</span>}{e.status === 'confirmed' && <span class="tag good">Dates confirmed</span>}</p>
+      {e.note && <p>{e.note}</p>}
+      <p class="meta"><a href={`/events/${e.slug}/`}>Event details</a>{e.url && <> · <a href={e.url} rel="noopener">Official site</a></>}{e.reg && e.reg !== e.url && <> · <a href={e.reg} rel="noopener">Register</a></>}{e.article && <> · <a href={e.article}>Go Wheel with Jon write-up</a></>}</p>
+    </li>; })}</ul>
+  </section>)}
+</div>
+
+<div class="listview">
 <h2>Coming up</h2>
 {months.map(m => <div class="mgrp" data-month={m.key}>
   <h3 class="mh">{monthName(m.key)}</h3>
-  <div class="grid">{m.items.map(e => <div class="card ev-card" id={e.id} data-end={e.end ?? e.date} data-regions={rg(e.regions)} data-cat={e.category ?? ''}><div>
+  <div class="grid">{m.items.map(e => <div class="card ev-card" id={e.id} data-end={e.end ?? e.date} data-regions={rg(e.regions)} data-cat={e.category ?? ''} data-group={groupOf(e.category).id} data-search={searchOf(e)}><div>
     <h3>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</h3>
     <p class="meta">{e.end ? `${dayLabel(e.date)} to ${dayLabel(e.end)}` : dayLabel(e.date)}</p>
     <p class="chips">{e.category && <span class="tag">{e.category}</span>}{e.regions && e.regions.length > 0 && <span class="tag">{rname(e.regions)}</span>}{e.status && <span class={`tag ${e.status === 'confirmed' ? 'good' : 'warn'}`}>{e.status === 'confirmed' ? 'Dates confirmed with the organizer' : 'Dates tentative: confirm with the organizer'}</span>}</p>
     {(e.where || e.organizer) && <p class="meta">{[e.where, e.organizer && `Organizer: ${e.organizer}`].filter(Boolean).join(' · ')}</p>}
     {e.note && <p>{e.note}</p>}
-    <p class="meta"><a href={`/events/${e.slug}`}>Event page</a>{e.reg && e.reg !== e.url && <> · <a href={e.reg}>Register</a></>}</p>
+    <p class="meta"><a href={`/events/${e.slug}/`}>Event page</a>{e.reg && e.reg !== e.url && <> · <a href={e.reg}>Register</a></>}{e.article && <> · <a href={e.article}>Go Wheel with Jon write-up</a></>}</p>
   </div></div>)}</div>
 </div>)}
 <p id="ev-none" class="meta" hidden>No upcoming events match these filters. Try All Events or another category.</p>
 {list.length === 0 && <p class="meta">No upcoming events listed.</p>}
+</div>
 
 <h2>Dates to be announced</h2>
 <p class="lede">Annual events that have not published their 2027 dates yet.</p>
-<div class="grid">{tbdEvents.map(e => <div class="card tbd-card" data-regions={rg(e.regions)} data-cat={e.category ?? ''}><div><h3>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</h3><p class="meta">{e.when}</p><p class="chips">{e.category && <span class="tag">{e.category}</span>}{e.regions && e.regions.length > 0 && <span class="tag">{rname(e.regions)}</span>}</p><p>{e.note}</p></div></div>)}</div>
+<div class="grid">{tbdEvents.map(e => <div class="card tbd-card" data-regions={rg(e.regions)} data-cat={e.category ?? ''} data-group={groupOf(e.category).id} data-search={searchOf({ ...e, note: e.note })}><div><h3>{e.url ? <a href={e.url}>{e.title}</a> : e.title}</h3><p class="meta">{e.when}</p><p class="chips">{e.category && <span class="tag">{e.category}</span>}{e.regions && e.regions.length > 0 && <span class="tag">{rname(e.regions)}</span>}</p><p>{e.note}</p></div></div>)}</div>
 
 <h2>Clubs and runs to watch</h2>
 <p class="lede">These groups hold regular runs and work parties. I have not verified their 2027 schedules, so check with each one.</p>
@@ -110,7 +183,8 @@ const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map
 <h2>Find more events</h2>
 <p class="lede">Each group posts its own calendar. Check them before you plan a trip.</p>
 <ul>
-  <li><a href="https://cal4wheel.com/">Cal4Wheel</a></li>
+  <li><a href="https://cal4wheel.com/events">Cal4Wheel events</a> (<a href="https://cal4wheel.com/winter-fun-festival">Winter Fun Festival</a>, <a href="https://cal4wheel.com/winter-fun-run-descriptions">trail run descriptions</a>)</li>
+  <li><a href="https://tds4x4.com/calendar/">Tierra Del Sol club calendar</a> and the <a href="https://tdsdesertsafari.com/">Desert Safari website</a></li>
   <li><a href="https://corva.org/">CORVA</a></li>
   <li><a href="https://www.rubicontrailfoundation.org/">Rubicon Trail Foundation</a></li>
   <li><a href="https://jeepjamboreeusa.com/">Jeep Jamboree USA</a></li>
@@ -118,59 +192,168 @@ const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map
   <li><a href="https://www.blm.gov/">BLM</a> and your <a href="/resources#forests">national forest</a> for public meetings</li>
 </ul>
 
+<div id="evtip" role="tooltip" hidden></div>
+
 <script is:inline>
 (function(){
   var REG=['all','norcal','central','socal','nevada'],NAMES={all:'All Events',norcal:'Northern California',central:'Central California',socal:'Southern California',nevada:'Nevada'};
-  var sel={region:'all',cat:''};
+  var sel={region:'all',cat:'',group:'',q:'',view:'cal'};
   var $=function(q,r){return Array.prototype.slice.call((r||document).querySelectorAll(q))};
   var today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
-  var cards=$('.ev-card'),tbd=$('.tbd-card'),watch=$('.watch li'),status=document.getElementById('ev-status'),none=document.getElementById('ev-none'),catSel=document.getElementById('evcat');
-  /* Finished events (by end date, Pacific time) are dropped here even if the page was built earlier. */
-  cards.forEach(function(c){c.setAttribute('data-past',c.getAttribute('data-end')<today?'1':'')});
+  var cards=$('.ev-card'),tbd=$('.tbd-card'),watch=$('.watch li'),status=document.getElementById('ev-status'),none=document.getElementById('ev-none'),catSel=document.getElementById('evcat'),qIn=document.getElementById('evq');
+  var panels=$('.mcal'),lists=$('.mlist'),keys=panels.map(function(p){return p.getAttribute('data-month')}),cur=0;
+  var evEls=cards.concat($('.bar'),$('.mev-i'));
   var has=function(c,r){return r==='all'||(' '+c.getAttribute('data-regions')+' ').indexOf(' '+r+' ')>-1};
+  function ok(c,checkPast){
+    if(checkPast&&c.getAttribute('data-end')<today)return false;
+    if(!has(c,sel.region))return false;
+    if(sel.cat&&c.getAttribute('data-cat')!==sel.cat)return false;
+    if(sel.group&&c.getAttribute('data-group')!==sel.group)return false;
+    if(sel.q){var h=c.getAttribute('data-search')||'';var t=sel.q.split(/\s+/);for(var i=0;i<t.length;i++){if(t[i]&&h.indexOf(t[i])<0)return false}}
+    return true}
+  /* Finished events (by end date, Pacific time) are dropped even if the page was built earlier. */
+  cards.forEach(function(c){c.setAttribute('data-past',c.getAttribute('data-end')<today?'1':'')});
   function counts(){var up=cards.filter(function(c){return !c.getAttribute('data-past')});
     $('[data-count]').forEach(function(n){var r=n.getAttribute('data-count');n.textContent=up.filter(function(c){return has(c,r)}).length});
     return up}
+  function lanes(){ /* re-pack the bars in each week so hidden events leave no gaps */
+    $('.wk').forEach(function(wk){var bars=$('.bar',wk).filter(function(b){return !b.hidden}).sort(function(a,b){return a.getAttribute('data-ord')-b.getAttribute('data-ord')});
+      var occ=[];bars.forEach(function(b){var s=+b.getAttribute('data-c1'),t=+b.getAttribute('data-c2'),l=0;
+        for(;;l++){var o=occ[l]||(occ[l]=[]);var clash=false;for(var i=s;i<=t;i++){if(o[i])clash=true}if(!clash)break}
+        for(var i=s;i<=t;i++)occ[l][i]=1;b.style.gridRow=String(l+2)});
+      wk.style.setProperty('--lanes',occ.length)})}
+  function showMonth(i,focus){
+    cur=Math.max(0,Math.min(keys.length-1,i));
+    panels.forEach(function(p,j){p.hidden=j!==cur});lists.forEach(function(p,j){p.hidden=j!==cur});
+    var t=document.getElementById('mtitle-t');t.textContent=panels[cur].getAttribute('aria-label');
+    document.getElementById('prev').disabled=cur===0;document.getElementById('next').disabled=cur===keys.length-1;
+    $('.mpb').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-month')===keys[cur]?'true':'false')});
+    var vis=$('.mev-i',lists[cur]).some(function(x){return !x.hidden});
+    document.getElementById('m-none').hidden=vis;
+    $('.dc.today').forEach(function(d){d.classList.remove('today')});
+    var td=document.querySelector('.dc[data-date="'+today+'"]');if(td)td.classList.add('today');
+    try{var u=new URL(location.href);u.searchParams.set('month',keys[cur]);history.replaceState(null,'',u)}catch(e){}
+  }
   function apply(push){
     var up=counts(),shown=0;
-    cards.forEach(function(c){var ok=!c.getAttribute('data-past')&&has(c,sel.region)&&(!sel.cat||c.getAttribute('data-cat')===sel.cat);c.hidden=!ok;if(ok)shown++});
+    cards.forEach(function(c){var o=ok(c,true);c.hidden=!o;if(o)shown++});
+    $('.bar').concat($('.mev-i')).forEach(function(c){c.hidden=!ok(c,true)});
     $('.mgrp').forEach(function(g){g.hidden=!$('.ev-card',g).some(function(c){return !c.hidden})});
-    tbd.forEach(function(c){c.hidden=!(has(c,sel.region)&&(!sel.cat||c.getAttribute('data-cat')===sel.cat))});
+    tbd.forEach(function(c){c.hidden=!ok(c,false)});
     watch.forEach(function(li){li.hidden=!has(li,sel.region)});
-    var vis={};cards.forEach(function(c){if(!c.hidden)vis[c.id]=1});
-    $('.cal').forEach(function(m){var any=false;$('.day.has',m).forEach(function(d){var on=d.getAttribute('data-ids').split(' ').some(function(i){return vis[i]});d.classList.toggle('off',!on);if(on)any=true});m.hidden=!any});
+    lanes();
     $('.rb').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-region')===sel.region?'true':'false')});
+    $('.lg').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-group')===sel.group?'true':'false')});
     $('.rg').forEach(function(g){var r=g.getAttribute('data-region'),on=r===sel.region;g.setAttribute('aria-pressed',on?'true':'false');var n=up.filter(function(c){return has(c,r)}).length;g.setAttribute('aria-label',NAMES[r]+', '+n+' upcoming event'+(n===1?'':'s')+(on?', selected. Press to show all events.':'. Press to filter.'))});
     if(none)none.hidden=shown>0||!cards.length;
-    if(status)status.textContent='Showing '+shown+' upcoming event'+(shown===1?'':'s')+(sel.region==='all'?'':' in '+NAMES[sel.region])+(sel.cat?', category '+sel.cat:'')+'.';
-    if(push){try{var u=new URL(location.href);u.searchParams.delete('region');u.searchParams.delete('category');if(sel.region!=='all')u.searchParams.set('region',sel.region);if(sel.cat)u.searchParams.set('category',sel.cat);history.replaceState(null,'',u)}catch(e){}}
+    showMonth(cur);
+    var mi=$('.mev-i',lists[cur]).filter(function(x){return !x.hidden}).length;
+    if(status)status.textContent='Showing '+shown+' upcoming event'+(shown===1?'':'s')+(sel.region==='all'?'':' in '+NAMES[sel.region])+(sel.cat?', category '+sel.cat:'')+(sel.q?', matching "'+sel.q+'"':'')+'. '+mi+' in '+panels[cur].getAttribute('aria-label')+'.';
+    if(push){try{var u=new URL(location.href);['region','category','q'].forEach(function(k){u.searchParams.delete(k)});if(sel.region!=='all')u.searchParams.set('region',sel.region);if(sel.cat)u.searchParams.set('category',sel.cat);if(sel.q)u.searchParams.set('q',sel.q);history.replaceState(null,'',u)}catch(e){}}
   }
+  function setView(v){sel.view=v;
+    document.querySelector('.calview').hidden=v!=='cal';document.querySelector('.listview').hidden=v!=='list';
+    $('.vt').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-view')===v?'true':'false')})}
   function pick(r){sel.region=(sel.region===r&&r!=='all')?'all':r;apply(true)}
   $('.rb').forEach(function(b){b.addEventListener('click',function(){pick(b.getAttribute('data-region'))})});
   $('.rg').forEach(function(g){g.addEventListener('click',function(){pick(g.getAttribute('data-region'))});g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.getAttribute('data-region'))}})});
   if(catSel)catSel.addEventListener('change',function(){sel.cat=catSel.value;apply(true)});
-  /* A shared link like /events?region=socal opens already filtered. */
-  try{var q=new URL(location.href).searchParams,r=q.get('region'),c=q.get('category');if(REG.indexOf(r)>-1)sel.region=r;if(c&&catSel){catSel.value=c;if(catSel.value===c)sel.cat=c}}catch(e){}
-  /* The map starts collapsed on phones so the listings stay close to the top. */
-  var mb=document.querySelector('.mapbox');if(mb&&matchMedia('(max-width: 700px)').matches)mb.open=false;
+  if(qIn)qIn.addEventListener('input',function(){sel.q=qIn.value.toLowerCase().replace(/^\s+|\s+$/g,'');apply(true)});
+  $('.lg').forEach(function(b){b.addEventListener('click',function(){var g=b.getAttribute('data-group');sel.group=sel.group===g?'':g;apply(false)})});
+  $('.vt').forEach(function(b){b.addEventListener('click',function(){setView(b.getAttribute('data-view'))})});
+  document.getElementById('prev').addEventListener('click',function(){showMonth(cur-1);apply(false)});
+  document.getElementById('next').addEventListener('click',function(){showMonth(cur+1);apply(false)});
+  /* Month and year picker */
+  var mp=document.getElementById('mp'),mt=document.getElementById('mtitle');
+  function closeMp(){mp.hidden=true;mt.setAttribute('aria-expanded','false')}
+  mt.addEventListener('click',function(){var open=mp.hidden;mp.hidden=!open;mt.setAttribute('aria-expanded',open?'true':'false')});
+  $('.mpb').forEach(function(b){b.addEventListener('click',function(){showMonth(keys.indexOf(b.getAttribute('data-month')));apply(false);closeMp();mt.focus()})});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mp.hidden){closeMp();mt.focus()}});
+  document.addEventListener('click',function(e){if(!mp.hidden&&!e.target.closest('.mpwrap'))closeMp()});
+  /* Hover / focus preview on calendar bars */
+  var tip=document.getElementById('evtip');
+  function showTip(b){tip.textContent='';var h=document.createElement('strong');h.textContent=b.getAttribute('data-title');tip.appendChild(h);
+    [b.getAttribute('data-when'),b.getAttribute('data-where'),b.getAttribute('data-note')].forEach(function(t){if(t){var p=document.createElement('span');p.textContent=t;tip.appendChild(p)}});
+    tip.hidden=false;var r=b.getBoundingClientRect(),w=tip.offsetWidth,h2=tip.offsetHeight;
+    var x=Math.max(8,Math.min(innerWidth-w-8,r.left));var y=r.bottom+6;if(y+h2>innerHeight-8)y=Math.max(8,r.top-h2-6);
+    tip.style.left=x+'px';tip.style.top=y+'px'}
+  function hideTip(){tip.hidden=true}
+  $('.bar').forEach(function(b){b.addEventListener('mouseenter',function(){showTip(b)});b.addEventListener('mouseleave',hideTip);b.addEventListener('focus',function(){showTip(b)});b.addEventListener('blur',hideTip)});
+  window.addEventListener('scroll',hideTip,{passive:true});
+  /* A shared link like /events?region=socal&month=2027-03 opens already set. */
+  var pm=null;
+  try{var q=new URL(location.href).searchParams,r=q.get('region'),c=q.get('category'),qq=q.get('q');pm=q.get('month');if(REG.indexOf(r)>-1)sel.region=r;if(c&&catSel){catSel.value=c;if(catSel.value===c)sel.cat=c}if(qq&&qIn){qIn.value=qq;sel.q=qq.toLowerCase()}}catch(e){}
+  var mb=document.querySelector('.mapbox'),small=matchMedia('(max-width: 700px)').matches;if(mb&&small)mb.open=false;
+  /* Start on this month if it still has upcoming events, otherwise the next month that has some. */
   apply(false);
+  var start=keys.indexOf(today.slice(0,7));if(start<0)start=0;
+  if(pm&&keys.indexOf(pm)>-1){start=keys.indexOf(pm)}
+  else{for(var i=start;i<keys.length;i++){if($('.mev-i',lists[i]).some(function(x){return !x.hidden})){start=i;break}}}
+  showMonth(start);apply(false);
+  setView(small?'list':'cal');
+  document.getElementById('todaybtn').addEventListener('click',function(){var t=keys.indexOf(today.slice(0,7));showMonth(t<0?0:t);apply(false)});
 })();
 </script>
 </Base>
 
 <style>
-  .cals{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem}
-  .cal{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.9rem 1rem 1rem}
-  .cal h3{margin:0 0 .6rem;font-size:1.4rem}
-  .cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
-  .dow{color:var(--muted);font-size:.8rem;font-weight:600}
-  .day{padding:.35rem 0;border-radius:3px;font-size:.9rem;color:var(--muted)}
-  .day.has{background:var(--accent);color:#181c1b;font-weight:700;text-decoration:none}
-  .day.has:hover{background:#fff}
-  .day.has.off{background:transparent;color:var(--muted);font-weight:400;pointer-events:none}
-  .mh{font-size:1.7rem;margin:2rem 0 .75rem;color:var(--accent)}
   [hidden]{display:none!important}
   .chips{margin:.2rem 0 .35rem}
+  .mh{font-size:1.7rem;margin:2rem 0 .75rem;color:var(--accent)}
+  .sw{display:inline-block;width:.8rem;height:.8rem;border-radius:2px;background:var(--c,#888);margin-right:.4rem;vertical-align:-1px}
+  .sw.dash{background:transparent;border:2px dashed var(--muted)}
+  /* view toggle + legend */
+  .vtoggle{display:flex;gap:.5rem;margin:1rem 0 .6rem}
+  .vt{font:inherit;font-weight:600;padding:.5rem 1rem;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+  .vt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#181c1b}
+  .legend{display:flex;flex-wrap:wrap;gap:.45rem .6rem;margin:0 0 1rem;align-items:center}
+  .lg{font:inherit;font-size:.88rem;padding:.3rem .65rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;display:inline-flex;align-items:center}
+  .lg:hover{border-color:var(--accent)}
+  .lg[aria-pressed="true"]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:rgba(255,255,255,.06)}
+  .lg-note{font-size:.85rem;color:var(--muted);display:inline-flex;align-items:center;margin-left:.3rem}
+  /* month bar */
+  .cbar{display:flex;align-items:center;gap:.6rem;margin:.4rem 0 .8rem;flex-wrap:wrap}
+  .cb{font:inherit;font-weight:700;padding:.5rem .9rem;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;min-width:2.6rem}
+  .cb:hover:not(:disabled){border-color:var(--accent)}.cb:disabled{opacity:.35;cursor:default}
+  .cb.today{margin-left:auto}
+  .mpwrap{position:relative}
+  .mtitle{font:inherit;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:2rem;font-weight:700;color:var(--accent);background:transparent;border:0;border-bottom:2px dashed var(--line);padding:.1rem .3rem;cursor:pointer;line-height:1.1}
+  .mtitle:hover{border-bottom-color:var(--accent)}
+  .mp{position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:min(22rem,92vw);background:var(--surface);border:1px solid var(--accent);border-radius:6px;padding:.8rem 1rem;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+  .mpy{margin:.3rem 0 .7rem}.mpm{display:grid;grid-template-columns:repeat(6,1fr);gap:.35rem;margin-top:.3rem}
+  .mpb{font:inherit;font-size:.9rem;padding:.4rem 0;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+  .mpb:hover{border-color:var(--accent)}.mpb[aria-pressed="true"]{background:var(--accent);color:#181c1b;border-color:var(--accent)}
+  /* month grid. Without JavaScript every month is shown, each with its own heading. */
+  .mcal{margin:0 0 1.4rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);overflow:hidden}
+  .mcal-h{margin:0;padding:.7rem 1rem;font-size:1.5rem;color:var(--accent)}
+  :global(html.evjs) .mcal-h{display:none}
+  .dowrow,.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+  .dowrow div{padding:.45rem .5rem;font-weight:700;font-size:.85rem;color:var(--muted);text-align:left;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .wk{grid-template-rows:1.9rem repeat(var(--lanes,0),1.75rem) minmax(.5rem,1fr);min-height:7rem;border-bottom:1px solid var(--line);position:relative}
+  .wk:last-child{border-bottom:0}
+  .dc{grid-row:1 / -1;border-right:1px solid var(--line);padding:.25rem .45rem;min-width:0}
+  .wk .dc:nth-child(7){border-right:0}
+  .dc.blank{background:rgba(0,0,0,.18)}
+  .dn{font-size:.9rem;font-weight:600;color:var(--muted)}
+  .dc.today{background:rgba(227,181,5,.10);box-shadow:inset 0 0 0 2px var(--accent)}
+  .dc.today .dn{color:var(--accent);font-weight:800}
+  .bar{position:relative;z-index:2;align-self:center;display:block;min-width:0;height:1.5rem;margin:0 3px;padding:0 .5rem;background:var(--c);color:var(--f);border:2px solid var(--c);border-radius:4px;font-size:.82rem;font-weight:700;line-height:1.35rem;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar span{display:block;overflow:hidden;text-overflow:ellipsis}
+  .bar:hover,.bar:focus-visible{filter:brightness(1.15);outline:2px solid #fff;outline-offset:1px}
+  .bar.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
+  .bar.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+  .bar.tent{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.0) 0 6px,rgba(0,0,0,.13) 6px 12px);border-style:dashed;border-color:var(--f)}
+  /* list under the calendar */
+  .mev{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:1rem}
+  .mev-i{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:4px;padding:.8rem 1rem}
+  .mev-i h4{margin:0 0 .25rem;font-size:1.3rem}
+  .mev-i p{margin:.25rem 0}
+  .cat-tag .sw{margin-right:.35rem}
+  .mlist .mh{margin-top:1.2rem}
+  #evq{font:inherit;padding:.45rem .6rem;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--text);min-width:min(18rem,100%)}
+  #evtip{position:fixed;z-index:60;max-width:min(22rem,90vw);background:#0f1211;color:#efeadb;border:1px solid var(--accent);border-radius:6px;padding:.6rem .8rem;box-shadow:0 8px 24px rgba(0,0,0,.55);font-size:.9rem;pointer-events:none}
+  #evtip strong{display:block;color:var(--accent);margin-bottom:.15rem}
+  #evtip span{display:block;margin-top:.15rem}
   /* region + category filter */
   .evf{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:1.5rem;align-items:start;margin:1.2rem 0 1.6rem;padding:1rem 1.1rem;background:var(--surface);border:1px solid var(--line);border-radius:4px}
   .mapbox summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin-bottom:.4rem}
@@ -194,5 +377,12 @@ const cals = [...new Set(Object.keys(byDay).map(k => k.slice(0, 7)))].sort().map
   .cat select{font:inherit;padding:.45rem .6rem;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--text);max-width:100%}
   .fine{font-size:.85rem}
   .watch li{margin:.25rem 0}
-  @media(max-width:700px){.evf{grid-template-columns:minmax(0,1fr)}.map{margin:0 auto}.evctl{order:-1}}
+  @media(max-width:700px){
+    .evf{grid-template-columns:minmax(0,1fr)}.map{margin:0 auto}.evctl{order:-1}
+    .mtitle{font-size:1.6rem}.cb.today{margin-left:0}
+    .wk{grid-template-rows:1.6rem repeat(var(--lanes,0),1.5rem) minmax(.4rem,1fr);min-height:4.6rem}
+    .dc{padding:.15rem .2rem}.dn{font-size:.78rem}
+    .bar{height:1.3rem;font-size:.7rem;line-height:1.15rem;padding:0 .25rem;margin:0 1px}
+    .dowrow div{padding:.35rem .2rem;font-size:.7rem}
+  }
 </style>

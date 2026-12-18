@@ -337,7 +337,7 @@ export async function galleryPics(p: Post, maxW = 1280): Promise<(Pic & { captio
 // ---------------------------------------------------------------------------------------------
 // Events: the list in src/data/events.ts plus event articles in src/content/events/
 // ---------------------------------------------------------------------------------------------
-export type EventItem = { date: string; end?: string; title: string; note: string; url: string; where?: string; time?: string; details?: string; status?: 'confirmed' | 'tentative'; state?: 'CA' | 'NV'; regions?: string[]; organizer?: string; category?: string; reg?: string; slug: string; post?: Post };
+export type EventItem = { article?: string; date: string; end?: string; title: string; note: string; url: string; where?: string; time?: string; details?: string; status?: 'confirmed' | 'tentative'; state?: 'CA' | 'NV'; regions?: string[]; organizer?: string; category?: string; reg?: string; slug: string; post?: Post };
 export async function getEventItems(): Promise<EventItem[]> {
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   const files = (await getPosts()).filter(p => p.data.type === 'event' && p.data.eventDate).map<EventItem>(p => ({
