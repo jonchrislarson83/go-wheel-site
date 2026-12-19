@@ -64,7 +64,7 @@ export const svra: Link[] = [
   { name: 'Clay Pit SVRA', url: U+'ohv.parks.ca.gov/?page_id=25572', note: 'Official park page.' },
 ];
 export const forestSlugs: [string, string][] = [
-  ['Eldorado','eldorado'],['Tahoe','tahoe'],['Stanislaus','stanislaus'],['Sierra','sierra'],['Plumas','plumas'],['Lassen','lassen'],['Mendocino','mendocino'],['Shasta-Trinity','shastatrinity'],['Modoc','modoc'],['Klamath','klamath'],['Six Rivers','srnf'],['Inyo','inyo'],['Lake Tahoe Basin Management Unit','laketahoebasin'],
+  ['Eldorado','eldorado'],['Tahoe','tahoe'],['Stanislaus','stanislaus'],['Sierra','sierra'],['Plumas','plumas'],['Lassen','lassen'],['Mendocino','mendocino'],['Shasta-Trinity','shasta-trinity'],['Modoc','modoc'],['Klamath','klamath'],['Six Rivers','sixrivers'],['Inyo','inyo'],['Lake Tahoe Basin Management Unit','laketahoebasin'],
 ];
 
 export type Club = { name: string; url: string; note: string };
