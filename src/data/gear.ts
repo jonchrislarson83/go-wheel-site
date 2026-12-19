@@ -101,7 +101,7 @@ export const gearArticles: { slug: string; title: string; blurb: string }[] = [
   { slug: 'solar-and-battery', title: 'Solar and battery power', blurb: 'Jackery power stations, solar and real runtimes.' },
   { slug: 'cpap', title: 'CPAP', blurb: 'Running a CPAP off-grid.' },
   { slug: 'refrigerators-and-coolers', title: '12V refrigerators and coolers', blurb: 'My Vevor fridge, runtimes and my cooler.' },
-  { slug: 'communications-and-navigation', title: 'Communications and navigation', blurb: 'Starlink Mini, Garmin, radios and maps.' },
+  { slug: 'communications-and-navigation', title: 'Communications and navigation', blurb: 'CB, ham, Garmin inReach, iPhone satellite, Starlink and maps.' },
   { slug: 'camping-lighting', title: 'Camping lighting', blurb: 'Lanterns, stand-up lights and headlamps.' },
   { slug: 'tools-and-spare-parts', title: 'Tools and spare parts', blurb: 'What I carry for trail repairs.' },
   { slug: 'recovery-equipment', title: 'Recovery equipment', blurb: 'Winch, straps, traction boards and safety.' },

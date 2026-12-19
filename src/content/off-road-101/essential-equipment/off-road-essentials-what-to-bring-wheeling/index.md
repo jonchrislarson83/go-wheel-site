@@ -173,7 +173,7 @@ You're going to be communicating about obstacles, stops, mechanical problems, re
 
 There are quite a few different options available today.
 
-For my own setup, see [Communications and Navigation for Remote Camping](/camping-gear/communications-and-navigation/).
+For my own setup, see [Off-Road Communications: CB, Ham, Garmin, iPhone Satellite and Starlink](/camping-gear/communications-and-navigation/).
 
 ### GMRS radios
 

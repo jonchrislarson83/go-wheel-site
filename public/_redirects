@@ -6,3 +6,7 @@
 /death-wobble/ /technical/steering/diagnosing-and-eliminating-death-wobble/ 301
 /off-road-101/what-are-lockers /off-road-101/know-your-vehicle/what-are-lockers/ 301
 /off-road-101/what-are-lockers/ /off-road-101/know-your-vehicle/what-are-lockers/ 301
+# Malformed campaign links such as /permits-and-conditions/&utm_source=x (an "&" typed where "?" belongs).
+# Narrow on purpose: only this one page, only when "&" directly follows the slash. The tracking text is kept and moved after "?".
+# Starts as a temporary (302) redirect until verified on the live site; then change 302 to 301.
+/permits-and-conditions/&* /permits-and-conditions/?:splat 302

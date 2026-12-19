@@ -128,4 +128,4 @@ I prefer keeping a dedicated battery for my CPAP so other camping equipment does
 - [Camping With a CPAP Machine](/camping-gear/cpap)
 - [Diesel Heaters](/camping-gear/diesel-heaters)
 - [12V Refrigerators and Coolers](/camping-gear/refrigerators-and-coolers)
-- [Communications and Navigation](/camping-gear/communications-and-navigation)
+- [Off-Road Communications: CB, Ham, Garmin, iPhone Satellite and Starlink](/camping-gear/communications-and-navigation/) (including running Starlink Mini off a power station)

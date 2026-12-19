@@ -19,7 +19,7 @@ export const seoOverrides: Record<string, { title?: string; description?: string
   '/camping-gear/camp-kitchen': { title: 'Off-Road Camp Kitchen: Stoves, Cookware, Supplies', description: 'My off-road camp kitchen: a propane stove with cast iron, a small butane stove, inexpensive utensils, food and water storage, and a dedicated kitchen box.' },
   '/camping-gear/camping-chairs': { title: 'Heavy-Duty Camping Chairs Worth Buying' },
   '/camping-gear/camping-lighting': { title: 'Camping Lights: Lanterns, Stand-Up Lights, Headlamps' },
-  '/camping-gear/communications-and-navigation': { title: 'Remote Camping Comms: Starlink Mini, Garmin, Radios', description: 'The communications and navigation gear I carry in remote areas: Starlink Mini, a Garmin satellite communicator, HAM and GMRS radios, and phone maps.' },
+  '/camping-gear/communications-and-navigation': { title: 'Off-Road Communications: Ham, CB, Satellite & Starlink', description: 'How I stay connected wheeling, from CB and ham radio to Garmin inReach, iPhone satellite texting, Starlink and backup communications.' },
   '/camping-gear/cpap': { title: 'Camping With a CPAP: Battery Power and AirMini' },
   '/camping-gear/diesel-heaters': { title: 'Portable Diesel Heaters for Winter Camping', description: 'How I use the Hcalory Toolbox 2S for winter camping and two diesel heaters in my shop, how much battery a diesel heater used at full output, and safety basics.' },
   '/camping-gear/miscellaneous-camping-equipment': { title: 'Camping Equipment Extras and DIY WAG Bags' },

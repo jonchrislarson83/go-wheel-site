@@ -8,6 +8,7 @@
     "build": "astro build",
     "postbuild": "node scripts/check-links.mjs",
     "check:links": "node scripts/check-links.mjs dist --strict",
+    "check:external": "node scripts/check-external-links.mjs",
     "preview": "astro preview",
     "optimize:images": "node scripts/optimize-public-images.mjs",
     "test": "node --test tests/calc-math.test.mjs tests/drivetrain.test.mjs"

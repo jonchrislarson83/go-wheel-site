@@ -104,6 +104,8 @@ I like the Power Tank tire repair kit and Slime digital tire pressure gauges. I 
 
 ## Communications
 
+What I use and why: [Off-Road Communications: CB, Ham, Garmin, iPhone Satellite and Starlink](/camping-gear/communications-and-navigation/).
+
 - GMRS radio
 - HAM radio
 - Garmin satellite communicator
