@@ -14,6 +14,7 @@ export const AMAZON_MENU: { title: string; url: string }[] = [
   { title: 'Power Stations & Solar', url: list('1TZWK6476H0AI') },
   { title: 'Diesel Heaters & Accessories', url: list('2XZ5RRYTWVQVE') },
   { title: 'Off-Road Recovery Gear', url: list('2HUQNJQ75HJJ0') },
+  { title: 'Off-Road Communications', url: 'https://amzn.to/4fNg4lr' }, // short link supplied by Jon from Amazon; the tracking is inside it, so keep it exactly as is
   { title: 'Jeep Wrangler JL Accessories', url: list('2RHWSHGOINE65') },
 ];
 

@@ -32,9 +32,7 @@ CB still has its place, particularly if that's what the rest of your group uses.
 
 We moved to ham over a decade ago, and that's still my preference for communicating with people I'm wheeling with.
 
-As an Amazon Associate I earn from qualifying purchases.
-
-I use a [Yaesu handheld](https://amzn.to/4fNg4lr#aff) and I also have some cheap Baofengs. I know some ham radio guys absolutely hate Baofengs, but for what I'm doing with them on a club run, they're useful. I normally bring three of them so I have radios I can hand out to people who are properly licensed to operate them.
+I use a Yaesu handheld and I also have some cheap Baofengs. I know some ham radio guys absolutely hate Baofengs, but for what I'm doing with them on a club run, they're useful. I normally bring three of them so I have radios I can hand out to people who are properly licensed to operate them.
 
 We're just using simplex on the trail. Simplex is radio-to-radio communications on the same frequency without going through a repeater. We're not trying to talk across the country. We're trying to talk to the Jeep ahead of us, the guys behind us, and the people we're wheeling with.
 
@@ -45,6 +43,8 @@ If you're on a trail with a group of rigs, you want to be able to talk to the pe
 A properly installed mobile radio and antenna can be a great setup. Depending on the terrain, even a good radio can have trouble reaching somebody on the other side of a ridge or down in a canyon. A repeater may extend coverage if one is accessible, but don't count on it being available.
 
 In the United States, transmitting on amateur radio normally requires an appropriate FCC amateur license. You have to pass the required exam. Don't just buy a radio and start transmitting wherever you want.
+
+You can browse my [Off-Road Communications list on Amazon](https://amzn.to/4fNg4lr#aff) for communications gear. As an Amazon Associate I earn from qualifying purchases.
 
 ## GMRS and FRS — another option for trail groups
 
@@ -160,7 +160,7 @@ Communications are part of being prepared on the trail, just like carrying tools
 
 ## Gear and affiliate disclosure
 
-You can find gear I recommend in [my Amazon storefront](https://www.amazon.com/shop/jonlarsongowh?tag=jonlarsongowh-20#aff). As an Amazon Associate I earn from qualifying purchases. The only individual product link in this article is the Yaesu handheld link in the ham radio section. I haven't added product links for the other radios or satellite devices.
+You can find gear I recommend in [my Amazon storefront](https://www.amazon.com/shop/jonlarsongowh?tag=jonlarsongowh-20#aff). As an Amazon Associate I earn from qualifying purchases. My [Off-Road Communications list on Amazon](https://amzn.to/4fNg4lr#aff) is the only gear link in this article. I haven't added links to individual radios or satellite devices.
 
 ## Official references
 
