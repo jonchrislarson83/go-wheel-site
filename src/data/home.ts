@@ -93,6 +93,16 @@ export const trailShort: Record<string, string> = {
 // To feature a different video, change the slug or the number.
 export const featuredVideo = { trail: 'slickrock-trail', index: 0 };
 
+// Optional: feature a video that is not a trail video (set to null to go back to the trail video above).
+// id = YouTube video id, href = page the card says it is about, label = small line under the title.
+// fallbackTitle is used only until the channel feed lists the video (the feed title wins when it does).
+export const featuredVideoOverride: { id: string; href: string; label: string; fallbackTitle: string } | null = {
+  id: 'pa_OfMWPdDY',
+  href: '/camping-gear/diesel-heaters/',
+  label: 'One year with Hcalory and VEVOR diesel heaters for camping and heating my shop.',
+  fallbackTitle: 'Diesel Heater One-Year Review',
+};
+
 // Home page hero photo (file name in src/assets/photos/hero, without the extension) and where it stays in view: posY = vertical focus on wide screens, posMobile = focus on phones.
 export const heroPhoto = { name: 'hero-3', posY: '52%', posMobile: '57% 50%' };
 

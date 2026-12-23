@@ -14,6 +14,10 @@ coverPos: "50% 50%"
 
 I've been using diesel heaters for both supplemental shop heating and cold-weather camping. They're a relatively inexpensive heat source, but there are several things to consider when it comes to heating performance, installation and battery consumption.
 
+I now have a full year of real-world experience using Hcalory and VEVOR diesel heaters, both for camping and for heating my shop. My one-year review video covers it:
+
+::youtube[pa_OfMWPdDY]
+
 ## Using Diesel Heaters in My Shop
 
 I run two diesel heaters to help heat my all-metal shop during the winter. Each heater has a different installation configuration:
@@ -72,6 +76,10 @@ Diesel heaters have been a useful addition to both my shop and camping equipment
 My biggest recommendation for camping is to bring enough battery capacity, especially if you expect to run the heater at full output throughout the night.
 
 ## Related Videos
+
+**Diesel Heater One-Year Review**
+
+::youtube[pa_OfMWPdDY]
 
 **Diesel Heater Video**
 

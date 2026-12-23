@@ -9,6 +9,10 @@ affiliateDisclosure: true
 
 Diesel heaters have become a valuable addition to my camping equipment, particularly for winter camping and camping in the snow.
 
+I now have a full year of real-world experience using Hcalory and VEVOR diesel heaters, both for camping and for heating my shop. I covered it all in my one-year review video:
+
+::youtube[pa_OfMWPdDY]
+
 I also use diesel heaters at home to help heat my shop during the winter. For the full write-up, including how I mounted them, see my technical article: [Diesel Heaters for Camping and Shop Heating: My Real-World Experience](/technical/electrical/diesel-heaters-camping-shop-heating).
 
 ## Hcalory Toolbox 2S
@@ -57,6 +61,10 @@ Diesel heaters must be installed and operated according to the manufacturer's in
 Always ensure that combustion exhaust is safely routed outdoors, away from tents, doors, windows and air intakes. Use appropriate ventilation and carbon monoxide detectors.
 
 ## Related videos
+
+**Diesel heater one-year review**
+
+::youtube[pa_OfMWPdDY]
 
 **Diesel heater video**
 

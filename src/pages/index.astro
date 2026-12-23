@@ -6,7 +6,7 @@ import { getPhoto } from '../lib/photos';
 import { getPosts, getEventItems, findPost, coverPic } from '../lib/content';
 import { getVideos, CHANNEL_URL } from '../lib/videos';
 import { trails } from '../data/trails';
-import { heroSlides, HEADLINE, YEARS, featuredTrails, featuredVideo, heroPhoto, trailWhere, trailTitle, featuredTech, featuredTechTitle } from '../data/home';
+import { heroSlides, HEADLINE, YEARS, featuredTrails, featuredVideo, featuredVideoOverride, heroPhoto, trailWhere, trailTitle, featuredTech, featuredTechTitle } from '../data/home';
 
 const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
@@ -41,9 +41,11 @@ const newsPic = await getPhoto('home', 'weekly-news', 480);
 // Featured YouTube video: set in data/home.ts. The title comes from the channel feed when it lists the video.
 const ft = trails.find(t => t.slug === featuredVideo.trail);
 const fv = ft?.videos[featuredVideo.index] ?? ft?.videos[0];
-let fvTitle = fv ? `${ft!.name} video` : '';
+const fvO = featuredVideoOverride;
+const fvId = fvO ? fvO.id : fv?.id;
+let fvTitle = fvO ? fvO.fallbackTitle : fv ? `${ft!.name} video` : '';
 let fvDate: Date | undefined;
-if (fv) { const feed = await getVideos(); const hit = feed.find(v => v.id === fv.id); if (hit) { fvTitle = hit.title; fvDate = hit.date; } }
+if (fvId) { const feed = await getVideos(); const hit = feed.find(v => v.id === fvId); if (hit) { fvTitle = hit.title; fvDate = hit.date; } }
 
 // Featured Tech Articles: the list lives in data/home.ts (featuredTech). Missing or draft articles are skipped.
 const techCards = (await Promise.all(featuredTech.map(async f => {
@@ -134,13 +136,13 @@ const techCards = (await Promise.all(featuredTech.map(async f => {
     if(keep&&document.activeElement!==keep)keep.focus({preventScroll:true})}
   fix();if(mq.addEventListener)mq.addEventListener('change',fix);else mq.addListener(fix)})();</script>
 
-  {fv && <section class="fv" aria-labelledby="fv-h">
-    <div class="yt" data-yt={fv.id} data-title={fvTitle}><a class="yt-play" href={`https://www.youtube.com/watch?v=${fv.id}`} aria-label={`Play video: ${fvTitle}`}><img src={`https://i.ytimg.com/vi/${fv.id}/sddefault.jpg`} alt="" width="640" height="480" loading="lazy" decoding="async" onerror={`this.onerror=null;this.src='https://i.ytimg.com/vi/${fv.id}/hqdefault.jpg'`} /><span class="yt-btn" aria-hidden="true"></span></a></div>
+  {fvId && <section class="fv" aria-labelledby="fv-h">
+    <div class="yt" data-yt={fvId} data-title={fvTitle}><a class="yt-play" href={`https://www.youtube.com/watch?v=${fvId}`} aria-label={`Play video: ${fvTitle}`}><img src={`https://i.ytimg.com/vi/${fvId}/sddefault.jpg`} alt="" width="640" height="480" loading="lazy" decoding="async" onerror={`this.onerror=null;this.src='https://i.ytimg.com/vi/${fvId}/hqdefault.jpg'`} /><span class="yt-btn" aria-hidden="true"></span></a></div>
     <div class="fv-t">
       <h2 id="fv-h">Featured YouTube Video</h2>
       <h3>{fvTitle}</h3>
-      <p>{ft!.name}, {ft!.where}.{fvDate ? ` Posted ${fmt(fvDate)}.` : ''}</p>
-      <div class="fv-btns"><a class="btn" href={`https://www.youtube.com/watch?v=${fv.id}`}>Watch Video</a><a class="btn ghost" href="/videos">View All Videos</a></div>
+      <p>{fvO ? fvO.label : `${ft!.name}, ${ft!.where}.`}{fvDate ? ` Posted ${fmt(fvDate)}.` : ''}</p>{fvO && <p class="more"><a href={fvO.href}>Read the diesel heater guide &rarr;</a></p>}
+      <div class="fv-btns"><a class="btn" href={`https://www.youtube.com/watch?v=${fvId}`}>Watch Video</a><a class="btn ghost" href="/videos">View All Videos</a></div>
       <p class="more"><a href={`${CHANNEL_URL}?sub_confirmation=1`}>Subscribe on YouTube &rarr;</a></p>
     </div>
   </section>}
