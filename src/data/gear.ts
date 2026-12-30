@@ -106,6 +106,7 @@ export const gearArticles: { slug: string; title: string; blurb: string }[] = [
   { slug: 'tools-and-spare-parts', title: 'Tools and spare parts', blurb: 'What I carry for trail repairs.' },
   { slug: 'recovery-equipment', title: 'Recovery equipment', blurb: 'Winch, straps, traction boards and safety.' },
   { slug: 'trip-preparation', title: 'Trip preparation', blurb: 'How I decide what to pack, plus the checklist.' },
+  { slug: 'how-to-poop-while-camping', title: 'Camping Toilets & WAG Bags', blurb: 'Portable toilets, DIY WAG bags and how to pack out human waste.' },
   { slug: 'miscellaneous-camping-equipment', title: 'Miscellaneous equipment', blurb: 'Smaller items and DIY WAG bags.' },
 ];
 // Old gearBoxes ids -> article slug (for links that used /camping-gear#<id>).

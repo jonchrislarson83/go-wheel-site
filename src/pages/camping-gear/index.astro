@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getPosts } from '../../lib/content';
-import { gearArticles, seasons, checklist } from '../../data/gear';
+import { gearArticles, checklist } from '../../data/gear';
 import { trails } from '../../data/trails';
 const allGear = (await getPosts()).filter(p => p.data.section === 'camping-gear');
 // kind: review in a post's front matter = gear review. Everything else is a trip log.
@@ -23,21 +23,10 @@ for (const l of logs) {
 {reviews.length > 0 && <section id="gear-reviews"><h2>Gear reviews</h2><div class="grid">{reviews.map(p => <a class="card" href={p.url}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></section>}
 <section id="start-here" aria-labelledby="start-here-h"><h2 id="start-here-h">Start here</h2>
 <div class="stack"><a class="card" href="/off-road-101/essential-equipment/off-road-essentials-what-to-bring-wheeling/"><div><h3>Off-Road Essentials: What to Bring Wheeling</h3><p>Recovery gear, tools, tire equipment, communications, maps and emergency supplies, with a day trip and multiday packing checklist you can tick off and print.</p></div></a></div></section>
-<div class="pillars">
-  <section>
-    <h2>Gear by type</h2>
-    <div class="stack">{gearArticles.map(g => <a class="card" href={`/camping-gear/${g.slug}`}><div><h3>{g.title}</h3><p>{g.blurb}</p></div></a>)}</div>
-  </section>
-  <section>
-    <h2>Gear by season</h2>
-    <div class="stack">{seasons.map(s => <a class="card" href={`#season-${s.id}`}><div><h3>{s.title}</h3><p>{logs.filter(l => l.data.season === s.id).length} trip logs</p></div></a>)}</div>
-  </section>
-  <section id="trip-logs">
-    <h2>Trip gear logs</h2>
-    <p class="meta">Everything I brought on a trip, listed by trail and date.</p>
-    {logs.length === 0 ? <p class="todo">No logs yet.</p> : groups.map(g => <><h3>{g.name}</h3><div class="stack">{g.items.map(p => <a class="card" href={p.url}><div><h3>{p.data.date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}</h3><p class="meta">{p.data.title}{p.data.season && ` · ${p.data.season}`}</p><p>{p.data.summary}</p></div></a>)}</div></>)}
-  </section>
-</div>
+<section id="gear-articles" aria-labelledby="gear-articles-h">
+  <h2 id="gear-articles-h">Camping gear articles</h2>
+  <div class="gear-grid">{gearArticles.map(g => <a class="card" href={`/camping-gear/${g.slug}/`}><div><h3>{g.title}</h3><p>{g.blurb}</p></div></a>)}</div>
+</section>
 
 <section id="checklist">
 <h2>Camping gear checklist</h2>
@@ -55,8 +44,10 @@ for (const l of logs) {
 <link rel="stylesheet" href="/css/checklist.css" />
 <style>
 @media print{header,footer{display:none}}
+.gear-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+@media (max-width:900px){.gear-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.gear-grid{grid-template-columns:1fr}}
 .cl-aff{display:inline-block;margin:0 0 .35rem 2.1rem;font-size:.85rem;color:var(--accent)}
 </style>
 <script is:inline src="/js/checklist.js" defer></script>
-{seasons.map(s => <><h2 id={`season-${s.id}`}>{s.title} gear</h2>{logs.filter(l => l.data.season === s.id).length === 0 ? <p class="todo">What I bring in the {s.title.toLowerCase()}: coming soon.</p> : <ul>{logs.filter(l => l.data.season === s.id).map(l => <li><a href={l.url}>{l.data.title}</a></li>)}</ul>}</>)}
 </Base>

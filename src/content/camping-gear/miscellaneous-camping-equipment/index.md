@@ -30,6 +30,8 @@ You can purchase premade WAG bags on Amazon or save money by making your own.
 
 I've put together a DIY video showing how I make my own WAG bags.
 
+For the full walkthrough, see [How to Poop While Camping: Portable Toilets, DIY WAG Bags & Waste Disposal](/camping-gear/how-to-poop-while-camping/).
+
 **DIY WAG bags**
 
 ::youtube[DtHquuGDUDQ]

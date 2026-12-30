@@ -11,6 +11,7 @@ const list = (id: string) => `https://www.amazon.com/shop/jonlarsongowh/list/${i
 export const AMAZON_MENU: { title: string; url: string }[] = [
   { title: 'Shop My Amazon Storefront', url: AMAZON_STOREFRONT },
   { title: 'Camping Gear', url: list('3HNO1B4O44HRA') },
+  { title: 'Camping Toilets & WAG Bags', url: list('KDLQB2NEFWME') },
   { title: 'CPAP Camping Gear & Accessories', url: list('3NZKWTHIWJYRS') },
   { title: 'Power Stations & Solar', url: list('1TZWK6476H0AI') },
   { title: 'Diesel Heaters & Accessories', url: list('2XZ5RRYTWVQVE') },
