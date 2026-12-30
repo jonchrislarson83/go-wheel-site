@@ -109,5 +109,29 @@ export const gearArticles: { slug: string; title: string; blurb: string }[] = [
   { slug: 'how-to-poop-while-camping', title: 'Camping Toilets & WAG Bags', blurb: 'Portable toilets, DIY WAG bags and how to pack out human waste.' },
   { slug: 'miscellaneous-camping-equipment', title: 'Miscellaneous equipment', blurb: 'Smaller items and DIY WAG bags.' },
 ];
+// Camping Gear landing page (src/pages/camping-gear/index.astro): filter categories, which category each article is in,
+// and which photo in src/assets/photos/gear/ to use as its thumbnail. An article that is not listed here still appears
+// (under General Camping Gear, with its own cover photo if it has one), so new articles show up by themselves.
+export const gearCategories: { id: string; label: string }[] = [
+  { id: 'sleeping', label: 'Sleeping & Shelter' },
+  { id: 'power', label: 'Power & Electronics' },
+  { id: 'cooking', label: 'Cooking & Refrigeration' },
+  { id: 'bathroom', label: 'Camping Bathroom' },
+  { id: 'heating', label: 'Heating' },
+  { id: 'comms', label: 'Communications' },
+  { id: 'general', label: 'General Camping Gear' },
+];
+export const gearCat: Record<string, string> = {
+  'sleeping-bags': 'sleeping', 'air-mattresses': 'sleeping', 'tents': 'sleeping', 'compact-canopies': 'sleeping',
+  'solar-and-battery': 'power', 'cpap': 'power', 'camping-lighting': 'power',
+  'camp-kitchen': 'cooking', 'refrigerators-and-coolers': 'cooking',
+  'how-to-poop-while-camping': 'bathroom',
+  'diesel-heaters': 'heating',
+  'communications-and-navigation': 'comms',
+  'camping-chairs': 'general', 'tools-and-spare-parts': 'general', 'recovery-equipment': 'general', 'trip-preparation': 'general', 'miscellaneous-camping-equipment': 'general',
+};
+export const gearPhoto: Record<string, string> = {
+  'sleeping-bags': 'sleeping-bags', 'tents': 'tents', 'air-mattresses': 'air-mattress', 'camping-chairs': 'chairs', 'camp-kitchen': 'kitchen', 'solar-and-battery': 'solar-battery',
+};
 // Old gearBoxes ids -> article slug (for links that used /camping-gear#<id>).
 export const gearSlug: Record<string, string> = { 'sleeping-bags': 'sleeping-bags', tents: 'tents', chairs: 'camping-chairs', kitchen: 'camp-kitchen', 'air-mattress': 'air-mattresses', 'diesel-heaters': 'diesel-heaters', 'solar-battery': 'solar-and-battery', cpap: 'cpap' };

@@ -1,32 +1,66 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getPosts } from '../../lib/content';
-import { gearArticles, checklist } from '../../data/gear';
-import { trails } from '../../data/trails';
-const allGear = (await getPosts()).filter(p => p.data.section === 'camping-gear');
-// kind: review in a post's front matter = gear review. Everything else is a trip log.
-const gearSlugs = new Set(gearArticles.map(g => g.slug));
-const reviews = allGear.filter(p => p.data.kind === 'review' && !gearSlugs.has(p.slug));  // the 16 category articles are listed under Gear by type
-const logs = allGear.filter(p => p.data.kind !== 'review');
-const groups: { name: string; items: typeof logs }[] = [];
-for (const l of logs) {
-  const name = trails.find(t => t.slug === l.data.trail)?.name ?? 'Other trips';
-  let g = groups.find(x => x.name === name);
-  if (!g) { g = { name, items: [] }; groups.push(g); }
-  g.items.push(l);
-}
+import Pic from '../../components/Pic.astro';
+import { getPosts, coverPic, fmtDate, byUpdated } from '../../lib/content';
+import { getPhoto } from '../../lib/photos';
+import { gearArticles, gearCategories, gearCat, gearPhoto, checklist } from '../../data/gear';
+import { AMAZON_STOREFRONT, AMAZON_REL } from '../../data/amazon';
+
+// Library = every published camping gear article (the posts in src/content/camping-gear/ that are gear articles).
+// gear.ts supplies the category and thumbnail photo; anything not listed there still shows up, under General.
+// Trip gear logs and Gear by season data are unchanged in gear.ts and the content folder, they are just not shown here.
+const listing = new Map(gearArticles.map((g, i) => [g.slug, { ...g, order: i }]));
+const posts = (await getPosts()).filter(p => p.data.section === 'camping-gear' && p.data.kind === 'review');
+const seen = new Set<string>();
+const unique = posts.filter(p => (seen.has(p.slug) ? false : (seen.add(p.slug), true)));
+const cards = await Promise.all(unique.map(async p => {
+  const meta = listing.get(p.slug);
+  const pic = (await coverPic(p, 480)) ?? (gearPhoto[p.slug] ? await getPhoto('gear', gearPhoto[p.slug], 480) : null);
+  const cat = gearCategories.find(c => c.id === (gearCat[p.slug] ?? 'general')) ?? gearCategories[gearCategories.length - 1];
+  const upd = p.data.updated && +p.data.updated !== +p.data.date ? p.data.updated : null;
+  return { p, pic, cat, order: meta?.order ?? 999, summary: p.data.description || meta?.blurb || p.data.summary, upd };
+}));
+cards.sort((a, b) => byUpdated(a.p, b.p) || a.order - b.order);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const chips = gearCategories.map(c => ({ ...c, count: cards.filter(x => x.cat.id === c.id).length })).filter(c => c.count > 0);
 ---
 <Base title="Off-Road Camping Gear & Checklist | Go Wheel with Jon" collection={true} description="Affordable off-road camping gear that works: sleeping bags, tents, camp kitchen, diesel heaters, power stations and recovery gear, plus a free trip planner.">
-<h1 class="pt">Camping gear</h1>
-<p class="lede">Gear that works without costing a fortune. Some links may be affiliate links.</p>
-<p><a class="btn" href="#checklist">Camping gear checklist</a></p>
-{reviews.length > 0 && <section id="gear-reviews"><h2>Gear reviews</h2><div class="grid">{reviews.map(p => <a class="card" href={p.url}><div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div></a>)}</div></section>}
-<section id="start-here" aria-labelledby="start-here-h"><h2 id="start-here-h">Start here</h2>
-<div class="stack"><a class="card" href="/off-road-101/essential-equipment/off-road-essentials-what-to-bring-wheeling/"><div><h3>Off-Road Essentials: What to Bring Wheeling</h3><p>Recovery gear, tools, tire equipment, communications, maps and emergency supplies, with a day trip and multiday packing checklist you can tick off and print.</p></div></a></div></section>
-<section id="gear-articles" aria-labelledby="gear-articles-h">
-  <h2 id="gear-articles-h">Camping gear articles</h2>
-  <div class="gear-grid">{gearArticles.map(g => <a class="card" href={`/camping-gear/${g.slug}/`}><div><h3>{g.title}</h3><p>{g.blurb}</p></div></a>)}</div>
-</section>
+<h1 class="pt lib-h">Camping gear</h1>
+<p class="lede lib-lede">Gear that works without costing a fortune. Some links may be affiliate links.</p>
+
+<div class="lib">
+  <div class="lib-main">
+    <div class="lib-filter" id="gear-filter" role="group" aria-label="Filter articles by category" hidden>
+      <button type="button" class="chip on" data-cat="all" aria-pressed="true">All articles <span>{cards.length}</span></button>
+      {chips.map(c => <button type="button" class="chip" data-cat={c.id} aria-pressed="false">{c.label} <span>{c.count}</span></button>)}
+    </div>
+    <p class="lib-count meta" id="gear-count" aria-live="polite">{cards.length} articles, newest first</p>
+    <ul class="lib-list" id="gear-list">
+      {cards.map(({ p, pic, cat, summary, upd }) => <li class="lib-item" data-cat={cat.id}>
+        <a class="lib-card" href={p.url}>
+          <span class="lib-thumb">{pic ? <Pic p={pic} alt="" sizes="(min-width:700px) 150px, 96px" /> : <span class="lib-fb" aria-hidden="true">{cat.label}</span>}</span>
+          <span class="lib-body">
+            <span class="lib-cat">{cat.label}</span>
+            <h2 class="lib-title">{p.data.title}</h2>
+            <span class="lib-sum">{summary}</span>
+            <time class="lib-date meta" datetime={iso(upd ?? p.data.date)}>{upd ? `Updated ${fmtDate(upd)}` : `Published ${fmtDate(p.data.date)}`}</time>
+          </span>
+        </a>
+      </li>)}
+    </ul>
+    <p class="meta lib-empty" id="gear-empty" hidden>No articles in this category yet.</p>
+  </div>
+
+  <aside class="lib-side" aria-label="Camping gear resources">
+    <h2 class="lib-side-h">Resources</h2>
+    <a class="side-card" href="#checklist"><b>Camping Gear Checklist</b><span>Tick items as you pack. Saves on this device, prints.</span></a>
+    <a class="side-card" href="/technical/electrical/camping-gear-complete-guide/"><b>Complete Camping Gear Guide</b><span>Everything I bring and why.</span></a>
+    <a class="side-card" href="/off-road-101/essential-equipment/off-road-essentials-what-to-bring-wheeling/"><b>Off-Road Essentials</b><span>What to bring wheeling, with a day trip and multiday checklist.</span></a>
+    <a class="side-card" href="/trip-planner/"><b>Free Excel Trip Planner</b><span>Seven worksheets: camping gear, tools, vehicle inspection and meals.</span></a>
+    <a class="side-card side-amz" href={AMAZON_STOREFRONT} target="_blank" rel={AMAZON_REL}><b>Amazon Storefront <small>(affiliate link)</small></b><span>The gear I use, in one place.</span></a>
+    <p class="meta side-note">As an Amazon Associate I earn from qualifying purchases.</p>
+  </aside>
+</div>
 
 <section id="checklist">
 <h2>Camping gear checklist</h2>
@@ -44,10 +78,61 @@ for (const l of logs) {
 <link rel="stylesheet" href="/css/checklist.css" />
 <style>
 @media print{header,footer{display:none}}
-.gear-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
-@media (max-width:900px){.gear-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){.gear-grid{grid-template-columns:1fr}}
+.lib-h{margin:1.4rem 0 .3rem} .lib-lede{margin:0 0 1rem}
+.lib{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.lib-main{min-width:0}
+.lib-filter{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .6rem}
+.lib-filter[hidden]{display:none}
+.chip{font:inherit;font-size:.9rem;padding:.3rem .7rem;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;cursor:pointer}
+.chip span{color:var(--muted);font-size:.8rem;margin-left:.2rem}
+.chip:hover{border-color:var(--accent)} .chip.on{background:var(--accent);border-color:var(--accent);color:#12100a} .chip.on span{color:#12100a}
+.chip:focus-visible,.lib-card:focus-visible,.side-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lib-count{margin:.2rem 0 .6rem}
+.lib-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6rem}
+.lib-item[hidden]{display:none}
+.lib-card{display:flex;align-items:flex-start;gap:.9rem;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.6rem;color:var(--text);text-decoration:none}
+.lib-card:hover{border-color:var(--accent);color:var(--text)}
+.lib-thumb{flex:none;width:150px;aspect-ratio:4/3;border-radius:3px;overflow:hidden;background:#14181a;display:block}
+:global(.lib-thumb img){width:100%;height:100%;object-fit:cover;display:block}
+.lib-fb{height:100%;display:flex;align-items:center;justify-content:center;padding:.5rem;text-align:center;background:linear-gradient(135deg,#1b2124,#10181a);color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.85rem;letter-spacing:.02em;text-transform:uppercase;line-height:1.15;overflow:hidden;overflow-wrap:anywhere}
+.lib-body{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.lib-cat{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.lib-title{font-size:1.3rem;margin:0;line-height:1.15}
+.lib-sum{color:var(--muted);font-size:.92rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lib-date{font-size:.8rem;margin-top:.1rem}
+.lib-side{position:sticky;top:calc(var(--hh,9rem) + 1rem);display:flex;flex-direction:column;gap:.5rem}
+.lib-side-h{font-size:1.4rem;margin:0 0 .1rem}
+.side-card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.6rem .8rem;color:var(--text);text-decoration:none}
+.side-card:hover{border-color:var(--accent);color:var(--text)}
+.side-card b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;letter-spacing:.02em;color:var(--accent)}
+.side-card small{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
+.side-card span{display:block;font-size:.85rem;color:var(--muted)}
+.side-note{margin:.1rem 0 0;font-size:.78rem}
+@media (max-width:900px){.lib{grid-template-columns:minmax(0,1fr);gap:1rem}.lib-side{position:static}}
+@media (max-width:600px){.lib-card{gap:.6rem;padding:.5rem}.lib-thumb{width:96px}.lib-title{font-size:1.12rem}.lib-sum{font-size:.88rem;-webkit-line-clamp:2}.lib-cat{font-size:.72rem}.lib-fb{font-size:.62rem;padding:.3rem}.lib-filter{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.3rem;-webkit-overflow-scrolling:touch}.chip{flex:none;white-space:nowrap}}
 .cl-aff{display:inline-block;margin:0 0 .35rem 2.1rem;font-size:.85rem;color:var(--accent)}
 </style>
 <script is:inline src="/js/checklist.js" defer></script>
+<script is:inline>
+(function () {
+  var bar = document.getElementById('gear-filter'); if (!bar) return;
+  var items = [].slice.call(document.querySelectorAll('#gear-list .lib-item'));
+  var chips = [].slice.call(bar.querySelectorAll('.chip'));
+  var count = document.getElementById('gear-count'), empty = document.getElementById('gear-empty');
+  var valid = chips.map(function (c) { return c.getAttribute('data-cat'); });
+  function show(cat, push) {
+    if (valid.indexOf(cat) < 0) cat = 'all';
+    var n = 0;
+    items.forEach(function (li) { var on = cat === 'all' || li.getAttribute('data-cat') === cat; li.hidden = !on; if (on) n++; });
+    chips.forEach(function (c) { var on = c.getAttribute('data-cat') === cat; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    count.textContent = n + (n === 1 ? ' article' : ' articles') + ', newest first';
+    empty.hidden = n !== 0;
+    if (push) { try { var u = new URL(location.href); if (cat === 'all') u.searchParams.delete('cat'); else u.searchParams.set('cat', cat); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {} }
+  }
+  bar.hidden = false;
+  chips.forEach(function (c) { c.addEventListener('click', function () { show(c.getAttribute('data-cat'), true); }); });
+  var q = ''; try { q = new URL(location.href).searchParams.get('cat') || ''; } catch (e) {}
+  show(q || 'all', false);
+})();
+</script>
 </Base>
