@@ -15,7 +15,7 @@ const seen = new Set<string>();
 const unique = posts.filter(p => (seen.has(p.slug) ? false : (seen.add(p.slug), true)));
 const cards = await Promise.all(unique.map(async p => {
   const meta = listing.get(p.slug);
-  const pic = (await coverPic(p, 480)) ?? (gearPhoto[p.slug] ? await getPhoto('gear', gearPhoto[p.slug], 480) : null);
+  const pic = (await coverPic(p, 480)) ?? (gearPhoto[p.slug] ? await getPhoto(...(gearPhoto[p.slug].includes('/') ? gearPhoto[p.slug].split('/') as [string, string] : ['gear', gearPhoto[p.slug]] as [string, string]), 480) : null);
   const cat = gearCategories.find(c => c.id === (gearCat[p.slug] ?? 'general')) ?? gearCategories[gearCategories.length - 1];
   const upd = p.data.updated && +p.data.updated !== +p.data.date ? p.data.updated : null;
   return { p, pic, cat, order: meta?.order ?? 999, summary: p.data.description || meta?.blurb || p.data.summary, upd };
@@ -65,14 +65,19 @@ const chips = gearCategories.map(c => ({ ...c, count: cards.filter(x => x.cat.id
 <section id="checklist">
 <h2>Camping gear checklist</h2>
 <p class="lede">My camping gear list for an off-road trip. Tick items as you pack. Your ticks save on this device only.</p>
-<img src="/images/camping-gear-checklist.jpg" width="1800" height="1200" alt="Jon's camping gear checklist graphic: inside the tent, kitchen, camp gear, recovery and emergency, tools, air down and misc" style="max-width:100%;height:auto;border-radius:4px" loading="lazy" />
-<p><a class="btn" href="/downloads/camping-gear-checklist.pdf" download>Download the checklist (PDF)</a> <a class="btn" href="/downloads/go-wheel-with-jon-off-road-trip-planner.xlsx" download>Download Free Off-Road Trip Planner (Excel)</a></p>
-<p class="meta">The Excel planner has seven worksheets, including camping gear, tools and recovery, vehicle inspection and meal planning. <a href="/trip-planner">See what is included</a>.</p>
-<h3>Tick it off as you pack</h3>
-<div class="cl" data-cl-key="gearChecklist" data-cl-unit="packed">
+<div class="cl cl-gear" data-cl-key="gearChecklist" data-cl-unit="packed" id="gear-cl">
 <div class="cl-top"><span class="cl-count" aria-live="polite"></span><div class="cl-acts"><button class="cl-print" type="button">Print</button><button class="cl-clear" type="button">Clear all</button></div></div>
 <div class="cl-bar" role="progressbar" aria-label="Packing progress" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span></span></div>
-{checklist.map(g => <><h3 class="cl-group">{g.group}</h3><ul class="cl-list">{g.items.map(i => { const text = typeof i === 'string' ? i : i.text; return <li><label class="cl-row"><input type="checkbox" data-k={`${g.group}|${text}`} /><span>{text}</span></label>{typeof i !== 'string' && <a class="cl-aff" href={i.url} target="_blank" rel="sponsored nofollow noopener">Check Price on Amazon<span class="aff-label"> (affiliate link)</span></a>}</li>; })}</ul></>)}
+<div class="cl-grid" id="gear-cl-grid">
+{checklist.map(g => <div class="cl-grp"><h3 class="cl-group">{g.group}</h3><ul class="cl-list">{g.items.map(i => { const text = typeof i === 'string' ? i : i.text; return <li><label class="cl-row"><input type="checkbox" data-k={`${g.group}|${text}`} /><span>{text}</span></label>{typeof i !== 'string' && <a class="cl-aff" href={i.url} target="_blank" rel="sponsored nofollow noopener">Check Price on Amazon<span class="aff-label"> (affiliate link)</span></a>}</li>; })}</ul></div>)}
+</div>
+</div>
+<div class="cl-extra">
+<p><a class="btn" href="/downloads/camping-gear-checklist.pdf" download>Download the checklist (PDF)</a> <a class="btn" href="/downloads/go-wheel-with-jon-off-road-trip-planner.xlsx" download>Download Free Off-Road Trip Planner (Excel)</a></p>
+<p class="meta">The Excel planner has seven worksheets, including camping gear, tools and recovery, vehicle inspection and meal planning. <a href="/trip-planner">See what is included</a>.</p>
+<details class="cl-graphic"><summary>Show the checklist graphic</summary>
+<img src="/images/camping-gear-checklist.jpg" width="1800" height="1200" alt="Jon's camping gear checklist graphic: inside the tent, kitchen, camp gear, recovery and emergency, tools, air down and misc" style="max-width:100%;height:auto;border-radius:4px;margin-top:.6rem" loading="lazy" />
+</details>
 </div>
 </section>
 <link rel="stylesheet" href="/css/checklist.css" />
@@ -110,7 +115,41 @@ const chips = gearCategories.map(c => ({ ...c, count: cards.filter(x => x.cat.id
 .side-note{margin:.1rem 0 0;font-size:.78rem}
 @media (max-width:900px){.lib{grid-template-columns:minmax(0,1fr);gap:1rem}.lib-side{position:static}}
 @media (max-width:600px){.lib-card{gap:.6rem;padding:.5rem}.lib-thumb{width:96px}.lib-title{font-size:1.12rem}.lib-sum{font-size:.88rem;-webkit-line-clamp:2}.lib-cat{font-size:.72rem}.lib-fb{font-size:.62rem;padding:.3rem}.lib-filter{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.3rem;-webkit-overflow-scrolling:touch}.chip{flex:none;white-space:nowrap}}
-.cl-aff{display:inline-block;margin:0 0 .35rem 2.1rem;font-size:.85rem;color:var(--accent)}
+.cl.cl-gear{margin:.6rem 0 1rem;border-radius:8px}
+.cl.cl-gear .cl-top{padding:.45rem .8rem .4rem}
+.cl.cl-gear .cl-count{font-weight:600;color:var(--text)}
+.cl.cl-gear .cl-grid{--cols:1;padding:.5rem .8rem .7rem;columns:var(--cols);column-gap:1.6rem}
+.cl.cl-gear .cl-grid.packed{display:grid;columns:auto;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-items:start}
+.cl.cl-gear .cl-col{display:flex;flex-direction:column;gap:.55rem;min-width:0}
+.cl.cl-gear .cl-grp{break-inside:avoid;margin:0 0 .55rem}
+.cl.cl-gear .cl-grid.packed .cl-grp{margin:0}
+.cl.cl-gear .cl-group{margin:0 0 .15rem;padding:.2rem 0 .25rem;background:none;border-top:0;border-bottom:1px solid var(--line);font-size:.74rem;letter-spacing:.09em;color:var(--accent)}
+.cl.cl-gear ul.cl-list>li{border-top:0}
+.cl.cl-gear .cl-row{gap:8px;padding:.1rem .3rem;min-height:28px;align-items:center;font-size:.9rem;line-height:1.2;border-radius:3px}
+.cl.cl-gear .cl-row input[type=checkbox]{flex:0 0 16px;width:16px;height:16px;min-width:16px;margin:0;border-radius:4px}
+.cl.cl-gear .cl-row input[type=checkbox]::after{width:8px;height:5px}
+.cl.cl-gear .cl-aff{display:block;margin:0 0 .15rem 1.7rem;font-size:.76rem;color:var(--accent)}
+.cl-extra{margin-top:.2rem}
+.cl-graphic{margin:.8rem 0}
+.cl-graphic summary{cursor:pointer;color:var(--accent);font-weight:500}
+.cl-graphic summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+@media (min-width:640px){.cl.cl-gear .cl-grid{--cols:2}}
+@media (min-width:960px){.cl.cl-gear .cl-grid{--cols:3}}
+@media (min-width:1260px){.cl.cl-gear .cl-grid{--cols:4}}
+@media (max-width:639px){.cl.cl-gear .cl-row{min-height:44px;padding:.35rem .4rem;gap:12px;font-size:1rem}.cl.cl-gear .cl-row input[type=checkbox]{flex-basis:22px;width:22px;height:22px;min-width:22px}.cl.cl-gear .cl-row input[type=checkbox]::after{width:11px;height:6px}.cl.cl-gear .cl-aff{margin-left:2.1rem;font-size:.85rem}}
+@page{margin:.45in}
+@media print{
+  header,footer,.lib-h,.lib-lede,.lib,.cl-extra,#checklist .lede{display:none!important}
+  #checklist h2{margin:0 0 .3rem;font-size:1.3rem}
+  .cl.cl-gear{border:0;background:none;margin:0}
+  .cl.cl-gear .cl-grid,.cl.cl-gear .cl-grid.packed{--cols:3;padding:.3rem 0 0}
+  .cl.cl-gear .cl-grid:not(.packed){columns:3}
+  .cl.cl-gear .cl-row{min-height:0;padding:.06rem .2rem;font-size:11pt;gap:7px;color:#000}
+  .cl.cl-gear .cl-row input[type=checkbox]{flex-basis:13px;width:13px;height:13px;min-width:13px;border-color:#444}
+  .cl.cl-gear .cl-group{font-size:9pt;color:#000;border-bottom-color:#999}
+  #checklist h2,.cl.cl-gear .cl-count{color:#000}
+  .cl.cl-gear .cl-aff{display:none}
+}
 </style>
 <script is:inline src="/js/checklist.js" defer></script>
 <script is:inline>
@@ -133,6 +172,55 @@ const chips = gearCategories.map(c => ({ ...c, count: cards.filter(x => x.cat.id
   chips.forEach(function (c) { c.addEventListener('click', function () { show(c.getAttribute('data-cat'), true); }); });
   var q = ''; try { q = new URL(location.href).searchParams.get('cat') || ''; } catch (e) {}
   show(q || 'all', false);
+})();
+</script>
+<script is:inline>
+(function () {
+  var grid = document.getElementById('gear-cl-grid'); if (!grid) return;
+  var groups = [].slice.call(grid.querySelectorAll('.cl-grp'));
+  function cols() { var n = parseInt(getComputedStyle(grid).getPropertyValue('--cols'), 10); return n > 0 ? n : 1; }
+  // Share the groups out over the columns so the column heights come out about equal. A heading always stays with its items.
+  // Try every way of sharing the groups out (there are only a handful) and keep the one with the shortest tallest column.
+  function best(hs, n) {
+    var m = hs.length, cur = [], bestPick = null, bestMax = 1e9, bestSq = 1e18, load = [], i;
+    for (i = 0; i < n; i++) load.push(0);
+    function go(k, mx, sq) {
+      if (mx > bestMax) return;
+      if (k === m) { if (mx < bestMax || sq < bestSq) { bestMax = mx; bestSq = sq; bestPick = cur.slice(); } return; }
+      var seenEmpty = false;
+      for (var c = 0; c < n; c++) {
+        if (load[c] === 0) { if (seenEmpty) continue; seenEmpty = true; }
+        load[c] += hs[k]; cur[k] = c;
+        var nm = 0, ns = 0, j; for (j = 0; j < n; j++) { if (load[j] > nm) nm = load[j]; ns += load[j] * load[j]; }
+        go(k + 1, nm, ns);
+        load[c] -= hs[k];
+      }
+    }
+    if (m > 9) { var h = [], p = hs.map(function () { return 0; }), o = hs.map(function (x, k) { return k; }).sort(function (a, b) { return hs[b] - hs[a]; });
+      for (i = 0; i < n; i++) h.push(0);
+      o.forEach(function (k) { var q = 0; for (i = 1; i < n; i++) if (h[i] < h[q]) q = i; h[q] += hs[k]; p[k] = q; });
+      return p; }
+    go(0, 0, 0);
+    return bestPick;
+  }
+  function pack(n) {
+    [].slice.call(grid.querySelectorAll('.cl-col')).forEach(function (c) { c.remove(); });
+    groups.forEach(function (g) { grid.appendChild(g); });
+    if (n < 2) { grid.classList.remove('packed'); return; }
+    var cs = [], i;
+    for (i = 0; i < n; i++) { var c = document.createElement('div'); c.className = 'cl-col'; cs.push(c); }
+    var hs = groups.map(function (g) { return g.offsetHeight + 9; });   // measured while still in the unpacked layout
+    var pick = best(hs, n);
+    groups.forEach(function (g, k) { cs[pick[k]].appendChild(g); });
+    cs.forEach(function (c) { grid.appendChild(c); });
+    grid.classList.add('packed');
+  }
+  var last = 0;
+  function run(n) { n = n || cols(); if (n !== last) { last = n; pack(n); } }
+  run();
+  var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { last = 0; run(); }, 120); });
+  window.addEventListener('beforeprint', function () { last = 0; run(3); });
+  window.addEventListener('afterprint', function () { last = 0; run(); });
 })();
 </script>
 </Base>

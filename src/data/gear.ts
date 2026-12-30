@@ -132,6 +132,7 @@ export const gearCat: Record<string, string> = {
 };
 export const gearPhoto: Record<string, string> = {
   'sleeping-bags': 'sleeping-bags', 'tents': 'tents', 'air-mattresses': 'air-mattress', 'camping-chairs': 'chairs', 'camp-kitchen': 'kitchen', 'solar-and-battery': 'solar-battery',
+  'refrigerators-and-coolers': 'solar-battery', 'recovery-equipment': 'recovery-strap', 'tools-and-spare-parts': 'rigs/dannys-rig',   // 'folder/name' uses another folder in src/assets/photos/
 };
 // Old gearBoxes ids -> article slug (for links that used /camping-gear#<id>).
 export const gearSlug: Record<string, string> = { 'sleeping-bags': 'sleeping-bags', tents: 'tents', chairs: 'camping-chairs', kitchen: 'camp-kitchen', 'air-mattress': 'air-mattresses', 'diesel-heaters': 'diesel-heaters', 'solar-battery': 'solar-and-battery', cpap: 'cpap' };
