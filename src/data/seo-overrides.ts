@@ -20,7 +20,7 @@ export const seoOverrides: Record<string, { title?: string; description?: string
   '/camping-gear/camping-chairs': { title: 'Heavy-Duty Camping Chairs Worth Buying' },
   '/camping-gear/camping-lighting': { title: 'Camping Lights: Lanterns, Stand-Up Lights, Headlamps' },
   '/camping-gear/communications-and-navigation': { title: 'Off-Road Communications: Ham, CB, Satellite & Starlink', description: 'How I stay connected wheeling, from CB and ham radio to Garmin inReach, iPhone satellite texting, Starlink and backup communications.' },
-  '/camping-gear/cpap': { title: 'Camping With a CPAP: Battery Power and AirMini' },
+  '/camping-gear/cpap': { title: 'CPAP for Camping: Portable CPAP Machines, Jackery Batteries & Solar Power', description: 'Learn how to power a portable CPAP for camping with Jackery batteries. My ResMed AirMini setup, battery runtimes, solar charging and camping accessories.' },
   '/camping-gear/diesel-heaters': { title: 'Portable Diesel Heaters for Winter Camping', description: 'How I use the Hcalory Toolbox 2S for winter camping and two diesel heaters in my shop, how much battery a diesel heater used at full output, and safety basics.' },
   '/camping-gear/miscellaneous-camping-equipment': { title: 'Camping Equipment Extras and DIY WAG Bags' },
   '/camping-gear/recovery-equipment': { title: 'Off-Road Recovery Gear: What I Carry' },
