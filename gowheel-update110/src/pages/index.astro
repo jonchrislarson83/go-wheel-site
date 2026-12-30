@@ -1,0 +1,274 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from '../components/Pic.astro';
+import Thumb from '../components/Thumb.astro';
+import { getPhoto } from '../lib/photos';
+import { getPosts, getEventItems, findPost, coverPic } from '../lib/content';
+import { getVideos, CHANNEL_URL } from '../lib/videos';
+import { trails } from '../data/trails';
+import { heroSlides, HEADLINE, YEARS, featuredTrails, featuredVideo, featuredVideoOverride, heroPhoto, trailWhere, trailTitle, featuredTech, featuredTechTitle } from '../data/home';
+
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+// Hero: full-screen video (public/videos/hero-loop.webm + .mp4) over a poster image (public/images/hero-poster.webp).
+
+// Trail reviews: the first three featured trails. A trail photo in src/assets/photos/trails/<slug> wins, else the trail's first video thumbnail.
+const trailCards = featuredTrails.slice(0, 3).map(s => trails.find(t => t.slug === s)).filter(Boolean) as typeof trails;
+const trailPics = Object.fromEntries(await Promise.all(trailCards.map(async t => [t.slug, await getPhoto('trails', t.slug, 480)])));
+
+// Events: today and later only (an event stays up through its last day), soonest first.
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+const upcoming = (await getEventItems()).filter(e => (e.end ?? e.date) >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+const mon = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase();
+const day = (d: string) => String(parseInt(d.slice(8, 10), 10));
+const evDate = (e: { date: string; end?: string }) => {
+  const y = e.date.slice(0, 4);
+  if (!e.end || e.end === e.date) return `${mon(e.date)} ${day(e.date)}, ${y}`;
+  if (e.end.slice(0, 7) === e.date.slice(0, 7)) return `${mon(e.date)} ${day(e.date)} to ${day(e.end)}, ${y}`;
+  if (e.end.slice(0, 4) === y) return `${mon(e.date)} ${day(e.date)} to ${mon(e.end)} ${day(e.end)}, ${y}`;
+  return `${mon(e.date)} ${day(e.date)}, ${y} to ${mon(e.end)} ${day(e.end)}, ${e.end.slice(0, 4)}`;
+};
+
+// News: newest weekly digest, plus its section headings as extra headlines and the two editions before it.
+const all = await getPosts();
+const newsAll = all.filter(p => p.data.section === 'news').sort((a, b) => +b.data.date - +a.data.date);
+const news = newsAll[0];
+const olderNews = newsAll.slice(1, 3);
+const slug = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '').replace(/\s/g, '-');
+const headlines = news ? [...news.body.matchAll(/^## (.+)$/gm)].map(m => ({ text: m[1], id: slug(m[1]) })).slice(0, 3) : [];
+const newsPic = await getPhoto('home', 'weekly-news', 480);
+
+// Featured YouTube video: set in data/home.ts. The title comes from the channel feed when it lists the video.
+const ft = trails.find(t => t.slug === featuredVideo.trail);
+const fv = ft?.videos[featuredVideo.index] ?? ft?.videos[0];
+const fvO = featuredVideoOverride;
+const fvId = fvO ? fvO.id : fv?.id;
+let fvTitle = fvO ? fvO.fallbackTitle : fv ? `${ft!.name} video` : '';
+let fvDate: Date | undefined;
+if (fvId) { const feed = await getVideos(); const hit = feed.find(v => v.id === fvId); if (hit) { fvTitle = hit.title; fvDate = hit.date; } }
+
+// Featured Tech Articles: the list lives in data/home.ts (featuredTech). Missing or draft articles are skipped.
+const techCards = (await Promise.all(featuredTech.map(async f => {
+  const post = findPost(f.id, all);
+  if (!post || post.data.draft) return null;
+  const vid = f.image === 'video' ? post.data.videos[0]?.id : undefined;
+  const pic = vid ? null : await coverPic(post, 800);
+  return { href: post.url, title: f.title ?? post.data.title, blurb: f.blurb ?? post.data.description, vid, pic, pos: f.pos };
+}))).filter((c): c is NonNullable<typeof c> => !!c).slice(0, 3);
+---
+<Base title="Go Wheel with Jon | Off-Road Trails, Tech & Camping" description="Explore Northern California off-road trails, Jeep technical articles, vehicle builds, camping gear, interactive maps and free trip planning resources.">
+{/* Hero background video: poster is the LCP image (/images/hero-poster.webp); video files live in /public/videos. */}
+
+<section class="hp-hero" aria-labelledby="hero-h">
+  <!-- High-quality poster (first frame of the video): this is the LCP element -->
+  <picture>
+    <source media="(max-width: 760px)" srcset="/images/hero-poster-mobile.webp" width="720" height="1280">
+    <img class="hero-poster" src="/images/hero-poster.webp" alt="" fetchpriority="high" decoding="async" width="1920" height="1080">
+  </picture>
+  <video class="hero-video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+    <source src="/videos/hero-loop.webm" type="video/webm">
+    <source src="/videos/hero-loop.mp4" type="video/mp4">
+  </video>
+  <script is:inline>(function(){var v=document.currentScript.previousElementSibling;if(!v)return;var c=navigator.connection||{};
+  /* Reduced motion or Data Saver: no video at all (nothing is downloaded), the poster image stays. */
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData){v.remove();return}
+  var b=null,held=false;
+  function go(){if(held)return;var p=v.play();if(p&&p.catch)p.catch(function(){})}
+  /* The pause/play button only appears once the video is actually playing. */
+  function ctl(){if(b)return b;b=document.getElementById('hero-ctl');if(b)b.addEventListener('click',function(){held=!held;b.classList.toggle('is-paused',held);b.setAttribute('aria-label',held?'Play background video':'Pause background video');if(held)v.pause();else go()});return b}
+  v.addEventListener('playing',function(){v.classList.add('is-playing');var c=ctl();if(c)c.hidden=false});
+  /* The video starts only after the page (and the poster image) has finished loading. Phones (same 760px breakpoint as the CSS) get the smaller 720 x 1280 files. */
+  function start(){
+    if(matchMedia('(max-width: 760px)').matches){var s=v.querySelectorAll('source');s[0].src='/videos/hero-loop-720.webm';s[1].src='/videos/hero-loop-720.mp4';v.load()}
+    if('IntersectionObserver' in window){new IntersectionObserver(function(e){if(e[0].isIntersecting)go();else v.pause()}).observe(v)}else go()}
+  if(document.readyState==='complete')start();else addEventListener('load',start)})();</script>
+  <!-- Dark gradient overlay so the text stays readable -->
+  <div class="hero-overlay"></div>
+  <div class="hp-hero-in hero-content"><div class="wrap">
+    <h1 id="hero-h">{HEADLINE.map((l, i) => <>{l}{i < HEADLINE.length - 1 && <br />}</>)}</h1>
+    <div class="hp-hero-sub"><p>Real-world Jeep builds, trail reviews, technical advice and camping gear backed by over {YEARS} years of off-road experience.</p>
+    <div class="hp-hero-btns"><a class="btn" href="/trails">Find Your Next Trail</a><a class="btn ghost" href="/map">Explore the Trail Map</a><a class="btn ghost" href="/news">Off-Road News</a></div></div>
+  </div></div>
+  <button type="button" class="hero-ctl" id="hero-ctl" aria-label="Pause background video" hidden>
+    <svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    <svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 4l13 8-13 8z"/></svg>
+  </button>
+</section>
+
+<div class="wrap">
+  <div class="verts">
+    <section class="vert vert-trails" aria-labelledby="v-trails">
+      <h2 id="v-trails">Trail Reviews</h2>
+      <ul class="tl">{trailCards.map(t => <li><a href={`/trails/${t.slug}`}>
+        <span class="tp">{trailPics[t.slug] ? <Pic p={trailPics[t.slug]} sizes="120px" /> : t.videos[0] ? <Thumb id={t.videos[0].id} /> : null}</span>
+        <span class="tx"><strong>{trailTitle[t.slug] ?? t.name}</strong><span>{trailWhere[t.slug] ?? t.where}</span></span></a></li>)}</ul>
+      <p class="more"><a href="/trails">View All Trail Reviews &rarr;</a></p>
+    </section>
+
+    <section class="vert vert-events" aria-labelledby="v-events">
+      <h2 id="v-events">Upcoming California &amp; Nevada Off-Road Events</h2>
+      {upcoming.length > 0
+        ? <ul class="ev">{upcoming.map(e => <li><span class="d">{evDate(e)}</span><span class="t">{e.url ? <a href={e.url}>{e.title}</a> : e.title}</span>{(e.where || e.time) && <span class="w">{[e.where, e.time].filter(Boolean).join(' · ')}</span>}</li>)}</ul>
+        : <p class="meta">No upcoming events are listed right now. Check the full calendar.</p>}
+      <p class="more"><a href="/events">View Full Calendar &rarr;</a></p>
+    </section>
+
+    <section class="vert vert-news" aria-labelledby="v-news">
+      <h2 id="v-news">Weekly Off-Road News</h2>
+      {news && <>
+        <div class="nw">{newsPic && <a class="nwp" href={news.url} tabindex="-1" aria-hidden="true"><Pic p={newsPic} sizes="120px" /></a>}
+          <div><h3><a href={news.url}>{news.data.title}</a></h3><p class="meta">{fmt(news.data.date)}</p></div></div>
+        <p class="sum clamp3">{news.data.summary}</p>
+        {headlines.length > 0 && <ul class="hd">{headlines.map(h => <li><a href={`${news.url}#${h.id}`}>{h.text}</a></li>)}</ul>}
+        {olderNews.length > 0 && <ul class="hd old">{olderNews.map(n => <li><a href={n.url}>{n.data.title}</a></li>)}</ul>}
+      </>}
+      <p class="more"><a href="/news">View All Off-Road News &rarr;</a></p>
+    </section>
+  </div>
+  <script is:inline>(function(){var g=document.currentScript.previousElementSibling;if(!g||!g.classList.contains('verts'))return;
+  /* Phones/tablets (same 980px breakpoint as the CSS): move the existing sections into the order they are shown in (News, Trails, Events), so keyboard and screen-reader order match what is on screen. Desktop restores Trails, Events, News. Nothing is copied. */
+  var n=g.querySelector('.vert-news'),t=g.querySelector('.vert-trails'),e=g.querySelector('.vert-events');if(!n||!t||!e)return;
+  var mq=matchMedia('(max-width: 980px)');
+  function fix(){var want=mq.matches?[n,t,e]:[t,e,n],cur=[].slice.call(g.children);
+    if(cur.length===3&&cur.every(function(x,i){return x===want[i]}))return;
+    var a=document.activeElement,keep=a&&g.contains(a)?a:null;
+    want.forEach(function(x){g.appendChild(x)});
+    if(keep&&document.activeElement!==keep)keep.focus({preventScroll:true})}
+  fix();if(mq.addEventListener)mq.addEventListener('change',fix);else mq.addListener(fix)})();</script>
+
+  {fvId && <section class="fv" aria-labelledby="fv-h">
+    <div class="yt" data-yt={fvId} data-title={fvTitle}><a class="yt-play" href={`https://www.youtube.com/watch?v=${fvId}`} aria-label={`Play video: ${fvTitle}`}><img src={`https://i.ytimg.com/vi/${fvId}/sddefault.jpg`} alt="" width="640" height="480" loading="lazy" decoding="async" onerror={`this.onerror=null;this.src='https://i.ytimg.com/vi/${fvId}/hqdefault.jpg'`} /><span class="yt-btn" aria-hidden="true"></span></a></div>
+    <div class="fv-t">
+      <h2 id="fv-h">Featured YouTube Video</h2>
+      <h3>{fvTitle}</h3>
+      <p>{fvO ? fvO.label : `${ft!.name}, ${ft!.where}.`}{fvDate ? ` Posted ${fmt(fvDate)}.` : ''}</p>{fvO && <p class="more"><a href={fvO.href}>Read the diesel heater guide &rarr;</a></p>}
+      <div class="fv-btns"><a class="btn" href={`https://www.youtube.com/watch?v=${fvId}`}>Watch Video</a><a class="btn ghost" href="/videos">View All Videos</a></div>
+      <p class="more"><a href={`${CHANNEL_URL}?sub_confirmation=1`}>Subscribe on YouTube &rarr;</a></p>
+    </div>
+  </section>}
+
+  {techCards.length > 0 && <section class="ta" aria-labelledby="ta-h">
+    <div class="ta-head"><h2 id="ta-h">{featuredTechTitle}</h2><a class="ta-all" href="/technical">View All Tech Articles &rarr;</a></div>
+    <ul class="ta-grid">{techCards.map(c => <li><a class="ta-card" href={c.href}>
+      <span class="ta-img">{c.vid
+        ? <img src={`https://i.ytimg.com/vi/${c.vid}/sddefault.jpg`} alt="" width="640" height="480" loading="lazy" decoding="async" onerror={`this.onerror=null;this.src='https://i.ytimg.com/vi/${c.vid}/hqdefault.jpg'`} />
+        : c.pic ? <Pic p={c.pic} alt="" pos={c.pos} sizes="(min-width:981px) 390px, (min-width:700px) 31vw, 92vw" /> : <span class="ta-fb" aria-hidden="true">Tech Article</span>}</span>
+      <span class="ta-body"><strong>{c.title}</strong><span class="ta-d">{c.blurb}</span><span class="ta-go">Read Article &rarr;</span></span>
+    </a></li>)}</ul>
+  </section>}
+
+  <section class="ab" aria-labelledby="ab-h">
+    <h2 id="ab-h">Over {YEARS} Years on the Trail.</h2>
+    <p>I've spent over {YEARS} years wheeling, camping, building and repairing off-road vehicles. Based in Colfax, California, I share real-world experience, practical technical advice and a passion for keeping our trails open.</p>
+    <p class="more"><a href="/about">About Jon &rarr;</a></p>
+  </section>
+</div>
+
+<style is:global>
+main{max-width:none;padding:0 0 3rem}
+.wrap{max-width:1240px;margin:0 auto;padding:0 1.5rem}
+/* hero: full-screen video background (poster image first, video fades in once it plays) */
+.hp-hero{position:relative;overflow:hidden;background:#101312;min-height:calc(100vh - 5.25rem);min-height:calc(100dvh - 5.25rem);display:flex;align-items:center;justify-content:center;text-align:center}
+.hp-hero picture{display:contents}
+.hero-poster,.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;display:block}
+.hero-video{opacity:0;transition:opacity 1.2s ease}
+.hero-video.is-playing{opacity:1}
+.hero-overlay{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(12,15,14,.78) 0,rgba(12,15,14,.46) 30%,rgba(12,15,14,.42) 62%,rgba(12,15,14,.9) 100%),linear-gradient(0deg,var(--bg) 0,rgba(24,28,27,0) 8%)}
+.hp-hero-in{position:relative;z-index:2;width:100%}
+.hp-hero h1{font-size:clamp(3.6rem,6vw,5.6rem);line-height:.92;margin:0 0 1rem;letter-spacing:-.01em;color:#f6f1e3;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.hp-hero p{max-width:34rem;margin-left:auto;margin-right:auto;font-size:clamp(1.05rem,1.7vw,1.3rem);line-height:1.5;color:#efeadb;margin-bottom:1.6rem;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+.hp-hero-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+.hp-hero-btns .btn{padding:.8rem 1.15rem;font-size:1rem;line-height:1.2;min-height:3rem;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap}
+.hero-ctl{position:absolute;z-index:3;right:1rem;bottom:1rem;width:2.5rem;height:2.5rem;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(246,241,227,.55);background:rgba(12,15,14,.55);color:#f6f1e3;cursor:pointer;opacity:.8;transition:opacity .2s,background .2s}
+.hero-ctl[hidden]{display:none}
+.hero-ctl:hover{opacity:1;background:rgba(12,15,14,.8)}
+.hero-ctl:focus-visible{opacity:1;outline:2px solid var(--accent,#f6f1e3);outline-offset:2px}
+.hero-ctl .i-play{display:none}.hero-ctl.is-paused .i-play{display:block}.hero-ctl.is-paused .i-pause{display:none}
+@media(max-width:760px){
+  .hp-hero{min-height:calc(100svh - 4.5rem);min-height:calc(100dvh - 4.5rem);min-height:max(33rem,calc(100dvh - 4.5rem));align-items:stretch}
+  .hero-poster,.hero-video{object-position:50% 50%}
+  .hero-ctl{top:.75rem;bottom:auto;right:.75rem}
+  .hp-hero-in .wrap{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-top:1.4rem;padding-bottom:1.6rem}
+  .hp-hero h1{font-size:3.4rem;margin:0}
+  .hp-hero p{font-size:1rem;margin-bottom:1rem}
+  .hp-hero-btns{gap:.6rem}
+  .hp-hero-btns .btn{flex:1 1 auto;text-align:center;padding:.8rem .6rem;font-size:.95rem}
+}
+@media(max-width:520px){.hp-hero-btns .btn{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.hero-video{display:none}}
+/* three editorial columns */
+.verts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:4.5rem 0 0}
+.vert{padding:0 2.2rem;min-width:0;border-left:1px solid var(--line)}
+.vert:first-child{padding-left:0;border-left:0}.vert:last-child{padding-right:0}
+.vert h2,.fv h2,.ab h2{margin:0 0 1.3rem;font-size:2rem;line-height:1.05}
+.vert h2{font-size:1.7rem}
+.vert ul{list-style:none;margin:0;padding:0}
+.tl li+li{margin-top:1.1rem}
+.tl a{display:flex;gap:1rem;align-items:center;color:var(--text);text-decoration:none}
+.tl .tp{flex:0 0 7.5rem;aspect-ratio:4/3;overflow:hidden;background:#1c2220;border-radius:3px}
+.tl .tp img{width:100%;height:100%;object-fit:cover;display:block}
+.tl .tx{min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.tl strong{font:700 1.35rem/1.15 'Barlow Condensed',sans-serif;letter-spacing:.01em}
+.tl .tx span{color:var(--muted);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tl a:hover strong{color:var(--accent)}
+.ev li{padding:.85rem 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:.1rem}
+.ev li:first-child{border-top:0;padding-top:0}
+.ev .d{color:var(--accent);font-weight:600;font-size:.85rem;letter-spacing:.06em}
+.ev .t{font:700 1.3rem/1.2 'Barlow Condensed',sans-serif}.ev .t a{color:var(--text);text-decoration:none}.ev .t a:hover{color:var(--accent)}
+.ev .w{color:var(--muted);font-size:.9rem}
+.nw{display:flex;gap:1rem;align-items:flex-start}
+.nwp{flex:0 0 6.5rem;aspect-ratio:1/1;overflow:hidden;border-radius:3px;background:#1c2220;display:block}
+.nwp img{width:100%;height:100%;object-fit:cover;display:block}
+.nw h3{font:700 1.35rem/1.15 'Barlow Condensed',sans-serif;margin:0 0 .2rem}.nw h3 a{color:var(--text);text-decoration:none}.nw h3 a:hover{color:var(--accent)}
+.vert .meta{margin:0;color:var(--muted);font-size:.9rem}
+.sum{margin:.9rem 0 .5rem;color:#d9d6c8;font-size:.97rem;line-height:1.55}
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hd{margin:.4rem 0 0!important}.hd li{padding:.35rem 0;border-top:1px solid var(--line);font-size:.95rem;line-height:1.35}.hd a{color:var(--text);text-decoration:none}.hd a:hover{color:var(--accent)}
+.hd.old li{color:var(--muted)}.hd.old a{color:var(--muted)}
+.more{margin:1.3rem 0 0;font-size:.95rem}.more a{font-weight:600;display:inline-block;padding:.3rem 0}
+@media(max-width:980px){.verts{grid-template-columns:minmax(0,1fr);margin-top:3rem}.vert,.vert:first-child,.vert:last-child{padding:2.2rem 0;border-left:0;border-top:1px solid var(--line)}.vert:first-child{border-top:0;padding-top:0}
+  /* phones and tablets (one column): Weekly Off-Road News first, then Trail Reviews, then Events. Desktop keeps its three columns. */
+  .vert-news{order:1}.vert-trails{order:2}.vert-events{order:3}
+  .vert-news,.vert-news:last-child{border-top:0;padding-top:0}.vert-trails:first-child{border-top:1px solid var(--line);padding-top:2.2rem}}
+/* featured video */
+.fv{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:3rem;align-items:center;margin:4.5rem 0 0;padding-top:4rem;border-top:1px solid var(--line)}
+.fv .yt{position:relative;aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden}
+.fv .yt img,.fv .yt iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.fv .yt-play{display:block;width:100%;height:100%}
+.fv .yt-btn{position:absolute;left:50%;top:50%;width:68px;height:48px;margin:-24px 0 0 -34px;background:#e3b505;border-radius:12px}
+.fv .yt-btn::after{content:'';position:absolute;left:27px;top:14px;border-style:solid;border-width:10px 0 10px 18px;border-color:transparent transparent transparent #181c1b}
+.fv .yt-play:hover .yt-btn,.fv .yt-play:focus-visible .yt-btn{background:#fff}
+.fv h2{margin-bottom:1rem}
+.fv-t h3{font:700 2rem/1.1 'Barlow Condensed',sans-serif;margin:0 0 .7rem}
+.fv-t p{color:#d9d6c8;margin:0 0 1.4rem}
+.fv-btns{display:flex;flex-wrap:wrap;gap:.8rem}
+.fv .more{margin-top:1.1rem}
+@media(max-width:860px){.fv{grid-template-columns:minmax(0,1fr);gap:1.6rem;margin-top:4rem;padding-top:3rem}}
+/* featured tech articles */
+.ta{margin:4.5rem 0 0;padding-top:4rem;border-top:1px solid var(--line)}
+.ta-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:0 0 1.6rem}
+.ta-head h2{margin:0;font-size:2rem;line-height:1.05}
+.ta-all{font-weight:600;font-size:.95rem;white-space:nowrap;padding:.3rem 0}
+.ta-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem}
+.ta-card{display:flex;flex-direction:column;height:100%;color:var(--text);text-decoration:none}
+.ta-img{display:block;aspect-ratio:16/9;overflow:hidden;border-radius:4px;background:#1c2220}
+.ta-img img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 50%);display:block;transition:transform .35s ease}
+.ta-fb{height:100%;display:flex;align-items:center;justify-content:center;color:var(--accent);font:700 1.4rem 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.ta-body{display:flex;flex-direction:column;gap:.45rem;padding-top:1rem;flex:1}
+.ta-body strong{font:700 1.6rem/1.1 'Barlow Condensed',sans-serif;letter-spacing:.01em;transition:color .2s}
+.ta-d{color:#d9d6c8;font-size:.97rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ta-go{margin-top:auto;padding-top:.3rem;font-weight:600;font-size:.95rem;color:var(--accent)}
+.ta-card:hover .ta-img img,.ta-card:focus-visible .ta-img img{transform:scale(1.03)}
+.ta-card:hover strong,.ta-card:focus-visible strong{color:var(--accent)}
+.ta-card:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+@media(max-width:980px){.ta-grid{gap:1.2rem}.ta-body strong{font-size:1.4rem}.ta-d{font-size:.92rem}}
+@media(max-width:700px){.ta{margin-top:4rem;padding-top:3rem}.ta-grid{grid-template-columns:minmax(0,1fr);gap:2rem}.ta-head h2{font-size:1.8rem}}
+@media(prefers-reduced-motion:reduce){.ta-img img{transition:none}.ta-card:hover .ta-img img{transform:none}}
+/* about */
+.ab{margin:4.5rem 0 0;padding-top:4rem;border-top:1px solid var(--line)}
+.ab>*{max-width:46rem}
+.ab p{color:#d9d6c8;margin:0}
+.ab .more{margin-top:.9rem}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</Base>
