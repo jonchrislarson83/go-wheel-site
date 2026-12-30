@@ -87,6 +87,8 @@ I purchased these in bulk to help reduce the cost of assembling each homemade wa
 
 Choose a bag that is appropriately sized and capable of securely containing the inner bag.
 
+![A Moonybaby compostable zip-top bag lying flat on a workbench](./compostable-zip-bag.webp)
+
 ### 3. Poo gel or waste gelling powder
 
 Poo gel is a powder designed for camping toilets and human waste containment.
@@ -94,6 +96,8 @@ Poo gel is a powder designed for camping toilets and human waste containment.
 It helps absorb liquids and reduce odors, making waste easier to contain and transport.
 
 Follow the manufacturer's instructions for the appropriate amount of powder to use.
+
+![An OUMEE Poo Gel packet resting on a green compostable trash bag](./poo-gel-and-bag.webp)
 
 Purchasing these three components in bulk can help reduce the materials cost of assembling a camping toilet waste kit.
 
