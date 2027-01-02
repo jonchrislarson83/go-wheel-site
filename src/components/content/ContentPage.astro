@@ -34,6 +34,7 @@ const { title, description, path, crumbs, published, updated, author = 'Jon Lars
   image = null, gallery = [], videos = [], specs = [], specsTitle = 'Specifications', comparison, products = [],
   calculators = [], related = [], toc = [], tocTitle = 'On this page', kicker,
   draft = false, readingTime, difficulty, caption, chips = [], sources = [], affiliate = false, keywords = [], section, authorBox = false, sponsorship, visited, disclaimer, hasCalc = false, seoTitle, seoDescription } = Astro.props;
+const compactPhotos = path.replace(/\/+$/, '') === '/camping-gear/zaximap-starlink-mini-battery';
 const calcs = calculators.map(id => allCalcs.find(c => c.id === id)).filter(Boolean) as typeof allCalcs;
 const ytOk = (id: string) => /^[\w-]{11}$/.test(id);
 const vids = videos.filter(v => ytOk(v.id));
@@ -52,7 +53,7 @@ const ld = [
 <Base title={`${seoTitle ?? title} | Go Wheel with Jon`} description={seoDescription ?? description} image={image?.src} imageWidth={image?.width} imageHeight={image?.height} imageAlt={image?.alt ?? title} extraJsonLd={ld}
   noindex={draft} ogType={published ? 'article' : 'website'} published={published?.toISOString()} modified={(updated ?? published)?.toISOString()}>
 <div class:list={[hasSide && 'cp-layout']}>
-<article class="cp">
+<article class:list={['cp', compactPhotos && 'cp-compact-photos']}>
   {draft && <p class="cp-draft"><strong>DRAFT.</strong> This article is not published. You can see it only in a local or preview build. Set <code>draft: false</code> to publish it.</p>}
   <nav class="crumbs" aria-label="Breadcrumb"><ol>
     {crumbs.map(c => <li>{c.href ? <a href={c.href}>{c.name}</a> : c.name}</li>)}
@@ -70,7 +71,7 @@ const ld = [
   {sponsorship && <SponsorNotice sponsor={sponsorship.sponsor} provided={sponsorship.provided} discounted={sponsorship.discounted} />}
   {affiliate && <AffiliateNotice />}
   <slot name="top" />
-  {image && <figure class="cp-feat"><Pic p={image} alt={image.alt ?? title} eager={true} sizes="(min-width:900px) 800px, 100vw" />{caption && <figcaption>{caption}</figcaption>}</figure>}
+  {image && <figure class="cp-feat"><Pic p={image} alt={image.alt ?? title} eager={true} sizes={compactPhotos ? "(min-width:500px) 340px, 90vw" : "(min-width:900px) 800px, 100vw"} />{caption && <figcaption>{caption}</figcaption>}</figure>}
   {vids.map((v, i) => <figure class="cp-vid"><div class="yt" data-yt={v.id} data-title={v.title ?? title}><a class="yt-play" href={`https://www.youtube.com/watch?v=${v.id}`} aria-label={`Play video: ${v.title ?? title}`}><img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" width="480" height="360" loading={i === 0 && !image ? 'eager' : 'lazy'} decoding="async"><span class="yt-btn" aria-hidden="true"></span></a></div>{v.title && <figcaption>{v.title}</figcaption>}</figure>)}
   {toc.length > 0 && <nav class="toc" aria-label={tocTitle}><strong>{tocTitle}</strong><ol>{toc.map(h => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>}
   <div class="cp-body"><slot /></div>
@@ -161,5 +162,9 @@ article.cp{max-width:76ch}
 .cp-body aside.callout-tip{border-left-color:#5cb85c;background:#14231a}
 .cp-src{padding-left:1.2rem}.cp-src li{margin:.3rem 0;overflow-wrap:anywhere}
 .cp-aff{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);padding-top:.8rem;margin-top:2rem}
+/* Smaller, uncropped product photos for this review only. */
+.cp-compact-photos .cp-feat,.cp-compact-photos .cp-body figure.fig{max-width:420px;margin:1rem auto;text-align:center}
+.cp-compact-photos .cp-feat img,.cp-compact-photos .cp-body figure.fig img,.cp-compact-photos .cp-body p>img{display:block;width:auto;height:auto;max-width:100%;max-height:min(400px,55vh);object-fit:contain;margin-inline:auto}
+.cp-compact-photos .cp-body p>img{max-width:min(100%,420px)}
 </style>
 

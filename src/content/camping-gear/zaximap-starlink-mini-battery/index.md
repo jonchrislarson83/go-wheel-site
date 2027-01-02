@@ -11,10 +11,6 @@ coverAlt: "ZAXIMAP battery mounted on the back of my Starlink Mini, with its dig
 coverPos: "50% 68%"
 coverCaption: "The ZAXIMAP battery mounts directly to the back of the Starlink Mini."
 affiliateDisclosure: true
-gallery:
-  - image: ./battery-specifications.webp
-    alt: "Manufacturer specifications printed on the ZAXIMAP battery packaging."
-    caption: "Manufacturer specifications on the box."
 related:
   - camping-gear/solar-and-battery
   - camping-gear/communications-and-navigation
