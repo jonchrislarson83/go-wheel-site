@@ -99,6 +99,7 @@ export const gearArticles: { slug: string; title: string; blurb: string }[] = [
   { slug: 'air-mattresses', title: 'Air mattresses', blurb: 'Sleeping comfort and how long they last.' },
   { slug: 'diesel-heaters', title: 'Diesel heaters', blurb: 'Heat for cold nights, and the battery it takes.' },
   { slug: 'solar-and-battery', title: 'Solar and battery power', blurb: 'Jackery power stations, solar and real runtimes.' },
+  { slug: 'zaximap-starlink-mini-battery', title: 'ZAXIMAP Starlink Mini Battery', blurb: 'Portable Starlink Mini power and my tested runtime.' },
   { slug: 'cpap', title: 'CPAP', blurb: 'Running a CPAP off-grid.' },
   { slug: 'refrigerators-and-coolers', title: '12V refrigerators and coolers', blurb: 'My Vevor fridge, runtimes and my cooler.' },
   { slug: 'communications-and-navigation', title: 'Communications and navigation', blurb: 'CB, ham, Garmin inReach, iPhone satellite, Starlink and maps.' },
@@ -123,7 +124,7 @@ export const gearCategories: { id: string; label: string }[] = [
 ];
 export const gearCat: Record<string, string> = {
   'sleeping-bags': 'sleeping', 'air-mattresses': 'sleeping', 'tents': 'sleeping', 'compact-canopies': 'sleeping',
-  'solar-and-battery': 'power', 'cpap': 'power', 'camping-lighting': 'power',
+  'solar-and-battery': 'power', 'cpap': 'power', 'camping-lighting': 'power', 'zaximap-starlink-mini-battery': 'power',
   'camp-kitchen': 'cooking', 'refrigerators-and-coolers': 'cooking',
   'how-to-poop-while-camping': 'bathroom',
   'diesel-heaters': 'heating',
